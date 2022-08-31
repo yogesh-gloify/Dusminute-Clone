@@ -1,0 +1,390 @@
+import React, {Component,createRef} from 'react';
+import {
+  View,
+  FlatList,
+  Image,
+  Animated,
+  ScrollView,
+  TouchableOpacity,
+  DeviceEventEmitter,
+  AppState,
+} from 'react-native';
+import {
+  MasterView,
+  Header,
+  AppText,
+  CardView,
+  AppIcon,
+  AppSlider,
+  Progressbar,
+} from '../../shared';
+import {
+  LeftActionType,
+  RightActionType,
+  IconType,
+  logEvent,
+  ANALYTICS,
+  COMMUNITY_CHANGE,
+  bannerType,
+} from '../../shared/SharedType';
+import styles from './style';
+import {
+  YELLOW_COLOR,
+  SECONDRY_COLOR,
+  HORIZONTALMARGIN,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY,
+  TOUCHABLE_ACTIVE_OPACITY,
+  PRIMARY_COLOR,
+  SF_PRO_DISPLAY_MEDIUM,
+} from '../../shared/AppTheme';
+import {SliderBox} from 'react-native-image-slider-box';
+// import LinearGradient from 'react-native-linear-gradient';
+import Collapsible from 'react-native-collapsible';
+import Service from '../../../utilities/Service';
+import defaultImage from '../../../images/launchlogo.png';
+import {getUser, getBanner, setBanner} from '../../../utilities/AppStorage';
+import CardSnakbar from '../../shared/components/cardSnakbar';
+const dafaultImageUri = Image.resolveAssetSource(defaultImage).uri;
+const scrollY = new Animated.Value(0);
+export default class Essentials extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      sliderImages: [],
+      grocery: [],
+      search: '',
+      user: {},
+      isLoading: true,
+      activeindex: 0,
+    
+    };
+    this.fruitsOrVegRenderItem = this.fruitsOrVegRenderItem.bind(this);
+    this.expandList = this.expandList.bind(this);
+    this.fruitsVegetablesClick = this.fruitsVegetablesClick.bind(this);
+    this.goCart = this.goCart.bind(this);
+    this.flatListRef = createRef();
+    this.handleAppStateChange = this.handleAppStateChange.bind(this);
+  }
+
+  componentDidMount() {
+    logEvent(ANALYTICS.Essentials, ANALYTICS.Essentials);
+    this.initPage();
+    this.changeCommunity = DeviceEventEmitter.addListener(
+      COMMUNITY_CHANGE,
+      this.onChangeCommunity.bind(this),
+    );
+    this.focustPageListner = this.props.navigation.addListener('focus', () => {
+      this.initPage();
+    });
+    AppState.addEventListener('change', this.handleAppStateChange);
+  }
+
+  componentWillUnmount() {
+    if (this.changeCommunity) this.changeCommunity.remove();
+    // if(this.focustPageListner) this.focustPageListner.remove();
+    AppState.removeEventListener('change', this.handleAppStateChange);
+  }
+
+  handleAppStateChange(nextAppState) {
+    if (nextAppState === 'active') {
+      this.initPage();
+    }
+  }
+
+  initPage() {
+    getUser().then((dbuser) => {
+      if (dbuser != null) {
+        var user = JSON.parse(dbuser);
+        this.setState({user: user, title: user.communityId.name});
+      }
+    });
+    let params={
+      screenType:"essentials"
+    }
+
+    Service.publishBannerList(params).then((response) => {
+     
+      if(response.success)
+      {
+        console.log("Banners1",response.data)
+      this.setState({sliderImages:response.data})
+      }
+    });
+    this.getCategory();
+  }
+
+  onChangeCommunity() {
+    this.initPage();
+  }
+
+  getCategory() {
+    var search = this.state.search;
+    Service.getCatgories({search}).then((response) => {
+      if (response.success) {
+        this.setState({grocery: response.data, isLoading: false});
+      }
+    });
+  }
+
+  fruitsVegetablesClick(item) {
+    this.props.navigation.push('FruitsVegetables');
+  }
+
+  expandList(item, index) {
+    this.setState({activeindex:index})
+    this.flatListRef.current?.scrollToIndex({animated: true, index:index});
+    var grocery = this.state.grocery;
+    var isTrue = item.isExpand;
+    grocery.map((x) => (x.isExpand = false));
+    item.isExpand = isTrue ? false : true;
+    grocery[index] = item;
+    this.setState({grocery});
+  }
+
+  productList(item, title, subCategories) {
+    this.props.navigation.push('ProductList', {
+      productDetail: item,
+      title: title,
+      user: this.state.user,
+      subCategoriesList: subCategories,
+    });
+  }
+
+  goCart() {
+    this.props.navigation.push('Cart');
+  }
+
+  getWidth(catLength) {
+    switch (catLength) {
+      case 1:
+        return styles.width100;
+      case 2:
+        return styles.width50;
+      default:
+        return styles.width30;
+    }
+  }
+
+  fruitsOrVegRenderItem(item) {
+    return (
+      <View
+        colors={['#FFFFFF', '#FFFFFF', '#E2F3EF']}
+        style={styles.cardView}
+      >
+        <TouchableOpacity
+          activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
+          onPress={() => this.fruitsVegetablesClick()}>
+          <Image
+            style={styles.prdImage}
+            source={require('../../../images/fruits.png')}
+            resizeMode="contain"
+          />
+          <AppText fontType={SF_PRO_DISPLAY} style={styles.prdName}>
+            {item.name}
+          </AppText>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  groceryRenderItem(catItem, index) {
+   
+    return (
+      <View style={styles.groceryCollapseTitle}>
+        <TouchableOpacity
+          activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
+          onPress={() => {
+            console.log("INDEXSC",index)
+            this.expandList(catItem, index);
+          }}>
+          <View style={styles.groceryItem}>
+            <AppText style={styles.groceryName} fontType={SF_PRO_DISPLAY_BOLD}>
+              {catItem.category.name}
+            </AppText>
+            <AppIcon
+              style={styles.drowdowArrow}
+              iconType={IconType.materialIcons}
+              name={
+                catItem.isExpand ? 'keyboard-arrow-up' : 'keyboard-arrow-down'
+              }
+              size={20}
+            />
+          </View>
+        </TouchableOpacity>
+        <Collapsible collapsed={!catItem.isExpand}>
+          <View>
+            <FlatList
+              data={catItem.subCategories}
+              style={styles.grocerySubList}
+              showsHorizontalScrollIndicator={false}
+              renderItem={({item}) =>
+                this.grocerySubItemRenderItem(
+                  item,
+                  catItem.category.name,
+                  catItem.subCategories,
+                )
+              }
+              
+              keyExtractor={(item) => item._id.toString()}
+              numColumns={3}
+            />
+          </View>
+        </Collapsible>
+      </View>
+    );
+  }
+
+  grocerySubItemRenderItem(item, title, subCategories) {
+    let widthStyle = this.getWidth(subCategories.length);
+    return (
+      <View style={widthStyle}>
+        <TouchableOpacity
+          style={{marginRight: 11}}
+          onPress={() => this.productList(item, title, subCategories)}>
+          <View
+            colors={['#FFFFFF', '#FFFFFF', '#E2F3EF']}
+            style={[styles.cardView, styles.perCarItemCon]}>
+            <Image
+              style={[styles.prdImage]}
+              source={{
+                uri:
+                  item.image == 'default.jpg' || item.image == ''
+                    ? dafaultImageUri
+                    : item.image,
+              }}
+              resizeMode="contain"
+            />
+            <AppText
+              fontType={SF_PRO_DISPLAY_MEDIUM}
+              style={styles.prdName}
+              numberOfLines={2}>
+              {item.name}
+            </AppText>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  cleanHouseRenderItem(item) {
+    return (
+      <View
+        colors={['#FFFFFF', '#FFFFFF', '#E2F3EF']}
+        style={[styles.cardView, styles.cleanHouseItemCon]}>
+        <Image
+          style={[styles.prdImage]}
+          source={require('../../../images/fruits.png')}
+          resizeMode="contain"
+        />
+        <AppText fontType={SF_PRO_DISPLAY} style={styles.prdName}>
+          {item.name}
+        </AppText>
+      </View>
+    );
+  }
+
+  personalCarRenderItem(item) {
+    return (
+      <View style={styles.width30}>
+        <TouchableOpacity style={{marginRight: 11}}>
+          <View
+            colors={['#FFFFFF', '#FFFFFF', '#E2F3EF']}
+            style={[styles.perCardView, styles.perCarItemCon]}>
+            <Image
+              style={[styles.prdImage]}
+              source={require('../../../images/fruits.png')}
+              resizeMode="contain"
+            />
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.prdName}>
+              {item.name}
+            </AppText>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+  
+  render() {
+    let rightActions = [
+      {
+        type: RightActionType.qr,
+      },
+      {
+        type: RightActionType.search,
+      },
+    ];
+    return (
+      <MasterView>
+        <Header
+          title={this.state.title}
+          headerTitle={styles.headerTitle}
+          leftIconColor={YELLOW_COLOR}
+          leftAction={LeftActionType.location}
+          navigation={this.props.navigation}
+          rightActions={rightActions}
+        />
+        {this.state.isLoading ? (
+          <View style={styles.progrssBar}>
+            <Progressbar color={PRIMARY_COLOR} size="small" />
+          </View>
+        ) : (
+          <ScrollView  keyboardShouldPersistTaps={'handled'}
+          showsVerticalScrollIndicator={false}>
+            <View style={styles.container}>
+              <View
+                style={[
+                  styles.sliderContainer,
+                  {marginTop: this.state.sliderImages.length > 0 ? 22 : 0},
+                ]}>
+                <AppSlider
+                  images={this.state.sliderImages}
+                  navigation={this.props.navigation}
+                />
+              </View>
+
+              <View>
+                <AppText
+                  fontType={SF_PRO_DISPLAY_BOLD}
+                  style={[styles.title, styles.grocery]}>
+                  Shop by category
+                </AppText>
+                <View style={styles.groceryListContainer}>
+                  <FlatList
+                   ref={(ref) =>this.flatListRef = ref}
+                    data={this.state.grocery}
+                    renderItem={({item, index}) =>
+                      this.groceryRenderItem(item, index)
+                    }
+                   
+                    initialScrollIndex={this.state.activeindex}
+                    keyExtractor={(item) => item.category._id.toString()}
+                    onScrollToIndexFailed={(info) => {
+                        const wait = new Promise((resolve) =>
+                          setTimeout(resolve, 500),
+                        );
+                        wait.then(() => {
+                          this.flatListRef.current?.scrollToIndex({
+                            index: info.index,
+                            animated: true,
+                          });
+                        });
+                      }}
+                     
+                  />
+                </View>
+              </View>
+            </View>
+          </ScrollView>
+        )}
+        <CardSnakbar
+          navigation={this.props.navigation}
+          message="Proceed to pay"
+          icon="cart-outline"
+          onPress={this.goCart}
+          isCart={true}
+        />
+      </MasterView>
+    );
+  }
+}

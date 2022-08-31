@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "944468364424",
+    "firebase_url": "https://dusminute-bb4d1.firebaseio.com",
+    "project_id": "dusminute-bb4d1",
+    "storage_bucket": "dusminute-bb4d1.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:944468364424:android:9f44f697850977e3",
+        "android_client_info": {
+          "package_name": "com.dusminute"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "944468364424-69ga9260h19k2eji4o5e187ri8cn5r1s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSd52NRbe66Uoe0UCVZyHztDKlCN1lvOc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "944468364424-5lu19q5ed2eocq8n60u565bbf19ahhm7.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "944468364424-kp62jfp9ulu74olki8po8rufppr5moao.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.dusminute",
+                "app_store_id": "1448123388"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

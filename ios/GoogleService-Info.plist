@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>944468364424-kp62jfp9ulu74olki8po8rufppr5moao.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.944468364424-kp62jfp9ulu74olki8po8rufppr5moao</string>
+	<key>API_KEY</key>
+	<string>AIzaSyC1BikeyDTIiuGfzJAaufDXBFIZyuAit2U</string>
+	<key>GCM_SENDER_ID</key>
+	<string>944468364424</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.dusminute</string>
+	<key>PROJECT_ID</key>
+	<string>dusminute-bb4d1</string>
+	<key>STORAGE_BUCKET</key>
+	<string>dusminute-bb4d1.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:944468364424:ios:9f44f697850977e3</string>
+	<key>DATABASE_URL</key>
+	<string>https://dusminute-bb4d1.firebaseio.com</string>
+</dict>
+</plist>

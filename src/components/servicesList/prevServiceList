@@ -1,0 +1,1087 @@
+import React, {Component, createRef} from 'react';
+import {
+  View,
+  ScrollView,
+  FlatList,
+  TouchableOpacity,
+  Image,
+  DeviceEventEmitter,
+  AppState,
+} from 'react-native';
+import {
+  MasterView,
+  Header,
+  AppText,
+  LeftActionType,
+  RightActionType,
+  AppSlider,
+  IconType,
+  AppIcon,
+  AppButton,
+  CardView,
+  ServicePopularInSocity,
+  AppActionSheet,
+  logEvent,
+  ANALYTICS,
+  Progressbar,
+  calculateDicount,
+  CustomAlert,
+  CART_CHANGE,
+  bannerType,
+} from '../shared';
+import styles from './style';
+import Collapsible from 'react-native-collapsible';
+import {
+  TOUCHABLE_ACTIVE_OPACITY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_MEDIUM,
+  PRIMARY_COLOR,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  HORIZONTALMARGIN,
+  PRODUC_COLOR,
+} from '../shared/AppTheme';
+import Service from '../../utilities/Service';
+import {
+  setBanner,
+  getCart,
+  setCart,
+  clearCart,
+  getUser,
+  getDeliverable,
+} from '../../utilities/AppStorage';
+import CardSnakbar from '../shared/components/cardSnakbar';
+import Toast, {DURATION} from 'react-native-easy-toast';
+
+const serviceItem = [
+  {
+    id: 1,
+    serviceName: 'House Audit',
+    subItem: [{id: 1, name: 'Aata, flours and sooji'}],
+  },
+  {
+    id: 2,
+    serviceName: 'Plumber',
+    subItem: [{id: 1, name: 'Rice and Rice products'}],
+  },
+  {
+    id: 3,
+    serviceName: 'Electrician',
+    subItem: [{id: 1, name: 'Dals/Pulses'}],
+  },
+  {id: 4, name: 'Fruits', subItem: [{id: 1, name: 'Vegetables'}]},
+  {id: 5, serviceName: 'Carpenter', subItem: [{id: 1, name: 'Vegetables'}]},
+];
+
+var pageProps = {};
+export default class ServiceList extends Component {
+  constructor(props) {
+    super(props);
+    pageProps = props.route.params;
+    this.state = {
+      sliderImages: [],
+      serviceItemMain: [],
+      serviceItem: [],
+      countTotal: 0,
+      amountTotal: 0,
+      isLoading: true,
+      options: [],
+      selectedItem: {},
+      cartItem: {},
+      alertVisible: false,
+      replaceItem: {},
+      currentStoreId: '',
+      outOfDeliverable: false,
+      user: {},
+      isExpanLoding: false,
+      baseSelect: true,
+      currentSelectedId: null,
+    };
+    this.actionSheetRef = createRef();
+    this.closeSheet = this.closeSheet.bind(this);
+    this.priceSelct = this.priceSelct.bind(this);
+    this.onDropDownPress = this.onDropDownPress.bind(this);
+    this.goCart = this.goCart.bind(this);
+    this.handleAppStateChange = this.handleAppStateChange.bind(this);
+  }
+
+  componentDidMount() {
+    logEvent(ANALYTICS.ServiceList, ANALYTICS.Services);
+    this.initPage();
+    this.changeCartEvent = DeviceEventEmitter.addListener(
+      CART_CHANGE,
+      this.onCartChange.bind(this),
+    );
+    AppState.addEventListener('change', this.handleAppStateChange);
+    console.log('pageProps -->', pageProps);
+  }
+
+  componentWillUnmount() {
+    if (this.changeCartEvent) this.changeCartEvent.remove();
+    AppState.removeEventListener('change', this.handleAppStateChange);
+  }
+
+  handleAppStateChange(nextAppState) {
+    if (nextAppState === 'active') {
+      this.initPage();
+    }
+  }
+
+  initPage() {
+    this.getUser();
+    this.getCartValue();
+    this.getbannerList();
+    this.getServiceList();
+  }
+
+  onCartChange() {
+    this.getCartValue();
+  }
+
+  getUser() {
+    getUser().then((dbUser) => {
+      if (dbUser != null) {
+        var user = JSON.parse(dbUser);
+        this.setState({user, currentStoreId: user.communityId._id});
+        getDeliverable().then(async (response) => {
+          console.log('response deliery 2', JSON.parse(response));
+          var outDelivery = JSON.parse(response);
+          await this.setState({outOfDeliverable: outDelivery});
+        });
+      }
+    });
+  }
+
+  getCartValue() {
+    getCart().then((dbCart) => {
+      if (dbCart != null) {
+        var cartItem = JSON.parse(dbCart);
+        this.setState({cartItem});
+      } else {
+        this.setState({cartItem: {}});
+      }
+    });
+  }
+
+  getbannerList() {
+    Service.publishBannerList().then((response) => {
+      if (response.success) {
+        var sliderImage = response.data;
+        var images = [];
+        console.log(
+          'service page id -- >',
+          pageProps.service._id +
+            ' --- >service page name ' +
+            pageProps.service.title,
+        );
+        // console.log('service id', pageProps.service._id)
+
+        var sliderImages = [
+          {
+            __v: 0,
+            _id: '5ca8998d157bc7ef24e2cfd1',
+            createdAt: '2019-04-06T12:20:29.289Z',
+            description: '',
+            image:
+              'https://fluentgrid.com/wp-content/uploads/2020/10/Technology-services-slider.jpg',
+            isDeleted: false,
+            isPublished: true,
+            name: 'Brand',
+            redirect: {
+              categoryId: null,
+              productId: null,
+              screen: 'AboutUs',
+              url: '',
+            },
+            screenType: [
+              'services',
+              'homepage',
+              'services-601ef05b113455605f144c16',
+            ],
+            sort: 2,
+            type: 'screen',
+            updatedAt: '2021-05-05T08:14:46.470Z',
+          },
+          {
+            __v: 0,
+            _id: '6039c11c3043d63690ff4bc4',
+            createdAt: '2019-04-06T12:20:29.289Z',
+            description: '',
+            image:
+              'https://wowslider.net/local-sliders/demo-10/data1/images/road220058.jpg',
+            isDeleted: false,
+            isPublished: true,
+            name: 'Service Page',
+            redirect: {
+              categoryId: {
+                image:
+                  'https://soliloquywp.com/wp-content/uploads/2018/11/nb_ist_cover.jpg',
+                isFeatured: false,
+                isPublished: true,
+                isDeleted: false,
+                _id: '5c4f0b578be100b842d5c18c',
+                name: 'SPREADS & SAUCES',
+                slug: 'spreads-sauces',
+                description: 'SPREADS, SAUCES, KETCHUP   ',
+                parentId: '5c4efaa08be100a3a3d5c161',
+                createdAt: '2019-01-28T14:01:59.350Z',
+                updatedAt: '2021-03-22T13:06:11.073Z',
+                __v: 0,
+                sort: 5,
+              },
+              productId: null,
+              screen: '',
+              url: '',
+            },
+            screenType: [
+              'services',
+              'homepage',
+              'services-601ef05b113455605f144c16',
+            ],
+            sort: 3,
+            type: 'category',
+            updatedAt: '2021-05-05T08:14:51.648Z',
+          },
+        ];
+        setBanner(response.data);
+        sliderImage.map((x) => {
+          console.log('check slider data', x);
+          console.log('check screen data', x.screenType);
+          if (x.screenType) {
+            for (let index = 0; index < x.screenType.length; index++) {
+              const element = x.screenType[index];
+              var splitedImage = element.split('-');
+              // console.log('check the splitedImage element ', splitedImage)
+              if (
+                splitedImage.length > 1 &&
+                splitedImage[0] === bannerType.services &&
+                splitedImage[1] === pageProps.service._id
+              ) {
+                images.push(x);
+              }
+            }
+
+            // var index = x.screenType.find(screenType => screenType == bannerType.services)
+            // console.log('check the index slider', index)
+            // if (index) images.push(x);
+          }
+        });
+        this.setState({sliderImages: images});
+        // response.data.map((banner)=>{
+        //     sliderImages.push(banner.image)
+        // });
+        // this.setState({ sliderImages: response.data });
+      }
+    });
+  }
+
+  getServiceList() {
+    this.setState({isLoading: true}, () => {
+      console.log('check the parent id', pageProps.service._id);
+      Service.getServiceCategoryListByParent(pageProps.service._id).then(
+        (response) => {
+          if (response.success) {
+            console.log('check the sub service', response);
+            var serviceList = response.data;
+            //     // var serviceItem = serviceList;
+            console.log('===><===3', serviceList);
+            var serviceItemMain = response.data;
+            // serviceList.map((ser) => {
+            //     if (Array.isArray(ser.price[0].priceDetail)) {
+            //         var index = ser.price[0].priceDetail.findIndex(x => x.storeId == this.state.currentStoreId);
+            //         if (index > 0) serviceItem.push(ser);
+            //     } else {
+            //         var index = ser.price.findIndex(x => x.storeId == this.state.currentStoreId);
+            //         if (index > 0) serviceItem.push(ser);
+            //     }
+            // })
+            // //     // console.log('serviceItem')
+            // if (this.state.cartItem.items) {
+            //     serviceItem = serviceItem.map((service, index) => {
+            //         service.selectedSizeIndex = this.state.cartItem.items[service._id] ? this.state.cartItem.items[service._id].service.selectedSizeIndex : 0;
+            //         return service;
+            //     })
+            // }
+            this.setState({
+              serviceItemMain,
+              isLoading: false,
+              isLoading: false,
+            });
+          } else {
+            this.setState({
+              serviceItemMain: [],
+              isLoading: false,
+              isLoading: false,
+            });
+          }
+        },
+      );
+    });
+  }
+
+  goCart() {
+    this.props.navigation.push('Cart');
+  }
+
+  priceSelct(index) {
+    var serviceItem = this.state.serviceItem;
+    var itemIndex = serviceItem.findIndex(
+      (s) => s._id == this.state.selectedItem._id,
+    );
+    serviceItem[itemIndex].selectedSizeIndex = index;
+    this.changeType(serviceItem[itemIndex], index);
+    this.setState(
+      {
+        serviceItem,
+        baseSelect: false,
+      },
+      () => {
+        this.closeSheet();
+      },
+    );
+  }
+
+  closeSheet() {
+    this.setState({selectedItem: {}});
+    this.actionSheetRef.current.hide();
+  }
+
+  onDropDownPress(item, index) {
+    this.setState({
+      currentSelectedId: item.id,
+    });
+    // console.log(item.id);
+    var serviceItem = this.state.serviceItem;
+    item.selectedSizeIndex = item.selectedSizeIndex || 0;
+    serviceItem[index] = item;
+    var options = [];
+    var type = Object.entries(this.getCurrrentStorePrice(item.price));
+    type.map((t, index) => {
+      options.push({type: t[0], price: t[1]});
+    });
+    this.setState({options, selectedItem: item, serviceItem}, () => {
+      this.actionSheetRef.current.setModalVisible();
+    });
+  }
+
+  expandList(item, index) {
+    // this.setState({ isExpanLoding: true ,serviceItem:[]})
+    console.log('expand item', item._id);
+    Service.getServicesListPublishedByCategory(item._id).then((response) => {
+      if (response.success) {
+        var serviceList = response.data;
+        // var serviceItem = serviceList;
+        console.log('sub service check ', serviceList);
+        var serviceItem = [];
+        serviceList.map((ser) => {
+          if (Array.isArray(ser.price[0].priceDetail)) {
+            var index = ser.price[0].priceDetail.findIndex(
+              (x) => x.storeId == this.state.currentStoreId,
+            );
+            if (index > 0) serviceItem.push(ser);
+          } else {
+            var index = ser.price.findIndex(
+              (x) => x.storeId == this.state.currentStoreId,
+            );
+            if (index > 0) serviceItem.push(ser);
+          }
+        });
+        // console.log('serviceItem')
+        if (this.state.cartItem.items) {
+          serviceItem = serviceItem.map((service, index) => {
+            service.selectedSizeIndex = this.state.cartItem.items[service._id]
+              ? this.state.cartItem.items[service._id].service.selectedSizeIndex
+              : 0;
+            return service;
+          });
+        }
+        this.setState({serviceItem, isExpanLoding: false});
+        var serviceItemMain = this.state.serviceItemMain;
+        var isTrue = item.isExpand;
+        serviceItemMain.map((x) => (x.isExpand = false));
+        item.isExpand = isTrue ? false : true;
+        serviceItemMain[index] = item;
+        this.setState({serviceItemMain});
+
+        // this.setState({ serviceItem });
+      } else {
+        this.setState({serviceItem: [], isExpanLoding: false});
+      }
+    });
+
+    // var serviceItem = this.state.serviceItem;
+  }
+
+  okButtonClick() {
+    clearCart();
+    this.setState({alertVisible: false, cartItem: {}}, () => {
+      this.addToCart(this.state.replaceItem);
+    });
+  }
+
+  cancelButtonClick() {
+    this.setState({alertVisible: false});
+  }
+
+  cartChange() {
+    this.changeCartEvent = DeviceEventEmitter.emit(CART_CHANGE);
+  }
+
+  alreadyBook(item) {
+    this.toast.show('Service already booked', 2000);
+  }
+
+  addToCart(item) {
+    var count = 1;
+    var priceDetail = this.getCurrrentStorePrice(item.price);
+    var type = Object.keys(priceDetail)[item.selectedSizeIndex || 0];
+    var isBhkService = item.serviceType.toLowerCase() == 'bhk';
+    var newCartItem = {
+      service: {
+        ...item,
+        totalAmount:
+          (isBhkService
+            ? priceDetail[type].priceDiscounted
+            : priceDetail.priceDiscounted) * count,
+      },
+      count: count,
+      selectSizeType: type,
+    };
+    var cartValue = {
+      amountTotal:
+        (isBhkService
+          ? priceDetail[type].priceDiscounted
+          : priceDetail.priceDiscounted) * count,
+      deliveryCharges: 0,
+      couponDiscount: 0,
+      couponName: null,
+    };
+    var cart = {
+      ...cartValue,
+      items: {
+        [item._id]: newCartItem,
+      },
+    };
+    var cartItem = this.state.cartItem;
+    if (cartItem.items && Object.keys(cartItem.items).length > 0) {
+      var cartEntries = Object.entries(cartItem.items);
+      if (cartEntries[0][1].product) {
+        //replace product to cart // check cart value [isProduct/isSevices]
+        this.setState({alertVisible: true, replaceItem: item});
+      } else {
+        cartItem.items[item._id] = newCartItem;
+        setCart(cartItem);
+        this.setState({cartItem}, () => {
+          this.cartChange();
+        });
+      }
+    } else {
+      var cart = {
+        ...cartValue,
+        items: {
+          [item._id]: newCartItem,
+        },
+      };
+      setCart(cart);
+      this.setState({cartItem: cart}, () => {
+        this.cartChange();
+      });
+    }
+  }
+
+  addSubItem(item, cartItem, isAdd) {
+    var count = cartItem.count;
+    var priceDetail = this.getCurrrentStorePrice(item.price);
+    var type = Object.keys(priceDetail)[item.selectedSizeIndex || 0];
+    var isBhkService = item.serviceType.toLowerCase() == 'bhk';
+    if (isAdd) {
+      count += 1;
+    } else {
+      count -= 1;
+    }
+    var cartItem = this.state.cartItem;
+    if (count > 0) {
+      cartItem.items[item._id].count = count;
+      cartItem.items[item._id].selectSizeType = type;
+      cartItem.items[item._id].service.selectedSizeIndex =
+        item.selectedSizeIndex || 0;
+      cartItem.items[item._id].service.totalAmount =
+        (isBhkService
+          ? priceDetail[type].priceDiscounted
+          : priceDetail.priceDiscounted) * count;
+    } else {
+      delete cartItem.items[item._id];
+    }
+
+    this.setState({cartItem}, () => {
+      this.cartChange();
+    });
+    setCart(cartItem);
+  }
+
+  changeType(item, selectedSlotIndex) {
+    var cartItem = this.state.cartItem;
+    if (cartItem && cartItem.items) {
+      var item = cartItem.items[item._id];
+      if (item) {
+        var priceDetail = this.getCurrrentStorePrice(item.service[0].price);
+        var type = Object.keys(priceDetail)[selectedSlotIndex];
+        var isBhkService = item.service.serviceType.toLowerCase() == 'bhk';
+        item.service.selectedSizeIndex = selectedSlotIndex;
+        item.selectSizeType = type;
+        item.service.totalAmount =
+          (isBhkService
+            ? priceDetail[type].priceDiscounted
+            : priceDetail.priceDiscounted) * item.count;
+        setCart(cartItem);
+        this.setState({cartItem}, () => {
+          this.cartChange();
+        });
+      }
+    }
+  }
+
+  getCurrrentStorePrice(prices) {
+    if (Array.isArray(prices[0].priceDetail)) {
+      var index = prices[0].priceDetail.findIndex(
+        (x) => x.storeId == this.state.currentStoreId,
+      );
+      return prices[0].priceDetail[index].priceDetail;
+    } else {
+      var index = prices.findIndex(
+        (x) => x.storeId == this.state.currentStoreId,
+      );
+      console.log('====><====3', prices, index, this.state.currentStoreId);
+      return prices[index || 0].priceDetail;
+    }
+  }
+
+  serviceSubSecondItem(item) {
+    return (
+      <View style={styles.subItemContainer}>
+        <View style={styles.prdContainer}>
+          <View>
+            <Image
+              style={styles.prdImage}
+              source={require('../../images/serviceprd.png')}
+            />
+          </View>
+          <View style={{flex: 1}}>
+            <View style={styles.prdNameContainer}>
+              <AppText fontType={SF_PRO_DISPLAY} style={styles.subItem}>
+                Tap
+              </AppText>
+              <View>
+                <AppText
+                  fontType={SF_PRO_DISPLAY_MEDIUM}
+                  style={styles.offerText}>
+                  5% OFF
+                </AppText>
+              </View>
+            </View>
+            <View style={styles.subItemBottomContainer}>
+              <AppText
+                fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                style={styles.offerPrice}>
+                ₹ 190
+              </AppText>
+              <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.price}>
+                ₹ 200
+              </AppText>
+              <View style={styles.addButtonContainer}>
+                {/* <AppButton text="Add" style={styles.btnAdd} textStyle={styles.btnBook} /> */}
+                <AppButton
+                  style={[styles.btnText, styles.leftButton]}
+                  text="-"
+                />
+                <AppText
+                  fontType={SF_PRO_DISPLAY_BOLD}
+                  style={[styles.btnText, styles.qty]}>
+                  1
+                </AppText>
+                <AppButton
+                  style={[styles.btnText, styles.rightButton]}
+                  text="+"
+                />
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  serviceSubItemRenderItem(item, index) {
+    // console.log('check the description ',item)
+    var price = this.getCurrrentStorePrice(item.price);
+    var cartItem = this.state.cartItem.items
+      ? this.state.cartItem.items[item._id]
+      : null;
+    var type =
+      item.serviceType.toLowerCase() == 'bhk'
+        ? Object.keys(price)[item.selectedSizeIndex || 0]
+        : 0; //cartItem ? cartItem.service.selectedSizeIndex || 0 :
+    return (
+      <View style={[styles.subItemContainer]}>
+        <View style={styles.prdContainer}>
+          <View style={styles.imageCard}>
+            <Image
+              style={styles.prdImage}
+              source={require('../../images/serviceprd.png')}
+            />
+          </View>
+          <View style={{flex: 1}}>
+            <View style={[styles.prdNameContainer, {}]}>
+              <View
+                fontType={SF_PRO_DISPLAY}
+                style={[styles.subItem2]}
+                numberOfLines={2}>
+                <AppText
+                  numberOfLines={1}
+                  fontType={SF_PRO_DISPLAY}
+                  style={[styles.subItem]}>
+                  {item.serviceName}
+                </AppText>
+
+                {item.serviceType.toLowerCase() == 'bhk' ? (
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_MEDIUM}
+                    style={styles.offerText}>
+                    {calculateDicount(
+                      price[type].price,
+                      price[type].priceDiscount,
+                    )}
+                    % OFF
+                  </AppText>
+                ) : calculateDicount(price.price, price.priceDiscount) !== 0 ? (
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_MEDIUM}
+                    style={styles.offerText}>
+                    {calculateDicount(price.price, price.priceDiscount)}% OFF
+                  </AppText>
+                ) : null}
+              </View>
+            </View>
+            {item.serviceType.toLowerCase() == 'bhk' ? (
+              <View style={styles.subItemBottomContainer}>
+                <AppText fontType={SF_PRO_DISPLAY} style={styles.sizelbl}>
+                  Select size
+                </AppText>
+                <TouchableOpacity
+                  activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
+                  style={styles.dropdowContainer}
+                  onPress={() => this.onDropDownPress(item, index)}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_MEDIUM}
+                    style={styles.drdTitle}>
+                    {this.state.baseSelect ? 'Select' : type.toLowerCase()}{' '}
+                  </AppText>
+                  <AppIcon
+                    iconType={IconType.materialIcons}
+                    name="keyboard-arrow-down"
+                    color={PRIMARY_COLOR}
+                    size={16}
+                  />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={[styles.bookContainer]}>
+                <AppText
+                  fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                  style={styles.offerPrice}>
+                  ₹ {price.priceDiscounted}{' '}
+                </AppText>
+                {price.price !== price.priceDiscounted ? (
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_MEDIUM}
+                    style={styles.price}>
+                    ₹ {price.price}
+                  </AppText>
+                ) : null}
+                {!cartItem ? (
+                  <AppButton
+                    text={'Add'}
+                    style={
+                      !this.state.outOfDeliverable
+                        ? styles.bookNowButtonDisable
+                        : styles.bookNowButton
+                    }
+                    textStyle={
+                      !this.state.outOfDeliverable
+                        ? styles.btnBookDisable
+                        : styles.btnBook
+                    }
+                    onPress={() => {
+                      if (this.state.outOfDeliverable) {
+                        this.addToCart(item);
+                      }
+                    }}
+                  />
+                ) : item.serviceType.toLowerCase() == 'bhk' ? (
+                  <AppButton
+                    text="Booked"
+                    style={
+                      !this.state.outOfDeliverable
+                        ? styles.bookNowButtonDisable
+                        : styles.bookNowButton
+                    }
+                    textStyle={
+                      !this.state.outOfDeliverable
+                        ? styles.btnBookDisable
+                        : styles.btnBook
+                    }
+                    onPress={() => {
+                      if (this.state.outOfDeliverable) {
+                        this.alreadyBook(item);
+                      }
+                    }}
+                  />
+                ) : (
+                  <View style={styles.addButtonContainer}>
+                    <AppButton
+                      style={[styles.btnText, styles.leftButton]}
+                      text="-"
+                      onPress={() => {
+                        this.addSubItem(item, cartItem, false);
+                      }}
+                    />
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_BOLD}
+                      style={[styles.btnText, styles.qty]}>
+                      {cartItem.count}
+                    </AppText>
+                    <AppButton
+                      style={[styles.btnText, styles.rightButton]}
+                      text="+"
+                      onPress={() => {
+                        this.addSubItem(item, cartItem, true);
+                      }}
+                    />
+                  </View>
+                )}
+              </View>
+            )}
+          </View>
+        </View>
+        <View style={[styles.prdDetail]}>
+          {item.description ? (
+            <>
+              <AppText
+                style={styles.descriptionHeadingName}
+                fontType={SF_PRO_DISPLAY_BOLD}>
+                Services provided
+              </AppText>
+              <AppText
+                fontType={SF_PRO_DISPLAY}
+                style={[styles.provider, {paddingTop: 5}]}>
+                {/* {item.description} */}
+                {item.description.replace(/>/g, '\n>')}
+              </AppText>
+            </>
+          ) : null}
+          {/* <AppText fontType={SF_PRO_DISPLAY} style={styles.desc}>• Complete inspection and servicing for all major/ minor repairs</AppText>
+                <AppText fontType={SF_PRO_DISPLAY} style={[styles.desc, styles.des2]}>• Plumber | Electrician | Carpenter</AppText> */}
+          {item.serviceType.toLowerCase() == 'bhk' ? (
+            <View style={styles.bookContainer}>
+              {item.serviceType.toLowerCase() == 'bhk' ? (
+                <AppText
+                  fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                  style={styles.offerPrice}>
+                  ₹ {price[type].priceDiscounted}{' '}
+                </AppText>
+              ) : (
+                <AppText
+                  fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                  style={styles.offerPrice}>
+                  ₹ {price.priceDiscounted}{' '}
+                </AppText>
+              )}
+              {item.serviceType.toLowerCase() == 'bhk' ? (
+                price[type].priceDiscounted ? (
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_MEDIUM}
+                    style={styles.price}>
+                    ₹ {price[type].price}
+                  </AppText>
+                ) : null
+              ) : price.priceDiscounted ? (
+                <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.price}>
+                  ₹ {price.price}
+                </AppText>
+              ) : null}
+              {!cartItem ? (
+                <AppButton
+                  text={
+                    item.serviceType.toLowerCase() == 'bhk' ? 'Book now' : 'Add'
+                  }
+                  style={
+                    !this.state.outOfDeliverable
+                      ? styles.bookNowButtonDisable
+                      : styles.bookNowButton
+                  }
+                  textStyle={
+                    !this.state.outOfDeliverable
+                      ? styles.btnBookDisable
+                      : styles.btnBook
+                  }
+                  onPress={() => {
+                    if (this.state.outOfDeliverable) {
+                      this.addToCart(item);
+                    }
+                  }}
+                />
+              ) : item.serviceType.toLowerCase() == 'bhk' ? (
+                <AppButton
+                  text="Booked"
+                  style={
+                    !this.state.outOfDeliverable
+                      ? styles.bookNowButtonDisable
+                      : styles.bookNowButton
+                  }
+                  textStyle={
+                    !this.state.outOfDeliverable
+                      ? styles.btnBookDisable
+                      : styles.btnBook
+                  }
+                  onPress={() => {
+                    if (this.state.outOfDeliverable) {
+                      this.alreadyBook(item);
+                    }
+                  }}
+                />
+              ) : (
+                <View style={styles.addButtonContainer}>
+                  <AppButton
+                    style={[styles.btnText, styles.leftButton]}
+                    text="-"
+                    onPress={() => {
+                      this.addSubItem(item, cartItem, false);
+                    }}
+                  />
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_BOLD}
+                    style={[styles.btnText, styles.qty]}>
+                    {cartItem.count}
+                  </AppText>
+                  <AppButton
+                    style={[styles.btnText, styles.rightButton]}
+                    text="+"
+                    onPress={() => {
+                      this.addSubItem(item, cartItem, true);
+                    }}
+                  />
+                </View>
+              )}
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.divider} />
+      </View>
+    );
+  }
+
+  serviceRenderItem(item, parentIndex) {
+    return (
+      <View style={styles.serviceCollapseTitle}>
+        <TouchableOpacity
+          activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
+          onPress={() => {
+            this.expandList(item, parentIndex);
+          }}>
+          <View style={styles.serviceItem}>
+            <AppText style={styles.serviceName} fontType={SF_PRO_DISPLAY_BOLD}>
+              {item.name}
+            </AppText>
+            {item.isExpand ? (
+              <AppIcon
+                style={styles.drowdowArrow}
+                iconType={IconType.materialIcons}
+                name="keyboard-arrow-up"
+                size={20}
+              />
+            ) : (
+              <AppIcon
+                style={styles.drowdowArrow}
+                iconType={IconType.materialIcons}
+                name="keyboard-arrow-down"
+                size={20}
+              />
+            )}
+          </View>
+        </TouchableOpacity>
+
+        <Collapsible collapsed={!item.isExpand}>
+          {/* <View style={[styles.subItemContainer, { paddingBottom: 10 }]}>
+            {item.description ? (
+              <AppText
+                fontType={SF_PRO_DISPLAY}
+                style={[styles.provider, { paddingTop: 5 }]}
+              >
+                {item.description}
+              </AppText>
+            ) : null}
+          </View> */}
+          {this.state.serviceItem.length > 0 ? (
+            <View>
+              {this.state.serviceItem.map((item, index) =>
+                this.serviceSubItemRenderItem(item, parentIndex),
+              )}
+            </View>
+          ) : (
+            <View style={[styles.subItemContainer, {paddingBottom: 10}]}>
+              {/* {this.state.isExpanLoding? */}
+              {/* <Progressbar color={PRIMARY_COLOR} size="small" /> */}
+              {/* : */}
+              <AppText
+                style={styles.serviceName}
+                fontType={SF_PRO_DISPLAY_BOLD}>
+                No Service Found
+              </AppText>
+              {/* } */}
+            </View>
+          )}
+        </Collapsible>
+      </View>
+    );
+  }
+
+  render() {
+    let rightActions = [
+      {
+        type: RightActionType.search,
+      },
+    ];
+    return (
+      <MasterView>
+        <Header
+          title={pageProps.service.name}
+          headerTitle={styles.headerTitle}
+          leftAction={LeftActionType.back}
+          navigation={this.props.navigation}
+          rightActions={rightActions}
+        />
+        {this.state.isLoading ? (
+          <View style={styles.progrssBar}>
+            <Progressbar color={PRIMARY_COLOR} size="small" />
+          </View>
+        ) : (
+          <View style={styles.container}>
+            <ScrollView
+              contentContainerStyle={{
+                marginTop: HORIZONTALMARGIN,
+                paddingBottom: HORIZONTALMARGIN,
+              }}>
+              <View>
+                <AppSlider
+                  images={this.state.sliderImages}
+                  navigation={this.props.navigation}
+                />
+                {this.state.serviceItemMain.length > 0 ? (
+                  <View style={styles.serviceListContainer}>
+                    <FlatList
+                      data={this.state.serviceItemMain}
+                      renderItem={({item, index}) =>
+                        this.serviceRenderItem(item, index)
+                      }
+                      keyExtractor={(item) => item._id.toString()}
+                    />
+                  </View>
+                ) : (
+                  <View style={styles.noItemContainer}>
+                    <AppText fontType={SF_PRO_DISPLAY}>
+                      No service available
+                    </AppText>
+                  </View>
+                )}
+                <CardView style={styles.cardView}>
+                  <AppText
+                    style={styles.whyusTitle}
+                    fontType={SF_PRO_DISPLAY_MEDIUM}>
+                    Why us?
+                  </AppText>
+                  <View style={styles.whyItem}>
+                    <Image source={require('../../images/why.png')} />
+                    <AppText
+                      style={styles.whyusText}
+                      fontType={SF_PRO_DISPLAY_MEDIUM}>
+                      Trusted and skilled professionals
+                    </AppText>
+                  </View>
+
+                  <View style={styles.whyItem}>
+                    <Image source={require('../../images/why.png')} />
+                    <AppText
+                      style={styles.whyusText}
+                      fontType={SF_PRO_DISPLAY_MEDIUM}>
+                      30 days service warranty
+                    </AppText>
+                  </View>
+                  <View style={styles.whyItem}>
+                    <Image source={require('../../images/why.png')} />
+                    <AppText
+                      style={styles.whyusText}
+                      fontType={SF_PRO_DISPLAY_MEDIUM}>
+                      Trusted and skilled professionals
+                    </AppText>
+                  </View>
+                  <View style={[styles.whyItem, styles.whyBottomItem]}>
+                    <Image source={require('../../images/why.png')} />
+                    <AppText
+                      style={styles.whyusText}
+                      fontType={SF_PRO_DISPLAY_MEDIUM}>
+                      Trusted and skilled professionals
+                    </AppText>
+                  </View>
+                </CardView>
+                {/* popular in socity */}
+                <ServicePopularInSocity
+                  navigation={this.props.navigation}
+                  user={this.state.user}
+                />
+              </View>
+            </ScrollView>
+            {/* <View style={styles.snakbarContainer}>
+                        <TouchableOpacity activeOpacity={TOUCHABLE_ACTIVE_OPACITY} style={styles.snakbarView} onPress={this.goCart}>
+                            <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.scankText}>2 items | ₹ 200</AppText>
+                            <AppText fontType={SF_PRO_DISPLAY} style={styles.processPayText}>Proceed to pay</AppText>
+                            <AppIcon iconType={IconType.materialCommunityIcons} name="cart-outline" size={24} color="white" />
+                        </TouchableOpacity>
+                    </View> */}
+            <CardSnakbar
+              navigation={this.props.navigation}
+              message="Proceed to pay"
+              icon="cart-outline"
+              onPress={this.goCart}
+              isCart={true}
+            />
+            <AppActionSheet
+              title="Select type"
+              options={this.state.options}
+              actionSheetRef={this.actionSheetRef}
+              closeSheet={this.closeSheet}
+              active={this.state.selectedItem.selectedSizeIndex || 0}
+              onSelect={this.priceSelct}
+            />
+          </View>
+        )}
+        <CustomAlert
+          isShow={this.state.alertVisible}
+          title="Replace cart items?"
+          description={`Your cart already contains products. Do you want to discard the selection & add new category?`}
+          cancelButton="No"
+          okButton="Yes"
+          okButtonClick={this.okButtonClick.bind(this)}
+          cancelButtonClick={this.cancelButtonClick.bind(this)}
+        />
+        <Toast
+          ref={(toast) => (this.toast = toast)}
+          style={{backgroundColor: 'green'}}
+          textStyle={{color: 'white', fontFamily: SF_PRO_DISPLAY}}
+          positionValue={140}
+          fadeInDuration={750}
+          fadeOutDuration={1000}
+        />
+      </MasterView>
+    );
+  }
+}

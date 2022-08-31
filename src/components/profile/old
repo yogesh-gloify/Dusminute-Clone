@@ -1,0 +1,1756 @@
+import React, {Component} from 'react';
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  FlatList,
+  Modal,
+  DeviceEventEmitter,
+  AppState,
+  Image,
+  Platform,
+} from 'react-native';
+import {
+  MasterView,
+  Header,
+  AppText,
+  AppButton,
+  AppIcon,
+  IconType,
+  Progressbar,
+  logEvent,
+  ANALYTICS,
+  COMMUNITY_CHANGE,
+  CustomAlert,
+  CART_CHANGE,
+} from '../shared';
+import styles from './style';
+import {
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  HORIZONTALMARGIN,
+  SF_PRO_DISPLAY_MEDIUM,
+  SECONDRY_COLOR,
+  PRODUC_COLOR,
+  TOUCHABLE_ACTIVE_OPACITY,
+} from '../shared/AppTheme';
+import {
+  getUser,
+  setUser,
+  clearAsync,
+  setCart,
+} from '../../utilities/AppStorage';
+import Service, {enums} from '../../utilities/Service';
+import Slider from 'react-native-slider';
+import moment from 'moment';
+import HelpCenter from '../../images/helpcenter.svg';
+import Refer from '../../images/refer.svg';
+import Collapsible from 'react-native-collapsible';
+import style from '../shared/header/style';
+import normalize from '../shared/Normalize';
+
+var displayProduct = 2;
+export default class Profile extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      user: {},
+      isCancel: false,
+      oderHistory: [],
+      alertVisible: false,
+      selectedOrder: {},
+      perPage: 10,
+      page: 1,
+      orderResponse: [],
+      reorderDialog: false,
+      serviceHistory: [],
+      serviceResponse: [],
+      currentServiceId: null,
+      serviceDetailsVisible: false,
+    };
+    this.needHelp = this.needHelp.bind(this);
+    this.okButtonClick = this.okButtonClick.bind(this);
+    this.cancelButtonClick = this.cancelButtonClick.bind(this);
+    this.renderFotter = this.renderFotter.bind(this);
+    this.renderServiceFotter = this.renderServiceFotter.bind(this);
+    this.renderServiceItem = this.renderServiceItem.bind(this);
+    this.renderItem = this.renderItem.bind(this);
+    this.viewMoreServiceOder = this.viewMoreServiceOder.bind(this);
+    this.viewMoreOder = this.viewMoreOder.bind(this);
+    this.aboutUsPress = this.aboutUsPress.bind(this);
+    this.handleAppStateChange = this.handleAppStateChange.bind(this);
+  }
+
+  componentDidMount() {
+    logEvent(ANALYTICS.Profile, ANALYTICS.Profile);
+    this.initPage();
+    this.getUserOrder();
+    this.changeCommunity = DeviceEventEmitter.addListener(
+      COMMUNITY_CHANGE,
+      this.onChangeCommunity.bind(this),
+    );
+    AppState.addEventListener('change', this.handleAppStateChange);
+  }
+
+  componentWillUnmount() {
+    if (this.changeCommunity) this.changeCommunity.remove();
+    AppState.removeEventListener('change', this.handleAppStateChange);
+  }
+
+  handleAppStateChange(nextAppState) {
+    if (nextAppState === 'active') {
+      this.initPage();
+    }
+  }
+
+  initPage() {
+    getUser().then((dbUser) => {
+      if (dbUser != null) {
+        var user = JSON.parse(dbUser);
+        this.setState({user: user}, () => {
+          this.getUserDetail();
+        });
+      }
+    });
+    this.getUserOrder();
+  }
+
+  onChangeCommunity() {
+    this.initPage();
+  }
+
+  getUserDetail() {
+    var userId = this.state.user._id;
+    Service.getUserDetail({userId}).then((response) => {
+      if (response.success) {
+        setUser(response.data.user);
+      }
+    });
+  }
+
+  getUserOrder() {
+    // Service.getUserOrders().then((response)=>{
+    Service.orderList().then((response) => {
+      if (response.success) {
+        console.log('orderList Profile', response.data);
+        var oderHistory = response.data;
+        // response.data.map((order) => { if (order.order) oderHistory.push(order.order); });
+        // response.data.map((order)=> { if(order.order) oderHistory.push(order)});
+        // this.setState({ oderHistory, isLoading: false, isCancel: false });
+        // this.setState({ oderHistory: response.data , isLoading: false, isCancel: false });
+        this.setState({
+          oderHistory: oderHistory.slice(0, this.state.perPage),
+          orderResponse: oderHistory,
+          isLoading: false,
+          isCancel: false,
+        });
+      } else {
+        this.setState({isLoading: false, isCancel: false});
+      }
+    });
+
+    Service.getServicesListByCategory().then((response) => {
+      if (response.success) {
+        console.log('service list Profile', response.data);
+        var serviceHistory = response.data;
+        this.setState({
+          serviceHistory: serviceHistory.slice(0, this.state.perPage),
+          serviceResponse: serviceHistory,
+          isLoading: false,
+          isCancel: false,
+        });
+      } else {
+        this.setState({isLoading: false, isCancel: false});
+      }
+    });
+  }
+
+  onEditPress() {
+    this.props.navigation.push('EditUser', {user: this.state.user});
+  }
+
+  viewMoreOder() {
+    // this.props.navigation.push("Orders");
+    this.setState({
+      page: this.state.page + 1,
+      oderHistory: this.state.orderResponse.slice(
+        0,
+        (this.state.page + 1) * this.state.perPage,
+      ),
+    });
+  }
+
+  viewMoreServiceOder() {
+    // this.props.navigation.push("Orders");
+    this.setState({
+      page: this.state.page + 1,
+      serviceHistory: this.state.serviceResponse.slice(
+        0,
+        (this.state.page + 1) * this.state.perPage,
+      ),
+    });
+  }
+
+  goRefer() {
+    this.props.navigation.push('ReferScreen');
+  }
+
+  goHelpCenter() {
+    this.props.navigation.push('HelpCenter');
+  }
+
+  needHelp(item) {
+    this.props.navigation.push('NeedHelp', {order: item});
+  }
+
+  logout() {
+    clearAsync();
+    // this.props.navigation.replace("SignIn");
+    this.props.navigation.reset({
+      routes: [{name: 'SignIn'}],
+    });
+  }
+
+  cancelOrder(item) {
+    // cancel and reOrder
+    console.log('check cancel or reorder', item.isCancelled);
+    console.log('check cancel or reorder', item.isDelivered);
+    if (item.isCancelled || item.isDelivered) {
+      this.setState({reorderDialog: true, selectedOrder: item});
+    } else {
+      this.setState({selectedOrder: item, alertVisible: true});
+    }
+  }
+
+  aboutUsPress() {
+    this.props.navigation.push('AboutUs');
+  }
+
+  cancelOrderConfirm(item) {
+    if (!item.isCancelled) {
+      this.setState({isCancel: true}, () => {
+        var orderId = item._id;
+        Service.cancelOrder({orderId}).then((response) => {
+          if (response.success) {
+            // this.setState({ isCancel: false });
+            this.getUserOrder();
+          } else {
+            // this.setState({ isCancel: false });
+            this.getUserOrder();
+          }
+        });
+      });
+    }
+  }
+
+  reOrderCancelClick() {
+    this.setState({reorderDialog: false});
+  }
+
+  reOrderokClick() {
+    setCart(this.state.selectedOrder.cartrequest);
+    this.setState({reorderDialog: false}, () => {
+      this.cartChange();
+      this.props.navigation.push('Cart');
+    });
+  }
+
+  cartChange() {
+    DeviceEventEmitter.emit(CART_CHANGE);
+  }
+
+  okButtonClick() {
+    this.setState({alertVisible: false}, () => {
+      this.cancelOrderConfirm(this.state.selectedOrder);
+    });
+  }
+
+  cancelButtonClick() {
+    this.setState({alertVisible: false});
+  }
+
+  onOtherPress(item, index) {
+    var oderHistory = this.state.oderHistory;
+    oderHistory[index].isOpen = true;
+    this.setState({oderHistory});
+  }
+
+  onViewLessPress(item, index) {
+    var oderHistory = this.state.oderHistory;
+    oderHistory[index].isOpen = false;
+    this.setState({oderHistory});
+  }
+
+  renderFotter() {
+    return (
+      <TouchableOpacity
+        style={styles.orderFotterView}
+        onPress={this.viewMoreOder}>
+        <AppText fontType={SF_PRO_DISPLAY} style={styles.viewMore}>
+          view more orders
+        </AppText>
+      </TouchableOpacity>
+    );
+  }
+
+  renderServiceFotter() {
+    return (
+      <TouchableOpacity
+        style={styles.orderFotterView}
+        onPress={this.viewMoreServiceOder}>
+        <AppText fontType={SF_PRO_DISPLAY} style={styles.viewMore}>
+          view more services
+        </AppText>
+      </TouchableOpacity>
+    );
+  }
+
+  renderItem({item, index}) {
+    var order = item; //item.order;
+    console.log('order item==> ', item.type);
+    if (item.type !== undefined) {
+      if (item.type === 'oneTime') {
+        console.log('item==> ', item.refundValue);
+        console.log(JSON.stringify(item.nonPerishableId.shipmentDeliveryDate));
+        // if (!item.cartrequest)
+        //   return (
+        //     <View style={styles.orderContainer}>
+        //       <View style={styles.ordertDetailTile}>
+        //         <AppIcon
+        //           iconType={IconType.materialCommunityIcons}
+        //           name="toolbox-outline"
+        //           color="#868686"
+        //           size={22}
+        //         />
+        //         <AppText fontType={SF_PRO_DISPLAY} style={styles.orderId}>
+        //           Order ID #{item.id}
+        //         </AppText>
+        //         <AppText
+        //           fontType={SF_PRO_DISPLAY_MEDIUM}
+        //           style={styles.orderStatus}>
+        //           {/* {item.isCancelled
+        //         ? 'Cancelled'
+        //         : !item.isCancelled && !item.isDelivered
+        //         ? 'In-transit'
+        //         : !item.isCancelled && item.isDelivered
+        //         ? 'Delivered'
+        //         : 'Cancel'} */}
+        //           {item.nonPerishableId.orderStatus}
+        //         </AppText>
+        //       </View>
+        //       <View style={styles.orderStatusContainer}>
+        //         <View>
+        //           <AppText fontType={SF_PRO_DISPLAY} style={styles.ordered}>
+        //             Ordered
+        //           </AppText>
+        //           <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+        //             {moment(item.createdAt).format('DD MMM, hh:mm a')}
+        //           </AppText>
+        //         </View>
+        //         <View style={styles.statusCenterContainer}></View>
+        //         <View style={styles.rightContainer}>
+        //           <AppText fontType={SF_PRO_DISPLAY} style={styles.ordered}>
+        //             Expected
+        //           </AppText>
+        //           <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+        //             14 Aug
+        //           </AppText>
+        //         </View>
+        //       </View>
+        //       <View style={styles.divider} />
+        //       <View style={styles.orderDetaile}>
+        //         <View style={styles.ItemList}>
+        //           <AppText fontType={SF_PRO_DISPLAY} style={styles.itemName}>
+        //             {item.serviceName
+        //               ? item.serviceName
+        //               : item.eventServiceId.name}
+        //           </AppText>
+        //         </View>
+        //         <View style={styles.paymentStatus}>
+        //           <AppText
+        //             fontType={SF_PRO_DISPLAY}
+        //             style={[
+        //               styles.prdName,
+        //               styles.sunTotal,
+        //               {marginBottom: 4, marginTop: 2},
+        //             ]}>
+        //             {item.priceDiscounted
+        //               ? '₹ ' + parseInt(item.priceDiscounted)
+        //               : null}
+        //           </AppText>
+        //           <AppText
+        //             fontType={SF_PRO_DISPLAY_MEDIUM}
+        //             style={styles.paumentStatusTxt}>
+        //             {!item.isPaid ? 'Pay on delivery' : 'Paid'}
+        //           </AppText>
+        //         </View>
+        //       </View>
+        //       <View style={styles.helpCancelContainer}>
+        //         <TouchableOpacity onPress={() => this.needHelp(item)}>
+        //           <AppText
+        //             fontType={SF_PRO_DISPLAY_SEMIBOLD}
+        //             style={styles.help}>
+        //             Need help?
+        //           </AppText>
+        //         </TouchableOpacity>
+        //         <TouchableOpacity onPress={() => this.cancelOrder(item)}>
+        //           <AppText
+        //             fontType={SF_PRO_DISPLAY_SEMIBOLD}
+        //             style={styles.cancel}>
+        //             {order.isCancelled
+        //               ? 'Re-Order'
+        //               : !order.isCancelled && !order.isDelivered
+        //               ? 'Cancel booking'
+        //               : 'Re-order'}
+        //           </AppText>
+        //         </TouchableOpacity>
+        //       </View>
+        //     </View>
+        //   );
+        var orderPeroduct = Object.entries(item.cartrequest.items);
+        var productName = orderPeroduct.map((prd, index) =>
+          index < displayProduct
+            ? `${prd[1].product.name} (${prd[1].product.unit}) x ${
+                prd[1].product.quantityCount
+              } ${orderPeroduct.length - 1 == index ? '' : ','} `
+            : '',
+        );
+        return (
+          <View style={styles.orderContainer}>
+            <View style={styles.ordertDetailTile}>
+              <AppIcon
+                iconType={IconType.materialCommunityIcons}
+                name="toolbox-outline"
+                color="#868686"
+                size={22}
+              />
+              <AppText fontType={SF_PRO_DISPLAY} style={styles.orderId}>
+                Order ID #{item.id}
+              </AppText>
+              <AppText
+                fontType={SF_PRO_DISPLAY_MEDIUM}
+                style={styles.orderStatus}>
+                {/* {item.isCancelled
+              ? 'Cancelled'
+              : !item.isCancelled && !item.isDelivered
+              ? 'In-transit'
+              : !item.isCancelled && item.isDelivered
+              ? 'Delivered'
+              : 'Cancel'} */}
+                {item.nonPerishableId.orderStatus}
+              </AppText>
+            </View>
+            <View style={styles.orderStatusContainer}>
+              <View>
+                <AppText fontType={SF_PRO_DISPLAY} style={styles.ordered}>
+                  Ordered
+                </AppText>
+                <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+                  {moment(item.createdAt).format('DD MMM, hh:mm a')}
+                </AppText>
+              </View>
+              <View style={styles.statusOrderSlideCenterContainer}>
+                <Slider
+                  style={{width: '140%', height: 10, right: '25%'}}
+                  minimumValue={0}
+                  value={1}
+                  maximumValue={2}
+                  disabled={true}
+                  minimumTrackTintColor={SECONDRY_COLOR}
+                  thumbTintColor={SECONDRY_COLOR}
+                  maximumTrackTintColor="#d8d8d8"
+                  thumbStyle={{height: 8, width: 8}}
+                />
+              </View>
+              <View style={styles.rightContainer}>
+                <AppText fontType={SF_PRO_DISPLAY} style={styles.ordered}>
+                  Expected
+                </AppText>
+                <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+                  {/* {moment(item.nonPerishableId.shipmentDeliveryDate).format(
+                'DD MMM, hh:mm a',
+              )} */}
+                  {item.nonPerishableId.shipmentDeliveryDate}
+                </AppText>
+              </View>
+            </View>
+            <View style={styles.divider} />
+            {!item.isOpen ? (
+              // <View style={styles.orderDetaile}>
+              //   <View style={styles.ItemList}>
+              //     <AppText
+              //       fontType={SF_PRO_DISPLAY}
+              //       style={[styles.prdName, {lineHeight: 24, fontSize: 16}]}>
+              //       {productName}
+              //       {orderPeroduct.length > displayProduct ? (
+              //         <TouchableOpacity
+              //           style={styles.otherContainer}
+              //           onPress={() => {
+              //             this.onOtherPress(item, index);
+              //           }}>
+              //           <AppText style={styles.others}>
+              //             +{orderPeroduct.length - displayProduct} others
+              //           </AppText>
+              //         </TouchableOpacity>
+              //       ) : null}
+              //     </AppText>
+              //   </View>
+
+              //   <View style={styles.paymentStatus}>
+              //     <AppText
+              //       fontType={SF_PRO_DISPLAY}
+              //       style={[
+              //         styles.prdName,
+              //         styles.sunTotal,
+              //         {marginBottom: 4, marginTop: 2},
+              //       ]}>
+              //       ₹ {parseInt(order.amountTotal)}
+              //     </AppText>
+              //     <AppText
+              //       fontType={SF_PRO_DISPLAY_MEDIUM}
+              //       style={styles.paumentStatusTxt}>
+              //       {order.paymentId.type != 'cod' ? 'Paid' : 'Pay on delivery'}
+              //     </AppText>
+              //   </View>
+              // </View>
+              <View>
+                <View style={styles.orderDetaile}>
+                  <View style={styles.ItemList}>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY}
+                      style={styles.serviceOrder}>
+                      Total items: {item.nonPerishableId.cartItem.length}
+                    </AppText>
+                  </View>
+                </View>
+                <View style={styles.viewDetails}>
+                  <TouchableOpacity
+                    // style={styles.otherContainer}
+                    onPress={() => {
+                      this.onOtherPress(item, index);
+                    }}>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_MEDIUM}
+                      style={styles.serviceViewDetails}>
+                      + View Details
+                    </AppText>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : null}
+            <Collapsible collapsed={!item.isOpen}>
+              <View style={styles.orderItemList}>
+                {item.cartrequest && item.nonPerishableId != undefined && (
+                  <View style={styles.shipmentContainer}>
+                    <AppText
+                      style={[
+                        styles.orderStatusContainer,
+                        {marginTop: 0, paddingHorizontal: 0},
+                      ]}
+                      fontType={SF_PRO_DISPLAY}>
+                      Shipment 1 of {item.perishableId == undefined ? '1' : '2'}
+                    </AppText>
+                    {/*<AppText
+                  style={[styles.shipmentText, {color: 'green', flex: 1}]}>
+                   Delivering by {item.nonPerishableId.shipmentDeliveryDate}
+
+                  {item.nonPerishableId.orderStatus}
+                </AppText>  */}
+
+                    <AppText
+                      style={[
+                        styles.orderStatusContainer,
+                        {marginTop: 0, paddingHorizontal: 0},
+                      ]}
+                      fontType={SF_PRO_DISPLAY}>
+                      {item.nonPerishableId.orderStatus}
+                    </AppText>
+                  </View>
+                )}
+
+                <View>
+                  {orderPeroduct.map((prd, index) => {
+                    // console.log(
+                    //   'this is order product',
+                    //   prd[1].product,
+                    // );
+                    // console.log('check the product order item',prd)
+                    // console.log('check the product order id',item.id)
+                    // console.log('check the product order isFraction',prd[1].product.isFraction)
+                    // console.log('check the product order priceDiscounted', `₹ ${parseFloat(prd[1].product.priceDiscounted)}` )
+                    // console.log('check the product order quantityCount', `₹ ${parseFloat(prd[1].product.quantityCount)}` )
+                    // console.log('check the product order total', `₹ ${parseFloat(prd[1].product.priceDiscounted) * parseFloat(prd[1].product.quantityCount)}` )
+                    // console.log('check the product order purchasedQuantity', `₹ ${parseInt(prd[1].product.purchasedQuantity)}` )
+                    // console.log('check the product order purchasedQuantity total', `₹ ${parseInt(prd[1].product.priceDiscounted) * parseInt(prd[1].product.purchasedQuantity)}` )
+                    return (
+                      // <View key={index} style={styles.orderItemInnerList}>
+                      //   <AppText
+                      //     fontType={SF_PRO_DISPLAY}
+                      //     style={[styles.prdName, {flex: 1}]}>
+                      //     {prd[1].product.name} ({prd[1].product.unit}) x{' '}
+                      //     {prd[1].product.priceDiscounted} *{' '}
+                      //     {prd[1].product.quantity}
+                      //   </AppText>
+                      //   <AppText fontType={SF_PRO_DISPLAY} style={styles.prdName}>
+                      //     {prd[1].product.isFraction
+                      //       ? `₹ ${
+                      //           parseFloat(prd[1].product.priceDiscounted) *
+                      //           parseFloat(prd[1].product.quantityCount)
+                      //         }`
+                      //       : `₹ ${
+                      //           parseInt(prd[1].product.priceDiscounted) *
+                      //           parseInt(prd[1].product.purchasedQuantity)
+                      //         }`}
+                      //   </AppText>
+                      // </View>
+                      <View
+                        style={[
+                          styles.orderStatusContainer,
+                          {
+                            justifyContent: 'space-between',
+                            paddingHorizontal: 0,
+                          },
+                        ]}>
+                        <View style={{flexDirection: 'row'}}>
+                          <Image
+                            style={{height: 20, width: 20, color: '#42525F'}}
+                            source={require('../../../assets/tick.png')}
+                            resizeMode="contain"
+                          />
+                          <AppText
+                            fontType={SF_PRO_DISPLAY}
+                            style={{
+                              fontSize: 14,
+                              marginLeft: 5,
+                              width: '40%',
+                            }}>
+                            {prd[1].product.name}
+                          </AppText>
+                        </View>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY}
+                          style={{fontSize: 14}}>
+                          x{prd[1].product.quantityCount}
+                        </AppText>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY}
+                          style={{fontSize: 14}}>
+                          Rs. {parseFloat(prd[1].product.priceDiscounted)}
+                        </AppText>
+                      </View>
+                    );
+                  })}
+                  <View style={[styles.orderDivider]} />
+
+                  {item.cartrequest && item.perishableId != undefined && (
+                    <View style={styles.shipmentContainer}>
+                      <AppText
+                        style={styles.orderStatusContainer}
+                        fontType={SF_PRO_DISPLAY_BOLD}>
+                        Shipment {item.nonPerishableId == undefined ? '1' : '2'}{' '}
+                        of {item.nonPerishableId == undefined ? '1' : '2'}
+                      </AppText>
+                    </View>
+                  )}
+                  {item.cartrequest &&
+                    item.perishableId != undefined &&
+                    item.perishableId.cartItem.map((ele) => {
+                      return (
+                        <View key={index} style={styles.orderItemInnerList}>
+                          <AppText
+                            fontType={SF_PRO_DISPLAY}
+                            style={[styles.prdName, {flex: 1}]}>
+                            {ele.name} ({ele.unit}) x {ele.quantityCount}
+                          </AppText>
+                          <AppText
+                            fontType={SF_PRO_DISPLAY}
+                            style={styles.prdName}>
+                            ₹{' '}
+                            {parseInt(ele.priceDiscounted) *
+                              parseInt(ele.quantityCount)}
+                          </AppText>
+                        </View>
+                      );
+                    })}
+                  <View style={[styles.orderItemInnerList, {marginTop: '5%'}]}>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                      style={[styles.prdName, styles.sunTotal]}>
+                      Subtotal
+                    </AppText>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                      style={[styles.prdName, styles.sunTotal]}>
+                      ₹ {Math.round(order.amount).toFixed()}
+                    </AppText>
+                  </View>
+
+                  <View style={styles.orderItemInnerList}>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                      style={[styles.prdName, styles.discount]}>
+                      Discount
+                    </AppText>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY}
+                      style={[styles.prdName, styles.help]}>
+                      {' '}
+                      - ₹ {Math.round(order.discount).toFixed()}
+                    </AppText>
+                  </View>
+
+                  <View style={styles.orderItemInnerList}>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                      style={[styles.prdName, styles.discount]}>
+                      Delivery Charges
+                    </AppText>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY}
+                      style={[styles.prdName, styles.discount]}>
+                      {' '}
+                      ₹ {Math.round(order.cartrequest.deliveries).toFixed()}
+                    </AppText>
+                  </View>
+
+                  <View style={styles.orderItemInnerList}>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                      style={[styles.prdName, styles.total]}>
+                      Total
+                    </AppText>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                      style={[styles.prdName, styles.total]}>
+                      ₹ {Math.round(order.cartrequest.amountTotal).toFixed()}
+                    </AppText>
+                  </View>
+                </View>
+                <View style={styles.rightPriceContainer}></View>
+                {item.isCancelled && order.refundValue > 0 ? (
+                  <View>
+                    <View style={styles.divider} />
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        paddingHorizontal: HORIZONTALMARGIN,
+                        top: 7,
+                      }}>
+                      <AppIcon
+                        iconType={IconType.fontAwsome}
+                        name="redo-alt"
+                        color="#868686"
+                        size={18}
+                      />
+                      <AppText fontType={SF_PRO_DISPLAY} style={styles.return}>
+                        Refund of ₹ {order.refundValue} processed
+                      </AppText>
+                    </View>
+                    <View style={styles.divider} />
+                  </View>
+                ) : null}
+              </View>
+              <View style={styles.viewDetails}>
+                <TouchableOpacity
+                  onPress={() => {
+                    this.onViewLessPress(item, index);
+                  }}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_MEDIUM}
+                    style={styles.serviceViewDetails}>
+                    - View Less
+                  </AppText>
+                </TouchableOpacity>
+              </View>
+            </Collapsible>
+            {!item.isOpen && item.isCancelled && order.refundValue > 0 ? (
+              <View>
+                <View style={styles.divider} />
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingHorizontal: HORIZONTALMARGIN,
+                    top: 7,
+                  }}>
+                  <AppIcon
+                    iconType={IconType.fontAwsome}
+                    name="redo-alt"
+                    color="#868686"
+                    size={18}
+                  />
+                  <AppText fontType={SF_PRO_DISPLAY} style={styles.return}>
+                    Refund of ₹ {order.refundValue} processed
+                  </AppText>
+                </View>
+                <View style={styles.divider} />
+              </View>
+            ) : null}
+
+            {/* <View style={styles.orderDetaile}>
+                <View style={styles.ItemList}>
+                    <AppText fontType={SF_PRO_DISPLAY} style={styles.itemName}>{productName}</AppText>
+                </View>
+                <View style={styles.paymentStatus}>
+                    <AppText fontType={SF_PRO_DISPLAY} style={styles.paumentStatusTxt}>{item.paymentId.type == "cod" ?"Pay on delivery" : "Paid" }</AppText>
+                </View>
+            </View> */}
+            <View style={styles.helpCancelContainer}>
+              <TouchableOpacity onPress={() => this.needHelp(item)}>
+                <AppText fontType={SF_PRO_DISPLAY_SEMIBOLD} style={styles.help}>
+                  Need help?
+                </AppText>
+              </TouchableOpacity>
+              {order.isCancelled ? (
+                <TouchableOpacity onPress={() => this.cancelOrder(item)}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                    style={styles.cancel}>
+                    Re-Order
+                  </AppText>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity onPress={() => this.cancelOrder(item)}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                    style={styles.cancel}>
+                    {order.isCancelled
+                      ? 'Re-Order'
+                      : !order.isCancelled && !order.isDelivered
+                      ? 'Cancel'
+                      : 'Re-order'}
+                  </AppText>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        );
+      } else if (item.type === 'marketPlace') {
+      }
+    }
+  }
+
+  getValueByKey(object, row) {
+    return object[row];
+  }
+
+  // {"servicesEnum": {"Canceled": 3, "Completed": 2, "Pending": 1}, "slotEnum": {"12pm - 3pm": 2, "3pm - 6pm": 3, "6pm - 8pm": 4, "9am - 12pm": 1}, "statusEnum": {"1": "Under Prcoess", "2": "Partner Assigned", "3": "Completed", "4": "Canceled"}}
+  getColorByStatus(status) {
+    if (status === 1) {
+      return '#323B4C';
+    } else if (status === 2) {
+      return '#323B4C';
+    } else if (status === 3) {
+      return SECONDRY_COLOR;
+    } else if (status === 4) {
+      return '#CE455A';
+    } else {
+      return '#323B4C';
+    }
+  }
+  getCancelColorByStatus(status) {
+    if (status === 1) {
+      return '#CE455A';
+    } else if (status === 2) {
+      return '#9AA9B8';
+    } else if (status === 3) {
+      return '#E57D43';
+    } else if (status === 4) {
+      return '#E57D43';
+    } else {
+      return '#323B4C';
+    }
+  }
+
+  renderDetailsView(item, index) {
+    console.log('ahbchbchb', item);
+    return (
+      <>
+        <View style={styles.orderStatusContainer}>
+          <View>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+              Placed on
+            </AppText>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+              {moment(item.orderData.createdAt).format('DD MMM, hh:mm a')}
+            </AppText>
+          </View>
+          <View style={styles.statusCenterContainer}></View>
+          {/* <View style={styles.statusCenterContainer}>
+            <Slider
+              style={{width: '100%', height: 10}}
+              minimumValue={0}
+              value={1}
+              maximumValue={2}
+              disabled={true}
+              minimumTrackTintColor={SECONDRY_COLOR}
+              thumbTintColor={SECONDRY_COLOR}
+              maximumTrackTintColor="#d8d8d8"
+              thumbStyle={{height: 8, width: 8}}
+            />
+          </View> */}
+          <View style={styles.rightContainer}>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+              Rs. {item.orderData.amountTotal}
+            </AppText>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+              {item.orderData.isPaid ? 'Paid' : 'Pay on delivery'}
+            </AppText>
+          </View>
+        </View>
+        <View style={[styles.serviceDivider]} />
+        {/* shipment */}
+        {item.orderShipment.map((shipmentItem, shipmentIndex) => {
+          console.log('sssp', shipmentItem);
+          return (
+            <>
+              <AppText
+                style={styles.orderStatusContainer}
+                fontType={SF_PRO_DISPLAY_BOLD}>{`Shipment ${
+                shipmentIndex + 1
+              } of ${item.orderShipment.length}`}</AppText>
+              <View style={styles.orderStatusContainer}>
+                <View>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY}
+                    style={styles.serviceOrder}>
+                    Ordered
+                  </AppText>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY}
+                    style={styles.serviceOrder}>
+                    {moment(shipmentItem.createdAt).format('DD MMM, hh:mm a')}
+                  </AppText>
+                </View>
+                <View style={[styles.statusCenterContainer]}>
+                  {shipmentItem.statusCode === 1 ||
+                  shipmentItem.statusCode === 2 ? (
+                    <Slider
+                      style={{width: '140%', height: 10, right: '45%'}}
+                      minimumValue={0}
+                      value={shipmentItem.statusCode}
+                      maximumValue={2}
+                      disabled={true}
+                      minimumTrackTintColor={SECONDRY_COLOR}
+                      thumbTintColor={SECONDRY_COLOR}
+                      maximumTrackTintColor="#d8d8d8"
+                      thumbStyle={{height: 8, width: 8}}
+                    />
+                  ) : (
+                    <></>
+                  )}
+                </View>
+                <View style={styles.rightContainer}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY}
+                    style={styles.serviceOrder}>
+                    {this.getValueByKey(
+                      enums.statusEnum,
+                      `${shipmentItem.statusCode}`,
+                    ) === 'Partner Assigned'
+                      ? 'Appointment'
+                      : this.getValueByKey(
+                          enums.statusEnum,
+                          `${shipmentItem.statusCode}`,
+                        )}
+                  </AppText>
+                  <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+                    {moment(shipmentItem.createdAt).format('DD MMM')}
+                    {this.getValueByKey(
+                      enums.slotEnum,
+                      `${item.orderData.slotId}`,
+                    )}
+                  </AppText>
+                </View>
+              </View>
+              {shipmentItem.services.map((serviceItems, serviceIndex) => {
+                return (
+                  <View
+                    style={[
+                      styles.orderStatusContainer,
+                      {justifyContent: 'space-between'},
+                    ]}>
+                    <View style={{flexDirection: 'row'}}>
+                      <Image
+                        style={{height: 20, width: 20, color: '#42525F'}}
+                        source={require('../../../assets/tick.png')}
+                        resizeMode="contain"
+                      />
+                      <AppText
+                        fontType={SF_PRO_DISPLAY}
+                        style={{
+                          fontSize: 14,
+                          marginLeft: 5,
+                          width: '40%',
+                        }}>
+                        {serviceItems.serviceName}
+                      </AppText>
+                    </View>
+                    <AppText fontType={SF_PRO_DISPLAY} style={{fontSize: 14}}>
+                      x{serviceItems.qty}
+                    </AppText>
+                    <AppText fontType={SF_PRO_DISPLAY} style={{fontSize: 14}}>
+                      Rs. {serviceItems.discountedPrice}
+                    </AppText>
+                  </View>
+                );
+              })}
+              <View style={[styles.serviceDivider]} />
+            </>
+          );
+        })}
+        {/* services */}
+        {/* <View style={styles.orderDetaile}>
+          <View style={styles.ItemList}>
+         
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+              Total services: {item.orderData.itemsCount}
+            </AppText>
+          </View>
+        </View> */}
+
+        <View
+          style={[
+            styles.orderStatusContainer,
+            {justifyContent: 'space-between'},
+          ]}>
+          <View>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+              Subtotal
+            </AppText>
+          </View>
+
+          <View style={styles.rightContainer}>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+              Rs. {item.orderData.amount}
+            </AppText>
+          </View>
+        </View>
+
+        <View
+          style={[
+            styles.priceStatusContainer,
+            {justifyContent: 'space-between'},
+          ]}>
+          <View>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+              Discount
+            </AppText>
+          </View>
+
+          <View style={styles.rightContainer}>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.help}>
+              - Rs. {item.orderData.discount}
+            </AppText>
+          </View>
+        </View>
+
+        {item.orderData.couponDiscount > 0 ? (
+          <View
+            style={[
+              styles.priceStatusContainer,
+              {justifyContent: 'space-between'},
+            ]}>
+            <View>
+              <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+                Coupon Discount
+              </AppText>
+            </View>
+
+            <View style={styles.rightContainer}>
+              <AppText fontType={SF_PRO_DISPLAY} style={styles.help}>
+                - Rs. {item.orderData.couponDiscount}
+              </AppText>
+            </View>
+          </View>
+        ) : (
+          <></>
+        )}
+
+        <View
+          style={[
+            styles.orderStatusContainer,
+            {justifyContent: 'space-between'},
+          ]}>
+          <View>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+              Total
+            </AppText>
+          </View>
+
+          <View style={styles.rightContainer}>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+              Rs. {item.orderData.amountTotal}
+            </AppText>
+          </View>
+        </View>
+
+        {/* <View style={[styles.orderStatusContainer]}> */}
+        {item.orderData.refundStatus === 1 ? (
+          <>
+            <View style={[styles.refundDivider, {marginTop: 16}]} />
+            <View style={styles.refundContainer}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}>
+                <Image
+                  style={styles.rotateImage}
+                  source={require('../../../assets/rotate.png')}
+                  resizeMode="contain"
+                />
+                <AppText fontType={SF_PRO_DISPLAY} style={styles.serviceOrder}>
+                  Refund of Rs. {item.orderData.refundValue} was processed.
+                </AppText>
+              </View>
+            </View>
+            <View style={[styles.refundDivider]} />
+          </>
+        ) : (
+          <></>
+        )}
+        {/* </View> */}
+
+        <View style={styles.viewDetails}>
+          <AppText
+            onPress={() => {
+              this.setState({
+                serviceDetailsVisible: false,
+                currentServiceId: null,
+              });
+              var servicehistory = this.state.serviceHistory;
+              servicehistory[index].isOpen = false;
+              this.setState({servicehistory});
+            }}
+            fontType={SF_PRO_DISPLAY_MEDIUM}
+            style={styles.serviceViewDetails}>
+            - View Less
+          </AppText>
+        </View>
+      </>
+    );
+  }
+
+  renderServiceItem({item, index}) {
+    var service = item; //item.order;
+    console.log('service item==> ', item, 'XXXX++SS++S+S+S++S+S+S+S+', enums);
+    // console.log("item==> ", item.refundValue)
+
+    if (!item.cartrequest)
+      return (
+        <View style={styles.orderContainer}>
+          <View style={styles.ordertDetailTile}>
+            <AppIcon
+              iconType={IconType.materialCommunityIcons}
+              name="toolbox-outline"
+              color="#868686"
+              size={22}
+            />
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.orderId}>
+              Order ID #{item.orderData.id}
+            </AppText>
+            <AppText
+              fontType={SF_PRO_DISPLAY_MEDIUM}
+              style={{color: this.getColorByStatus(item.orderData.statusCode)}}>
+              {this.getValueByKey(
+                enums.statusEnum,
+                `${item.orderData.statusCode}`,
+              )}
+            </AppText>
+          </View>
+          {item.isOpen ? (
+            this.renderDetailsView(item, index)
+          ) : (
+            <>
+              <View style={styles.orderStatusContainer}>
+                <View>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY}
+                    style={styles.serviceOrder}>
+                    Ordered
+                  </AppText>
+                  <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+                    {moment(item.orderData.createdAt).format('DD MMM, hh:mm a')}
+                  </AppText>
+                </View>
+                <View style={styles.statusCenterContainer}></View>
+                <View style={styles.rightContainer}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY}
+                    style={styles.serviceOrder}>
+                    Rs. {item.orderData.amountTotal}
+                  </AppText>
+                  <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+                    {item.orderData.isPaid ? 'Paid' : 'Pay on delivery'}
+                  </AppText>
+                </View>
+              </View>
+              <View style={[styles.serviceDivider]} />
+              <View style={styles.orderDetaile}>
+                <View style={styles.ItemList}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY}
+                    style={styles.serviceOrder}>
+                    Total services: {item.orderData.itemsCount}
+                  </AppText>
+                </View>
+              </View>
+
+              <View style={styles.viewDetails}>
+                <AppText
+                  onPress={() => {
+                    this.setState({
+                      serviceDetailsVisible: true,
+                      currentServiceId: item.orderData.id,
+                    });
+                    var servicehistory = this.state.serviceHistory;
+                    servicehistory[index].isOpen = true;
+                    this.setState({servicehistory});
+                  }}
+                  fontType={SF_PRO_DISPLAY_MEDIUM}
+                  style={styles.serviceViewDetails}>
+                  + View Details
+                </AppText>
+              </View>
+            </>
+          )}
+          <View style={styles.helpCancelContainer}>
+            <TouchableOpacity onPress={() => this.needHelp(item)}>
+              <AppText fontType={SF_PRO_DISPLAY_SEMIBOLD} style={styles.help}>
+                Need help?
+              </AppText>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={() => {}}>
+              <AppText
+                fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                style={[
+                  styles.cancel,
+                  {
+                    color: this.getCancelColorByStatus(
+                      item.orderData.statusCode,
+                    ),
+                  },
+                ]}>
+                {/* {order.isCancelled
+                  ? 'Re-Order'
+                  : !order.isCancelled && !order.isDelivered
+                  ? 'Cancel booking'
+                  : 'Re-order'} */}
+                {item.orderData.statusCode === 1 ||
+                item.orderData.statusCode === 2
+                  ? 'Cancel Booking'
+                  : 'Re-Order'}
+              </AppText>
+            </TouchableOpacity>
+          </View>
+        </View>
+      );
+    // var orderPeroduct = Object.entries(item.cartrequest.items);
+    // var productName = orderPeroduct.map((prd, index) =>
+    //   index < displayProduct
+    //     ? `${prd[1].product.name} (${prd[1].product.unit}) x ${
+    //         prd[1].product.quantityCount
+    //       } ${orderPeroduct.length - 1 == index ? '' : ','} `
+    //     : '',
+    // );
+
+    // return (
+    //   <View style={styles.orderContainer}>
+    //     <View style={styles.ordertDetailTile}>
+    //       <AppIcon
+    //         iconType={IconType.materialCommunityIcons}
+    //         name="toolbox-outline"
+    //         color="#868686"
+    //         size={22}
+    //       />
+    //       <AppText fontType={SF_PRO_DISPLAY} style={styles.orderId}>
+    //         Order ID #{item.id}
+    //       </AppText>
+    //       <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.orderStatus}>
+    //         {item.isCancelled
+    //           ? 'Cancelled'
+    //           : !item.isCancelled && !item.isDelivered
+    //           ? 'In-transit'
+    //           : !item.isCancelled && item.isDelivered
+    //           ? 'Delivered'
+    //           : 'Cancel'}
+    //       </AppText>
+    //     </View>
+    //     <View style={styles.orderStatusContainer}>
+    //       <View>
+    //         <AppText fontType={SF_PRO_DISPLAY} style={styles.ordered}>
+    //           Ordered
+    //         </AppText>
+    //         <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+    //           {moment(item.createdAt).format('DD MMM')}
+    //         </AppText>
+    //       </View>
+    //       <View style={styles.statusCenterContainer}>
+    //         <Slider
+    //           style={{width: '100%', height: 10}}
+    //           minimumValue={0}
+    //           value={1}
+    //           maximumValue={2}
+    //           disabled={true}
+    //           minimumTrackTintColor={SECONDRY_COLOR}
+    //           thumbTintColor={SECONDRY_COLOR}
+    //           maximumTrackTintColor="#d8d8d8"
+    //           thumbStyle={{height: 8, width: 8}}
+    //         />
+    //       </View>
+    //       <View style={styles.rightContainer}>
+    //         <AppText fontType={SF_PRO_DISPLAY} style={styles.ordered}>
+    //           Expected
+    //         </AppText>
+    //         <AppText fontType={SF_PRO_DISPLAY} style={styles.date}>
+    //           14 Aug
+    //         </AppText>
+    //       </View>
+    //     </View>
+    //     <View style={styles.divider} />
+    //     {!item.isOpen ? (
+    //       <View style={styles.orderDetaile}>
+    //         <View style={styles.ItemList}>
+    //           <AppText
+    //             fontType={SF_PRO_DISPLAY}
+    //             style={[styles.prdName, {lineHeight: 24, fontSize: 16}]}>
+    //             {productName}
+    //             {orderPeroduct.length > displayProduct ? (
+    //               <TouchableOpacity
+    //                 style={styles.otherContainer}
+    //                 onPress={() => {
+    //                   this.onOtherPress(item, index);
+    //                 }}>
+    //                 <AppText style={styles.others}>
+    //                   +{orderPeroduct.length - displayProduct} others
+    //                 </AppText>
+    //               </TouchableOpacity>
+    //             ) : null}
+    //           </AppText>
+    //         </View>
+
+    //         <View style={styles.paymentStatus}>
+    //           <AppText
+    //             fontType={SF_PRO_DISPLAY}
+    //             style={[
+    //               styles.prdName,
+    //               styles.sunTotal,
+    //               {marginBottom: 4, marginTop: 2},
+    //             ]}>
+    //             ₹ {parseInt(order.amountTotal)}
+    //           </AppText>
+    //           <AppText
+    //             fontType={SF_PRO_DISPLAY_MEDIUM}
+    //             style={styles.paumentStatusTxt}>
+    //             {order.paymentId.type != 'cod' ? 'Paid' : 'Pay on delivery'}
+    //           </AppText>
+    //         </View>
+    //       </View>
+    //     ) : null}
+    //     <Collapsible collapsed={!item.isOpen}>
+    //       <View style={styles.orderItemList}>
+    //         {item.cartrequest && item.nonPerishableId != undefined && (
+    //           <View style={styles.shipmentContainer}>
+    //             <AppText style={[styles.shipmentText, {flex: 1}]}>
+    //               Shipment 1 of {item.perishableId == undefined ? '1' : '2'}
+    //             </AppText>
+    //             <AppText
+    //               style={[styles.shipmentText, {color: 'green', flex: 1}]}>
+    //               Delivering by {item.nonPerishableId.shipmentDeliveryDate}
+    //             </AppText>
+    //           </View>
+    //         )}
+
+    //         <View>
+    //           {orderPeroduct.map((prd, index) => {
+    //             // console.log('check the product order item',prd)
+    //             // console.log('check the product order id',item.id)
+    //             // console.log('check the product order isFraction',prd[1].product.isFraction)
+    //             // console.log('check the product order priceDiscounted', `₹ ${parseFloat(prd[1].product.priceDiscounted)}` )
+    //             // console.log('check the product order quantityCount', `₹ ${parseFloat(prd[1].product.quantityCount)}` )
+    //             // console.log('check the product order total', `₹ ${parseFloat(prd[1].product.priceDiscounted) * parseFloat(prd[1].product.quantityCount)}` )
+    //             // console.log('check the product order purchasedQuantity', `₹ ${parseInt(prd[1].product.purchasedQuantity)}` )
+    //             // console.log('check the product order purchasedQuantity total', `₹ ${parseInt(prd[1].product.priceDiscounted) * parseInt(prd[1].product.purchasedQuantity)}` )
+    //             return (
+    //               <View key={index} style={styles.orderItemInnerList}>
+    //                 <AppText
+    //                   fontType={SF_PRO_DISPLAY}
+    //                   style={[styles.prdName, {flex: 1}]}>
+    //                   {prd[1].product.name} ({prd[1].product.unit}) x{' '}
+    //                   {prd[1].product.priceDiscounted} *{' '}
+    //                   {prd[1].product.quantity}
+    //                 </AppText>
+    //                 <AppText fontType={SF_PRO_DISPLAY} style={styles.prdName}>
+    //                   {prd[1].product.isFraction
+    //                     ? `₹ ${
+    //                         parseFloat(prd[1].product.priceDiscounted) *
+    //                         parseFloat(prd[1].product.quantityCount)
+    //                       }`
+    //                     : `₹ ${
+    //                         parseInt(prd[1].product.priceDiscounted) *
+    //                         parseInt(prd[1].product.purchasedQuantity)
+    //                       }`}
+    //                 </AppText>
+    //               </View>
+    //             );
+    //           })}
+
+    //           {item.cartrequest && item.perishableId != undefined && (
+    //             <View style={styles.shipmentContainer}>
+    //               <AppText style={styles.shipmentText}>
+    //                 Shipment {item.nonPerishableId == undefined ? '1' : '2'} of{' '}
+    //                 {item.nonPerishableId == undefined ? '1' : '2'}
+    //               </AppText>
+    //             </View>
+    //           )}
+    //           {item.cartrequest &&
+    //             item.perishableId != undefined &&
+    //             item.perishableId.cartItem.map((ele) => {
+    //               return (
+    //                 <View key={index} style={styles.orderItemInnerList}>
+    //                   <AppText
+    //                     fontType={SF_PRO_DISPLAY}
+    //                     style={[styles.prdName, {flex: 1}]}>
+    //                     {ele.name} ({ele.unit}) x {ele.quantityCount}
+    //                   </AppText>
+    //                   <AppText fontType={SF_PRO_DISPLAY} style={styles.prdName}>
+    //                     ₹{' '}
+    //                     {parseInt(ele.priceDiscounted) *
+    //                       parseInt(ele.quantityCount)}
+    //                   </AppText>
+    //                 </View>
+    //               );
+    //             })}
+    //           <View style={styles.orderItemInnerList}>
+    //             <AppText
+    //               fontType={SF_PRO_DISPLAY_SEMIBOLD}
+    //               style={[styles.prdName, styles.sunTotal]}>
+    //               Subtotal
+    //             </AppText>
+    //             <AppText
+    //               fontType={SF_PRO_DISPLAY_SEMIBOLD}
+    //               style={[styles.prdName, styles.sunTotal]}>
+    //               ₹ {order.amountTotal}
+    //             </AppText>
+    //           </View>
+
+    //           <View style={styles.orderItemInnerList}>
+    //             <AppText
+    //               fontType={SF_PRO_DISPLAY_SEMIBOLD}
+    //               style={[styles.prdName, styles.discount]}>
+    //               Discount
+    //             </AppText>
+    //             {/* <AppText fontType={SF_PRO_DISPLAY} style={[styles.prdName, styles.discount]}> ₹ {order.cartrequest.couponDiscount}</AppText> */}
+    //           </View>
+
+    //           <View style={styles.orderItemInnerList}>
+    //             <AppText
+    //               fontType={SF_PRO_DISPLAY_SEMIBOLD}
+    //               style={[styles.prdName, styles.discount]}>
+    //               Delivery fee
+    //             </AppText>
+    //             <AppText
+    //               fontType={SF_PRO_DISPLAY}
+    //               style={[styles.prdName, styles.discount]}>
+    //               {' '}
+    //               ₹ {order.cartrequest.deliveries}
+    //             </AppText>
+    //           </View>
+
+    //           <View style={styles.orderItemInnerList}>
+    //             <AppText
+    //               fontType={SF_PRO_DISPLAY_SEMIBOLD}
+    //               style={[styles.prdName, styles.total]}>
+    //               Total
+    //             </AppText>
+    //             <AppText
+    //               fontType={SF_PRO_DISPLAY_SEMIBOLD}
+    //               style={[styles.prdName, styles.total]}>
+    //               ₹ {order.cartrequest.total}
+    //             </AppText>
+    //           </View>
+    //         </View>
+    //         <View style={styles.rightPriceContainer}></View>
+    //         {item.isCancelled && order.refundValue > 0 ? (
+    //           <View>
+    //             <View style={styles.divider} />
+    //             <View
+    //               style={{
+    //                 flexDirection: 'row',
+    //                 alignItems: 'center',
+    //                 paddingHorizontal: HORIZONTALMARGIN,
+    //                 top: 7,
+    //               }}>
+    //               <AppIcon
+    //                 iconType={IconType.fontAwsome}
+    //                 name="redo-alt"
+    //                 color="#868686"
+    //                 size={18}
+    //               />
+    //               <AppText fontType={SF_PRO_DISPLAY} style={styles.return}>
+    //                 Refund of ₹ {order.refundValue} processed
+    //               </AppText>
+    //             </View>
+    //             <View style={styles.divider} />
+    //           </View>
+    //         ) : null}
+    //       </View>
+    //       <TouchableOpacity
+    //         onPress={() => {
+    //           this.onViewLessPress(item, index);
+    //         }}>
+    //         <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.viewLess}>
+    //           view less
+    //         </AppText>
+    //       </TouchableOpacity>
+    //     </Collapsible>
+    //     {!item.isOpen && item.isCancelled && order.refundValue > 0 ? (
+    //       <View>
+    //         <View style={styles.divider} />
+    //         <View
+    //           style={{
+    //             flexDirection: 'row',
+    //             alignItems: 'center',
+    //             paddingHorizontal: HORIZONTALMARGIN,
+    //             top: 7,
+    //           }}>
+    //           <AppIcon
+    //             iconType={IconType.fontAwsome}
+    //             name="redo-alt"
+    //             color="#868686"
+    //             size={18}
+    //           />
+    //           <AppText fontType={SF_PRO_DISPLAY} style={styles.return}>
+    //             Refund of ₹ {order.refundValue} processed
+    //           </AppText>
+    //         </View>
+    //         <View style={styles.divider} />
+    //       </View>
+    //     ) : null}
+
+    //     {/* <View style={styles.orderDetaile}>
+    //             <View style={styles.ItemList}>
+    //                 <AppText fontType={SF_PRO_DISPLAY} style={styles.itemName}>{productName}</AppText>
+    //             </View>
+    //             <View style={styles.paymentStatus}>
+    //                 <AppText fontType={SF_PRO_DISPLAY} style={styles.paumentStatusTxt}>{item.paymentId.type == "cod" ?"Pay on delivery" : "Paid" }</AppText>
+    //             </View>
+    //         </View> */}
+    //     <View style={styles.helpCancelContainer}>
+    //       <TouchableOpacity onPress={() => this.needHelp(item)}>
+    //         <AppText fontType={SF_PRO_DISPLAY_SEMIBOLD} style={styles.help}>
+    //           Need help?
+    //         </AppText>
+    //       </TouchableOpacity>
+    //       {order.isCancelled ? (
+    //         <TouchableOpacity onPress={() => this.cancelOrder(item)}>
+    //           <AppText fontType={SF_PRO_DISPLAY_SEMIBOLD} style={styles.cancel}>
+    //             Re-Order
+    //           </AppText>
+    //         </TouchableOpacity>
+    //       ) : (
+    //         <TouchableOpacity onPress={() => this.cancelOrder(item)}>
+    //           <AppText fontType={SF_PRO_DISPLAY_SEMIBOLD} style={styles.cancel}>
+    //             {order.isCancelled
+    //               ? 'Re-Order'
+    //               : !order.isCancelled && !order.isDelivered
+    //               ? 'Cancel'
+    //               : 'Re-order'}
+    //           </AppText>
+    //         </TouchableOpacity>
+    //       )}
+    //     </View>
+    //   </View>
+    // );
+  }
+
+  render() {
+    return (
+      <MasterView style={styles.container}>
+        <ScrollView>
+          <View style={styles.userContainer}>
+            <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.username}>
+              {this.state.user.name}
+            </AppText>
+            <AppText fontType={SF_PRO_DISPLAY} style={styles.text}>
+              {this.state.user.mobile} {'\u2022'} {this.state.user.email}
+            </AppText>
+            <AppButton
+              style={styles.btnEdit}
+              textStyle={styles.editText}
+              text="Edit"
+              onPress={() => this.onEditPress()}
+            />
+            <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.address}>
+              Address
+            </AppText>
+            <AppText
+              fontType={SF_PRO_DISPLAY}
+              style={[styles.address, styles.addressLine1]}>
+              {this.state.user.name}, {this.state.user.mobile}
+            </AppText>
+            <AppText
+              fontType={SF_PRO_DISPLAY}
+              style={[styles.address, styles.addressLine2]}>
+              {this.state.user.addressWing}, {this.state.user.addressFlat},{' '}
+              {this.state.user.communityId
+                ? this.state.user.communityId.name
+                : ''}
+            </AppText>
+          </View>
+          <TouchableOpacity
+            style={styles.refereContainer}
+            onPress={() => {
+              this.goRefer();
+            }}>
+            {/* <AppIcon name="phone" size={20} /> */}
+            <Refer width={25} height={23} />
+            <View style={styles.referContainer}>
+              <AppText style={styles.refer} fontType={SF_PRO_DISPLAY_BOLD}>
+                Refer your neighbor
+              </AppText>
+              <AppText style={styles.invite} fontType={SF_PRO_DISPLAY}>
+                Invite and earn discounts
+              </AppText>
+            </View>
+            <AppIcon
+              iconType={IconType.materialIcons}
+              name="keyboard-arrow-right"
+              size={28}
+              color="#5F5F5F"
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.refereContainer, styles.helpContainer]}
+            onPress={() => this.goHelpCenter()}>
+            {/* <AppIcon name="phone" size={20} /> */}
+            <HelpCenter width={22} height={22} />
+            <View style={styles.referContainer}>
+              <AppText style={styles.refer} fontType={SF_PRO_DISPLAY_BOLD}>
+                Help Center
+              </AppText>
+              <AppText style={styles.invite} fontType={SF_PRO_DISPLAY}>
+                Contact us for any queries
+              </AppText>
+            </View>
+            <AppIcon
+              iconType={IconType.materialIcons}
+              name="keyboard-arrow-right"
+              size={28}
+              color="#5F5F5F"
+            />
+          </TouchableOpacity>
+
+          <AppText fontType={SF_PRO_DISPLAY} style={styles.order}>
+            Orders
+          </AppText>
+          <FlatList
+            contentContainerStyle={{paddingBottom: HORIZONTALMARGIN}}
+            data={
+              this.state.oderHistory
+              //   .filter(
+              //   (item, index) => item.nonPerishableId !== undefined,
+              // )
+            }
+            renderItem={this.renderItem}
+            keyExtractor={(item) => item._id.toString()}
+            ListFooterComponent={
+              this.state.oderHistory.length != 0 &&
+              this.state.orderResponse.length != this.state.oderHistory.length
+                ? this.renderFotter
+                : null
+            }
+          />
+
+          {/* <AppText fontType={SF_PRO_DISPLAY} style={styles.order}>
+            Services
+          </AppText>
+          <FlatList
+            contentContainerStyle={{paddingBottom: HORIZONTALMARGIN}}
+            data={this.state.serviceHistory}
+            renderItem={this.renderServiceItem}
+            keyExtractor={(item) => item.orderData._id.toString()}
+            ListFooterComponent={
+              this.state.serviceHistory.length != 0 &&
+              this.state.serviceResponse.length !=
+                this.state.serviceHistory.length
+                ? this.renderServiceFotter
+                : null
+            }
+          /> */}
+
+          <View style={styles.actionButtonContainer}>
+            <AppIcon
+              iconType={IconType.materialCommunityIcons}
+              name="information-outline"
+              color="#323b4c"
+              size={24}
+            />
+            <TouchableOpacity
+              onPress={this.aboutUsPress}
+              style={styles.aboutUsContainer}
+              activeOpacity={TOUCHABLE_ACTIVE_OPACITY}>
+              <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.actionText}>
+                About Us
+              </AppText>
+            </TouchableOpacity>
+            <AppIcon
+              iconType={IconType.materialIcons}
+              name="keyboard-arrow-right"
+              color="#323b4c"
+              size={24}
+            />
+          </View>
+          <View style={[styles.divider, {marginTop: 0}]} />
+          <TouchableOpacity
+            style={[styles.actionButtonContainer, styles.lastButton]}
+            onPress={() => this.logout()}>
+            <AppIcon
+              iconType={IconType.materialCommunityIcons}
+              name="power-standby"
+              color="#d93737"
+              size={24}
+            />
+            <AppText
+              fontType={SF_PRO_DISPLAY_BOLD}
+              style={[styles.actionText, styles.logout]}>
+              Logout
+            </AppText>
+          </TouchableOpacity>
+        </ScrollView>
+        <CustomAlert
+          isShow={this.state.alertVisible}
+          title="Cancel Order"
+          description={`Are you sure? Click Yes to continue`}
+          cancelButton="No"
+          okButton="Yes"
+          okButtonClick={this.okButtonClick.bind(this)}
+          cancelButtonClick={this.cancelButtonClick.bind(this)}
+        />
+        <CustomAlert
+          isShow={this.state.reorderDialog}
+          title="Re-Order"
+          description={`Are you sure? Click Yes to continue`}
+          cancelButton="No"
+          okButton="Yes"
+          okButtonClick={this.reOrderokClick.bind(this)}
+          cancelButtonClick={this.reOrderCancelClick.bind(this)}
+        />
+        <Modal
+          animationType={'fade'}
+          transparent={true}
+          visible={this.state.isCancel}>
+          <View style={styles.outerContainer}>
+            <View style={styles.progressContainer}>
+              <Progressbar color={PRODUC_COLOR} />
+            </View>
+          </View>
+        </Modal>
+      </MasterView>
+    );
+  }
+}
