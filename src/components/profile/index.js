@@ -165,7 +165,6 @@ class Profile extends Component {
 
   async setToken() {
     var accessToken = await getAccessToken();
-
     accessToken = accessToken.replace('Bearer ', '');
 
     this.setState({token: accessToken});
@@ -3286,7 +3285,6 @@ class Profile extends Component {
 
     ws.onerror = (e) => {
       ws.close();
-      console.log('WSERRRRR', e);
     };
 
     ws.onclose = (e) => {
@@ -3428,9 +3426,9 @@ class Profile extends Component {
                     size={28}
                     color="#5F5F5F"
                   />
-                </TouchableOpacity>
+                </TouchableOpacity> 
 
-                {this.state.ordersCounts?.niflrOrders > 0 && (
+                { this.state.ordersCounts?.niflrOrders > 0 && (
                   <TouchableOpacity
                     style={[styles.refereContainer, styles.helpContainer]}
                     onPress={() =>
@@ -3614,7 +3612,6 @@ class Profile extends Component {
                         //     : null
                         // }
                       />
-
                       {this.state.oderHistory.length != 0 ? (
                         <>
                           <View

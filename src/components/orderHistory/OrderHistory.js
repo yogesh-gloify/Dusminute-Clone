@@ -148,7 +148,6 @@ class Profile extends Component {
 
     AppState.addEventListener('change', this.handleAppStateChange);
     this.focustPageListner = this.props.navigation.addListener('focus', () => {
-      console.log('callledddagain');
 
       this.setState(
         {
@@ -273,7 +272,7 @@ class Profile extends Component {
           isCancelling: false,
         });
       } else {
-        this.setState({isOrderLoading: false, isCancelling: false});
+        this.setState({isOrderLoading: false, isCancelling: false , oderHistory: [], });
       }
     });
 
