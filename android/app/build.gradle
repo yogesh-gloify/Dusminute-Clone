@@ -138,7 +138,7 @@ android {
         applicationId "com.dusminute"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5060
+        versionCode 5061
         versionName "5.0.6"
     }
     splits {
