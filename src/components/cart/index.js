@@ -2474,7 +2474,7 @@ export default class Cart extends Component {
                     : item.product.unitSellQuantity * item.product.price}
                 </AppText>
               ) : (
-                <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.price}>
+                <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.offerPrice}>
                   ₹ {item.product.price}
                 </AppText>
               )

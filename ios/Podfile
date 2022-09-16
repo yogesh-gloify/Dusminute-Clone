@@ -37,11 +37,11 @@ pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
 # pod 'react-native-razorpay', :path => '../node_modules/react-native-razorpay'
 
 
-target 'dusminute-tvOS' do
+#target 'dusminute-tvOS' do
   # Pods for dusminute-tvOS
 
-  target 'dusminute-tvOSTests' do
-    inherit! :search_paths
+#  target 'dusminute-tvOSTests' do
+#    inherit! :search_paths
     # Pods for testing
-  end
-end
+#  end
+#end

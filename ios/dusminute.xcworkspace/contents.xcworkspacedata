@@ -2,12 +2,9 @@
 <Workspace
    version = "1.0">
    <FileRef
-      location = "group:dusminute.xcodeproj">
+      location = "absolute:dusminute.xcodeproj">
    </FileRef>
    <FileRef
       location = "group:Pods/Pods.xcodeproj">
-   </FileRef>
-   <FileRef
-      location = "group:dusminute.xcodeproj">
    </FileRef>
 </Workspace>
