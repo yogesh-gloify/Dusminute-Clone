@@ -75,6 +75,7 @@ export default class Search extends Component {
           tag: ['pop'],
         };
         this.getPopularPorductList(param);
+        this.getPopularService();
       }
     });
     this.getRecentSearch();
@@ -182,10 +183,13 @@ export default class Search extends Component {
   }
 
   getPopularService() {
+    console.log("service list feature")
     Service.getPopularService().then((response) => {
       if (response.success) {
+        console.log("popular services", response)
         this.setState({popluarService: response.data});
       } else {
+        console.log("popular service not available")
       }
     });
   }
