@@ -18,7 +18,7 @@
 		1C1B5F7D27F5BCE4006A0FB3 /* NunitoSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FFB6B1E025AAD96200280127 /* NunitoSans-Regular.ttf */; };
 		1C1B5F7E27F5BCE4006A0FB3 /* SFProDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FFB6B1DF25AAD96100280127 /* SFProDisplay-Bold.ttf */; };
 		1C1B5F7F27F5BCE4006A0FB3 /* SFProDisplay-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FFB6B1DA25AAD96100280127 /* SFProDisplay-Regular.ttf */; };
-		1C4F8CE22859B88A0031CA35 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1C4F8CE12859B88A0031CA35 /* GoogleService-Info.plist */; };
+		3BB85CC828D9EA3A006CD49E /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1C4F8CE12859B88A0031CA35 /* GoogleService-Info.plist */; };
 		438E599A60C32443A663BD40 /* libPods-dusminute.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 331A3C639FD84147DA02332D /* libPods-dusminute.a */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		BFF19E0F08308F99F0D18131 /* libPods-dusminute-dusminuteTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EDC9C6E6B3ED394FFC72FCC1 /* libPods-dusminute-dusminuteTests.a */; };
@@ -335,6 +335,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3BB85CC828D9EA3A006CD49E /* GoogleService-Info.plist in Resources */,
 				1C1B5F7927F5BCE4006A0FB3 /* SFProDisplay-Semibold.ttf in Resources */,
 				1C1B5F7A27F5BCE4006A0FB3 /* SFProDisplay-Medium.ttf in Resources */,
 				1C1B5F7B27F5BCE4006A0FB3 /* NunitoSans-Bold.ttf in Resources */,
@@ -342,7 +343,6 @@
 				1C1B5F7D27F5BCE4006A0FB3 /* NunitoSans-Regular.ttf in Resources */,
 				1C1B5F7E27F5BCE4006A0FB3 /* SFProDisplay-Bold.ttf in Resources */,
 				1C1B5F7F27F5BCE4006A0FB3 /* SFProDisplay-Regular.ttf in Resources */,
-				1C4F8CE22859B88A0031CA35 /* GoogleService-Info.plist in Resources */,
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 			);
@@ -668,7 +668,7 @@
 				CODE_SIGN_ENTITLEMENTS = dusminute/dusminute.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5051;
+				CURRENT_PROJECT_VERSION = 5052;
 				DEVELOPMENT_TEAM = F8364A4GT9;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = dusminute/Info.plist;
@@ -698,7 +698,7 @@
 				CODE_SIGN_ENTITLEMENTS = dusminute/dusminute.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5051;
+				CURRENT_PROJECT_VERSION = 5052;
 				DEVELOPMENT_TEAM = F8364A4GT9;
 				INFOPLIST_FILE = dusminute/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
@@ -748,7 +748,7 @@
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = NO;
+				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -772,8 +772,9 @@
 					"\"$(inherited)\"",
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
-				ONLY_ACTIVE_ARCH = NO;
+				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				VALIDATE_PRODUCT = NO;
 			};
 			name = Debug;
 		};
@@ -809,7 +810,7 @@
 				COPY_PHASE_STRIP = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
+				ENABLE_TESTABILITY = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -826,7 +827,7 @@
 					"\"$(inherited)\"",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
-				ONLY_ACTIVE_ARCH = YES;
+				ONLY_ACTIVE_ARCH = NO;
 				SDKROOT = iphoneos;
 				VALIDATE_PRODUCT = YES;
 			};
