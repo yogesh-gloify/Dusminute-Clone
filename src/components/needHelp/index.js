@@ -370,16 +370,6 @@ export default class NeedHelp extends Component {
           okButton="OK"
           okButtonClick={this.okButtonClick.bind(this)}
         />
-        <Modal
-          animationType={'fade'}
-          transparent={true}
-          visible={this.state.isLoading}>
-          <View style={styles.outerContainer}>
-            <View style={styles.progressContainer}>
-              <Progressbar color={PRODUC_COLOR} />
-            </View>
-          </View>
-        </Modal>
       </MasterView>
     );
   }

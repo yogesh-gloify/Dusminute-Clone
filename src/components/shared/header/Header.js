@@ -87,7 +87,7 @@ class Header extends Component {
                   ? this.props.leftIconColor
                   : PRIMARY_COLOR
               }
-              size={24}
+              size={25}
               name={iconName}
             />
           </TouchableOpacity>
@@ -172,7 +172,7 @@ class Header extends Component {
             <AppIcon
               iconType={IconType.materialIcons}
               color={PRIMARY_COLOR}
-              size={22}
+              size={25}
               style={[action.isDisabled ? styles.disabled : null]}
               name={iconName}
             />
