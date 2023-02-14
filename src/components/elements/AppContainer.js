@@ -52,6 +52,8 @@ import AboutUs from '../aboutUs';
 import Wallet from '../wallet';
 import LoyaltyClaimSubmit from '../wallet/LoyaltyClaimSubmit';
 import LiveCart from '../livecart';
+import Rewards from './../rewards';
+import RewardDetails from './../rewards/rewardDetails';
 import Subscription from './../subscription';
 import CreateSubscription from './../subscription/CreateSubscription';
 import EditSubscription from './../subscription/EditSubscription';
@@ -203,7 +205,12 @@ function AppContainer() {
           )}*/}
         {/* Will Refactor later */}
         {checkUpdate(currentUser, updateModel)}
+        {/* REWARDS SCREEN */}
+
         <RootStack.Screen name="LaunchScreen" component={LaunchScreen} />
+
+        <RootStack.Screen name="Rewards" component={Rewards} />
+        <RootStack.Screen name="RewardDetails" component={RewardDetails} />
         <RootStack.Screen name="Subscription" component={Subscription} />
         <RootStack.Screen
           name="CreateSubscription"
