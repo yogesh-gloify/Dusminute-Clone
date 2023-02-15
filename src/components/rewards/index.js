@@ -10,11 +10,10 @@ import {
   IconType,
   LeftActionType,
   MasterView,
+  Progressbar,
 } from '../shared';
 import {
-  ORANGE_COLOR,
   PRIMARY_COLOR,
-  SF_PRO_DISPLAY,
   SF_PRO_DISPLAY_BOLD,
   SF_PRO_DISPLAY_SEMIBOLD,
 } from '../shared/AppTheme';
@@ -22,51 +21,32 @@ import styles from './style';
 
 const index = ({navigation, route}) => {
   var route = route.params;
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [banners, setBanners] = useState([]);
-
-  const dummyRewards = [
-    {
-      id: 1,
-      title: 'GET PETS CONTROL FREE',
-      desc: 'Expires on 31st March 2023',
-      image: 'https://via.placeholder.com/350x150',
-    },
-    {
-      id: 2,
-      title: 'Title here here 1',
-      desc: 'Expires on 31st March 2023',
-      image: 'https://via.placeholder.com/350x150',
-    },
-    {
-      id: 3,
-      title: 'Title here here 2',
-      desc: 'Expires on 31st March 2023',
-      image: 'https://via.placeholder.com/350x150',
-    },
-    {
-      id: 4,
-      title: 'Title here here 3',
-      desc: 'Expires on 31st March 2023',
-      image: 'https://via.placeholder.com/350x150',
-    },
-  ];
+  const [rewards, setRewards] = useState([]);
 
   useEffect(() => {
+    getRewards();
     getbannerList();
   }, []);
 
   const getbannerList = () => {
-    setIsLoading(true);
-
     var masterCategoryId = '6049ddd474195d3794281a15';
     let params = {
       screenType: 'essentials' + '-' + masterCategoryId,
     };
     Service.publishBannerList(params).then((response) => {
       if (response.success) {
-        setIsLoading(false);
         setBanners(response.data);
+      }
+    });
+  };
+
+  const getRewards = () => {
+    Service.getRewards().then((response) => {
+      if (response.success) {
+        setIsLoading(false);
+        setRewards(response.data);
       } else {
         setIsLoading(false);
       }
@@ -82,19 +62,19 @@ const index = ({navigation, route}) => {
   };
 
   const RewardCard = ({item}) => {
-    const {image, title, desc} = item;
+    const {couponImage, couponHeader, notes} = item;
     return (
       <TouchableOpacity
         onPress={() => navigation.navigate('RewardDetails', {item})}
         style={styles.cardWrapper}
         activeOpacity={0.6}>
         <View style={styles.imageWrapper}>
-          <Image source={{uri: image}} style={styles.rewardImage} />
+          <Image source={{uri: couponImage}} style={styles.rewardImage} />
         </View>
         <View style={styles.textWrapper}>
           <View style={{marginHorizontal: 10}}>
             <AppText style={{fontSize: 16}} fontType={SF_PRO_DISPLAY_BOLD}>
-              {title}
+              {couponHeader}
             </AppText>
             <View style={styles.timerWrapper}>
               <AppIcon
@@ -107,13 +87,17 @@ const index = ({navigation, route}) => {
                 style={{fontSize: 13, color: '#E8833A'}}
                 fontType={SF_PRO_DISPLAY_SEMIBOLD}>
                 {'  '}
-                {desc}
+                {notes}
               </AppText>
             </View>
           </View>
         </View>
       </TouchableOpacity>
     );
+  };
+
+  const NoRewards = () => {
+    return <AppText>No Rewards at this time</AppText>;
   };
 
   return (
@@ -126,14 +110,26 @@ const index = ({navigation, route}) => {
         style={{backgroundColor: '#fff'}}
       />
       <MasterView style={{backgroundColor: '#F4F4F4'}}>
-        <FlatList
-          showsVerticalScrollIndicator={false}
-          data={dummyRewards}
-          renderItem={({item, index}) => <RewardCard item={item} />}
-          keyExtractor={(item) => item.id.toString()}
-          ListHeaderComponent={renderSlider()}
-          ListFooterComponent={<View style={{paddingBottom: 100}}></View>}
-        />
+        {!isLoading ? (
+          <>
+            {rewards.length > 0 ? (
+              <FlatList
+                showsVerticalScrollIndicator={false}
+                data={rewards}
+                renderItem={({item, index}) => <RewardCard item={item} />}
+                keyExtractor={(item) => item._id.toString()}
+                ListHeaderComponent={renderSlider()}
+                ListFooterComponent={<View style={{paddingBottom: 100}}></View>}
+              />
+            ) : (
+              <NoRewards />
+            )}
+          </>
+        ) : (
+          <View style={styles.progrssBar}>
+            <Progressbar color={PRIMARY_COLOR} size="small" />
+          </View>
+        )}
       </MasterView>
     </>
   );

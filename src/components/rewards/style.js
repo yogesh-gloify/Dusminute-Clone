@@ -60,11 +60,15 @@ export default StyleSheet.create({
     height: 150,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
-    resizeMode: 'cover',
+    resizeMode: 'stretch',
   },
   rewardDetailsImage: {
     width: '100%',
     height: 180,
-    resizeMode: 'cover',
+    resizeMode: 'stretch',
+  },
+  progrssBar: {
+    flex: 1,
+    backgroundColor: 'white',
   },
 });

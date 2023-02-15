@@ -26,7 +26,15 @@ import styles from './style';
 
 const index = ({navigation, route}) => {
   var route = route.params;
-  const {image, title, desc} = route.item;
+  const {
+    couponImage,
+    couponHeader,
+    notes,
+    couponName,
+    description,
+    usageNotes,
+    couponType,
+  } = route.item;
 
   const CouponCode = ({code}) => {
     return (
@@ -35,8 +43,8 @@ const index = ({navigation, route}) => {
           justifyContent: 'center',
           alignItems: 'center',
           flexDirection: 'row',
-
-          marginVertical: 30,
+          marginBottom: 10,
+          marginTop: 30,
         }}>
         <View
           style={{
@@ -75,20 +83,16 @@ const index = ({navigation, route}) => {
     );
   };
 
-  const Description = () => {
+  const Description = ({title, desc}) => {
     return (
-      <View>
+      <View style={{marginTop: 20}}>
         <AppText style={{fontSize: 17}} fontType={SF_PRO_DISPLAY_BOLD}>
-          Description
+          {title}
         </AppText>
         <AppText
           style={{fontSize: 15, lineHeight: 20, marginTop: 5}}
           fontType={SF_PRO_DISPLAY}>
-          Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
-          nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
-          reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-          pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-          culpa qui officia deserunt mollit anim id est laborum.
+          {desc}
         </AppText>
       </View>
     );
@@ -116,7 +120,6 @@ const index = ({navigation, route}) => {
           source={{html: html}}
           injectedJavaScript={js}
           scalesPageToFit={true}
-          onMessage={this.onMessage}
           style={{
             width: '100%',
             height: 300,
@@ -124,6 +127,14 @@ const index = ({navigation, route}) => {
         />
       </>
     );
+  };
+
+  const onShopNowPress = () => {
+    if (couponType === 'service') {
+      navigation.navigate('Services');
+    } else if (couponType === 'grocery') {
+      navigation.navigate('Grocery');
+    }
   };
 
   return (
@@ -137,11 +148,14 @@ const index = ({navigation, route}) => {
         />
         <ScrollView>
           <View style={styles.imageWrapper}>
-            <Image source={{uri: image}} style={styles.rewardDetailsImage} />
+            <Image
+              source={{uri: couponImage}}
+              style={styles.rewardDetailsImage}
+            />
           </View>
           <View style={{marginHorizontal: 10, marginTop: 10}}>
             <AppText style={{fontSize: 16}} fontType={SF_PRO_DISPLAY_BOLD}>
-              {title}
+              {couponHeader}
             </AppText>
             <View style={styles.timerWrapper}>
               <AppIcon
@@ -154,16 +168,21 @@ const index = ({navigation, route}) => {
                 style={{fontSize: 13, color: '#E8833A'}}
                 fontType={SF_PRO_DISPLAY_SEMIBOLD}>
                 {'  '}
-                {desc}
+                {notes}
               </AppText>
             </View>
-            <CouponCode code={'SUPER'} />
-            <Description />
-            <HowToUseHTML />
+            <CouponCode code={couponName} />
+            <Description title={'Description'} desc={description} />
+            <Description title={'How to use'} desc={usageNotes} />
+            {/* <HowToUseHTML /> */}
           </View>
         </ScrollView>
         <View style={{marginBottom: 20, marginHorizontal: 20}}>
-          <AppButton style={{height: 50, borderRadius: 5}} text={'SHOP NOW'} />
+          <AppButton
+            onPress={() => onShopNowPress()}
+            style={{height: 50, borderRadius: 5}}
+            text={'SHOP NOW'}
+          />
         </View>
       </MasterView>
     </>
