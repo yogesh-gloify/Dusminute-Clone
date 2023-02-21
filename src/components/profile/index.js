@@ -354,6 +354,9 @@ class Profile extends Component {
   goHelpCenter() {
     this.props.navigation.push('HelpCenter');
   }
+  goRewards() {
+    this.props.navigation.push('Rewards');
+  }
   goWalletScreen() {
     this.props.navigation.push('Wallet', {
       walletBalance: this.state.walletBalance,
@@ -3426,9 +3429,9 @@ class Profile extends Component {
                     size={28}
                     color="#5F5F5F"
                   />
-                </TouchableOpacity> 
+                </TouchableOpacity>
 
-                { this.state.ordersCounts?.niflrOrders > 0 && (
+                {this.state.ordersCounts?.niflrOrders > 0 && (
                   <TouchableOpacity
                     style={[styles.refereContainer, styles.helpContainer]}
                     onPress={() =>
@@ -3454,6 +3457,29 @@ class Profile extends Component {
                   </TouchableOpacity>
                 )}
 
+                <TouchableOpacity
+                  style={[styles.refereContainer, styles.helpContainer]}
+                  onPress={() => this.goRewards()}>
+                  {/* <AppIcon name="phone" size={20} /> */}
+                  <HelpCenter width={24} height={24} />
+                  <View style={styles.referContainer}>
+                    <AppText
+                      style={styles.refer}
+                      fontType={SF_PRO_DISPLAY_BOLD}>
+                      My Rewards
+                    </AppText>
+                    <AppText style={styles.invite} fontType={SF_PRO_DISPLAY}>
+                      Unlock & win exciting rewards
+                    </AppText>
+                  </View>
+                  <AppIcon
+                    iconType={IconType.materialIcons}
+                    name="keyboard-arrow-right"
+                    size={28}
+                    color="#5F5F5F"
+                  />
+                </TouchableOpacity>
+
                 {/* {global.isNiflr ? ( */}
                 <>
                   <TouchableOpacity
@@ -3468,7 +3494,7 @@ class Profile extends Component {
                         My Subscriptions
                       </AppText>
                       <AppText style={styles.invite} fontType={SF_PRO_DISPLAY}>
-                        Subscriptions
+                        For daily hassle free deliveries
                       </AppText>
                     </View>
                     <View style={styles.rightContainer}>

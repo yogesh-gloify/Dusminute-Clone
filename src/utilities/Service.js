@@ -191,6 +191,20 @@ export default class Service {
     return response;
   };
 
+  static getServiceCart = async (params) => {
+    let response = {};
+    let param = {
+      operation: 'getServiceCart',
+      params,
+    };
+    await HttpUtility.postRequest(apiBaseUri, param, true).then(
+      (responseData) => {
+        response = responseData;
+      },
+    );
+    return response;
+  };
+
   static homeDetail = async (communityId) => {
     let response = {};
     let param = {

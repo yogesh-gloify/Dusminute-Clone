@@ -423,6 +423,7 @@ export default class ServiceList extends Component {
         this.setState({alertVisible: true, replaceItem: item});
       } else {
         cartItem.items[item.service._id] = newCartItem;
+        console.log('CARTTTTTTT1111', cartItem);
         setCart(cartItem);
         this.setState({cartItem}, () => {
           this.cartChange();
@@ -435,7 +436,7 @@ export default class ServiceList extends Component {
           [item.service._id]: newCartItem,
         },
       };
-
+      console.log('CARTTTTTTT22222', cart);
       setCart(cart);
       this.setState({cartItem: cart}, () => {
         this.cartChange();

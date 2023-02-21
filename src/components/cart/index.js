@@ -462,6 +462,7 @@ export default class Cart extends Component {
               },
             );
           } else if (cartItemLIst[0][1].service) {
+            console.log('cartItemLIstSERVRRRRT', cartItem);
             // services
             cartItemLIst.map((srv) => {
               var priceDetail = this.getCurrrentStorePrice(
@@ -510,6 +511,14 @@ export default class Cart extends Component {
             });
 
             this.serviceOrdeCalculation(false, this.state.firstRender);
+
+            if (cartItem?.isCouponApplied) {
+              console.log('CALLLEDDPPPPP');
+              this.onApplyCoupon(
+                cartItem.couponDetails.couponName,
+                cartItem.couponDetails,
+              );
+            }
           } else if (cartItemLIst[0][1].subProduct) {
             cartItemLIst.map((prd) => {
               console.log('PRDDDDDD', prd);
@@ -1251,7 +1260,7 @@ export default class Cart extends Component {
         console.log('cartsejao2', cart);
         Service.orderCheckout({cart})
           .then((response) => {
-            console.log('responseresponse', response);
+            console.log('responseresponseorderCheckout', response);
             if (response.success) {
               console.log('cartsejao', response);
               var orderDetail = response.data;
@@ -2474,7 +2483,9 @@ export default class Cart extends Component {
                     : item.product.unitSellQuantity * item.product.price}
                 </AppText>
               ) : (
-                <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.offerPrice}>
+                <AppText
+                  fontType={SF_PRO_DISPLAY_MEDIUM}
+                  style={styles.offerPrice}>
                   ₹ {item.product.price}
                 </AppText>
               )

@@ -17,6 +17,7 @@ import {
   SF_PRO_DISPLAY_BOLD,
   SF_PRO_DISPLAY_SEMIBOLD,
 } from '../shared/AppTheme';
+import Confetti from './confetti';
 import styles from './style';
 
 const index = ({navigation, route}) => {
@@ -24,6 +25,7 @@ const index = ({navigation, route}) => {
   const [isLoading, setIsLoading] = useState(true);
   const [banners, setBanners] = useState([]);
   const [rewards, setRewards] = useState([]);
+  const [isRewardVisible, setIsRewardVisible] = useState(false);
 
   useEffect(() => {
     getRewards();
@@ -31,11 +33,11 @@ const index = ({navigation, route}) => {
   }, []);
 
   const getbannerList = () => {
-    var masterCategoryId = '6049ddd474195d3794281a15';
     let params = {
-      screenType: 'essentials' + '-' + masterCategoryId,
+      screenType: 'rewards',
     };
     Service.publishBannerList(params).then((response) => {
+      console.log('publishBannerList', response);
       if (response.success) {
         setBanners(response.data);
       }
@@ -44,6 +46,7 @@ const index = ({navigation, route}) => {
 
   const getRewards = () => {
     Service.getRewards().then((response) => {
+      console.log('getRewards', response);
       if (response.success) {
         setIsLoading(false);
         setRewards(response.data);
@@ -97,7 +100,20 @@ const index = ({navigation, route}) => {
   };
 
   const NoRewards = () => {
-    return <AppText>No Rewards at this time</AppText>;
+    return (
+      <View
+        style={{
+          alignItems: 'center',
+          marginTop: '80%',
+        }}>
+        <AppText style={{fontSize: 20}}>No Rewards at this time</AppText>
+      </View>
+    );
+  };
+
+  const onRewardPress = () => {
+    setIsRewardVisible(false);
+    navigation.navigate('Rewards');
   };
 
   return (
@@ -110,6 +126,11 @@ const index = ({navigation, route}) => {
         style={{backgroundColor: '#fff'}}
       />
       <MasterView style={{backgroundColor: '#F4F4F4'}}>
+        <Confetti
+          onRewardPress={() => onRewardPress()}
+          onClose={() => setIsRewardVisible(false)}
+          isVisible={isRewardVisible}
+        />
         {!isLoading ? (
           <>
             {rewards.length > 0 ? (

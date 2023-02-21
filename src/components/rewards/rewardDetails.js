@@ -1,13 +1,21 @@
 import React, {useEffect, useState} from 'react';
-import {FlatList, Image, ScrollView, View} from 'react-native';
+import {
+  DeviceEventEmitter,
+  FlatList,
+  Image,
+  ScrollView,
+  View,
+} from 'react-native';
 import {TouchableOpacity} from 'react-native-gesture-handler';
 import WebView from 'react-native-webview';
+import {setCart} from '../../utilities/AppStorage';
 import Service from '../../utilities/Service';
 import {
   AppButton,
   AppIcon,
   AppSlider,
   AppText,
+  CART_CHANGE,
   Header,
   IconType,
   LeftActionType,
@@ -34,7 +42,10 @@ const index = ({navigation, route}) => {
     description,
     usageNotes,
     couponType,
+    cartPrepare = false,
   } = route.item;
+
+  const isButtonVisible = couponType === 'service' || couponType === 'grocery';
 
   const CouponCode = ({code}) => {
     return (
@@ -129,9 +140,31 @@ const index = ({navigation, route}) => {
     );
   };
 
+  const cartChange = () => {
+    DeviceEventEmitter.emit(CART_CHANGE);
+  };
+
+  const prepareCart = () => {
+    let params = {
+      couponName: couponName,
+    };
+    Service.getServiceCart(params).then((response) => {
+      if (response.success) {
+        setCart(response.data);
+        cartChange();
+        navigation.navigate('Cart');
+      } else {
+        alert('Something went wrong, please try again later');
+      }
+    });
+  };
   const onShopNowPress = () => {
     if (couponType === 'service') {
-      navigation.navigate('Services');
+      if (cartPrepare) {
+        prepareCart();
+      } else {
+        navigation.navigate('Services');
+      }
     } else if (couponType === 'grocery') {
       navigation.navigate('Grocery');
     }
@@ -177,13 +210,15 @@ const index = ({navigation, route}) => {
             {/* <HowToUseHTML /> */}
           </View>
         </ScrollView>
-        <View style={{marginBottom: 20, marginHorizontal: 20}}>
-          <AppButton
-            onPress={() => onShopNowPress()}
-            style={{height: 50, borderRadius: 5}}
-            text={'SHOP NOW'}
-          />
-        </View>
+        {isButtonVisible && (
+          <View style={{marginBottom: 20, marginHorizontal: 20}}>
+            <AppButton
+              onPress={() => onShopNowPress()}
+              style={{height: 50, borderRadius: 5}}
+              text={'SHOP NOW'}
+            />
+          </View>
+        )}
       </MasterView>
     </>
   );

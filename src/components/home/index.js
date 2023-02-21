@@ -1060,7 +1060,7 @@ class Home extends Component {
           navigation={this.props.navigation}
           rightActions={rightActions}
         />
-        <TouchableOpacity onPress={()=>this.props.navigation.navigate('Rewards')}><AppText>GOTO REWARDS SCREEN</AppText></TouchableOpacity>
+
         {this.state.isLoading ? (
           <View style={styles.progrssBar}>
             <Progressbar color={PRIMARY_COLOR} size="small" />

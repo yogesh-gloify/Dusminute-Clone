@@ -9,7 +9,7 @@ export const apiBaseUri = 'http://13.235.141.2:8000/'; //UAT
 // export const apiBaseUri = 'http://13.232.100.48:8000/'; //PROD
 
 // export const apiBaseUri = Config.APP_URL; //ENV
-export const wsBaseUri = Config.WS_URL; //WSENV
+export const wsBaseUri = 'wss://uat-api.dusminute.com/ws/dashboard/'; //WSENV
 
 const requestTimeOut = 25000;
 export default class HttpUtility {

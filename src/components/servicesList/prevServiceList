@@ -482,6 +482,7 @@ export default class ServiceList extends Component {
           [item._id]: newCartItem,
         },
       };
+      console.log('SERVICECARTT', cart);
       setCart(cart);
       this.setState({cartItem: cart}, () => {
         this.cartChange();
