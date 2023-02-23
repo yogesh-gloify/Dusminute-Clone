@@ -28,6 +28,7 @@ import {
 import {clearCart} from '../../utilities/AppStorage';
 import {StackActions} from '@react-navigation/native';
 import {PROFILE_TAB} from '../navigations/constants';
+import Confetti from '../rewards/confetti';
 
 var pageProps = {};
 export default class OrderSuccess extends Component {
@@ -38,6 +39,7 @@ export default class OrderSuccess extends Component {
       recommandItem: [{id: 1}, {id: 2}, {id: 3}, {id: 4}],
       orderItem: '',
       fromEvent: pageProps.fromEvent || false,
+      rewardVisible: false,
     };
   }
 
@@ -56,6 +58,14 @@ export default class OrderSuccess extends Component {
     if (!this.state.fromEvent) {
       clearCart();
       DeviceEventEmitter.emit(CART_CHANGE);
+    }
+    if (pageProps?.showConfetti === true) {
+      setTimeout(
+        function () {
+          this.setState({rewardVisible: true});
+        }.bind(this),
+        100,
+      );
     }
   }
 
@@ -125,6 +135,11 @@ export default class OrderSuccess extends Component {
     );
   }
 
+  onRewardPress() {
+    this.setState({rewardVisible: false});
+    this.props.navigation.navigate('Rewards');
+  }
+
   render() {
     {
       /* Tomato (1kg) x 2, Onion (1kg) x 1, Cabbage (1kg) x 1*/
@@ -132,6 +147,11 @@ export default class OrderSuccess extends Component {
     return (
       <MasterView>
         <View style={styles.container}>
+          <Confetti
+            onRewardPress={() => this.onRewardPress()}
+            onClose={() => this.setState({rewardVisible: false})}
+            isVisible={this.state.rewardVisible}
+          />
           <TouchableOpacity
             style={styles.close}
             onPress={() => {

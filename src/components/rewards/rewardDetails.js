@@ -4,12 +4,14 @@ import {
   FlatList,
   Image,
   ScrollView,
+  Vibration,
   View,
 } from 'react-native';
 import {TouchableOpacity} from 'react-native-gesture-handler';
 import WebView from 'react-native-webview';
 import {setCart} from '../../utilities/AppStorage';
 import Service from '../../utilities/Service';
+import Clipboard from '@react-native-clipboard/clipboard';
 import {
   AppButton,
   AppIcon,
@@ -30,6 +32,7 @@ import {
   SF_PRO_DISPLAY_BOLD,
   SF_PRO_DISPLAY_SEMIBOLD,
 } from '../shared/AppTheme';
+import Toast from 'react-native-simple-toast';
 import styles from './style';
 
 const index = ({navigation, route}) => {
@@ -46,6 +49,17 @@ const index = ({navigation, route}) => {
   } = route.item;
 
   const isButtonVisible = couponType === 'service' || couponType === 'grocery';
+
+  const copyCode = (code) => {
+    Toast.show(`${code} Code copied`, Toast.LONG);
+    Clipboard.setString(code);
+    if (Platform.OS === 'ios') {
+      const interval = setInterval(() => Vibration.vibrate(), 1000);
+      setTimeout(() => clearInterval(interval), 5000);
+    } else {
+      Vibration.vibrate(5000);
+    }
+  };
 
   const CouponCode = ({code}) => {
     return (
@@ -83,7 +97,8 @@ const index = ({navigation, route}) => {
             alignItems: 'center',
             borderRadius: 5,
             marginLeft: 5,
-          }}>
+          }}
+          onPress={() => copyCode(code)}>
           <AppText
             style={{color: 'white', fontSize: 18}}
             fontType={SF_PRO_DISPLAY_SEMIBOLD}>

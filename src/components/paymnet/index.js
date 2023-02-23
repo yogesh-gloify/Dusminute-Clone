@@ -482,6 +482,7 @@ export default class Payment extends Component {
           this.clearUpdateCart();
           this.props.navigation.push('OrderSuccess', {
             orderHistory: pageProps.orderDetail,
+            showConfetti: response.data?.hasCoupon,
           });
         } else {
           console.log('I may be inside payment');
@@ -547,6 +548,7 @@ export default class Payment extends Component {
 
         this.props.navigation.replace('OrderSuccess', {
           orderHistory: pageProps.orderDetail,
+          showConfetti: response.data?.hasCoupon,
         });
       } else {
         // this.toast.show(response.message, 2000);

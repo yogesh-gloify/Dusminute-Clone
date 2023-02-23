@@ -4,12 +4,14 @@ import Config from 'react-native-config';
 
 // export const apiBaseUri = 'http://192.168.1.56:8000/'; //LOCAL
 // export const apiBaseUri = 'http://192.168.1.12:8000/'; //LOCAL1
-export const apiBaseUri = 'http://13.235.141.2:8000/'; //UAT
+// export const apiBaseUri = 'http://13.235.141.2:8000/'; //UAT
 // export const apiBaseUri = 'http://65.2.80.223:8000/'; //QA
 // export const apiBaseUri = 'http://13.232.100.48:8000/'; //PROD
 
-// export const apiBaseUri = Config.APP_URL; //ENV
-export const wsBaseUri = 'wss://uat-api.dusminute.com/ws/dashboard/'; //WSENV
+// export const wsBaseUri = 'wss://uat-api.dusminute.com/ws/dashboard/'; //WSENV
+
+export const apiBaseUri = Config.APP_URL; //ENV
+export const wsBaseUri = Config.WS_URL; //WSENV
 
 const requestTimeOut = 25000;
 export default class HttpUtility {

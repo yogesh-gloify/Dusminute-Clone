@@ -10,11 +10,11 @@ export const ON_COMMUNITY_UPDATE = 'OnCommunityUpdate';
 export const COMMUNITY_CHANGE = 'communityChange';
 export const SUB_PRODUCT_CHANGED = 'subProductChanged';
 
-export const RAZORPAY_KEY = 'rzp_test_voMJUqe57ZpZjL';
+// export const RAZORPAY_KEY = 'rzp_test_voMJUqe57ZpZjL';
 // // export const RAZORPAY_KEY = 'rzp_live_xGTZB7KyokDHdV';
 // export const SIMEPL_MERCHANT_ID = '3a7b51041c7ed3644df8764ff2bd2ace';
 
-// export const RAZORPAY_KEY = Config.RAZORPAY_KEY;
+export const RAZORPAY_KEY = Config.RAZORPAY_KEY;
 export const SIMEPL_MERCHANT_ID = Config.SIMEPL_MERCHANT_ID;
 
 export const DDMMYYYY = 'DD/MM/YYYY';

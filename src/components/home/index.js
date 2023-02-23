@@ -999,7 +999,10 @@ class Home extends Component {
                 justifyContent: 'center',
                 alignContent: 'center',
                 width:
-                  statusCode == 1 || statusCode == 2 || statusCode == 3
+                  statusCode == 1 ||
+                  statusCode == 2 ||
+                  statusCode == 3 ||
+                  statusCode == 4
                     ? '62%'
                     : '80%',
               }}>
@@ -1008,7 +1011,10 @@ class Home extends Component {
               </AppText>
             </View>
 
-            {statusCode == 1 || statusCode == 2 || statusCode == 3 ? (
+            {statusCode == 1 ||
+            statusCode == 2 ||
+            statusCode == 3 ||
+            statusCode == 4 ? (
               <TouchableOpacity
                 onPress={() =>
                   statusCode == 1
@@ -1019,6 +1025,8 @@ class Home extends Component {
                     ? this.props.navigation.navigate('ManageSubscription', {
                         subId: this.state.topBarOrderStatus.expireId,
                       })
+                    : statusCode == 4
+                    ? this.props.navigation.navigate('Rewards')
                     : null
                 }
                 style={{
