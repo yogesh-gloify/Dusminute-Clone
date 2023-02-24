@@ -29,6 +29,7 @@ import {
   RightActionType,
 } from '../shared';
 import styles from './style';
+import Toast from 'react-native-simple-toast';
 
 import {
   SF_PRO_DISPLAY_BOLD,
@@ -109,9 +110,12 @@ class Profile extends Component {
       ordersCounts: null,
       isLoading: true,
       token: null,
+      cancelReason: '',
+      cancelReasons: [],
     };
     this.needHelp = this.needHelp.bind(this);
     this.okButtonClick = this.okButtonClick.bind(this);
+    this.onChangeReason = this.onChangeReason.bind(this);
     this.cancelButtonClick = this.cancelButtonClick.bind(this);
     this.renderFotter = this.renderFotter.bind(this);
     this.renderServiceFotter = this.renderServiceFotter.bind(this);
@@ -161,6 +165,10 @@ class Profile extends Component {
       this.getUserOrder();
       isPressable = true;
     });
+  }
+
+  onChangeReason(text) {
+    this.setState({cancelReason: text});
   }
 
   async setToken() {
@@ -381,12 +389,33 @@ class Profile extends Component {
   }
 
   cancelOrder(item) {
+    let orderType = item?.orderType;
+    let type = orderType === 'retail' ? 0 : 1;
+
+    Service.getCancelNotes({
+      type,
+    }).then((response) => {
+      if (response.success) {
+        this.setState({
+          cancelReasons: response?.data,
+        });
+        console.log(
+          '🚀 ~ file: index.js:401 ~ cancelOrder ~ response?.data:',
+          response?.data,
+        );
+      }
+    });
+
     // cancel and reOrder
     if (item.isCancelled || item.isDelivered) {
       this.setState({reorderDialog: true, selectedOrder: item});
     } else {
-      this.setState({selectedOrder: item, alertVisible: true});
+      this.setState({
+        selectedOrder: item,
+        alertVisible: true,
+      });
     }
+    console.log('cancelReasonscancelReasons', this.state.cancelReasons);
   }
 
   aboutUsPress() {
@@ -419,32 +448,42 @@ class Profile extends Component {
       });
     }
   }
-  cancelOrderConfirm(item) {
+  cancelOrderConfirm(item, reason) {
     if (!item.isCancelled) {
       this.setState({isCancel: true}, () => {
         let orderId;
         if (item._id === undefined) {
           orderId = item.orderData.id;
           console.log('IDDD', orderId);
-          Service.serviceOrderCancel({orderId}).then((response) => {
+          Service.serviceOrderCancel({
+            orderId,
+            cancelReason: reason,
+          }).then((response) => {
             if (response.success) {
-              // this.setState({ isCancel: false });
+              this.setState({cancelReasons: []});
 
               this.getUserOrder();
             } else {
-              // this.setState({ isCancel: false });
+              this.setState({cancelReasons: []});
               this.setState({errorDialog: true});
               this.getUserOrder();
             }
           });
         } else {
           orderId = item._id;
-          Service.cancelOrder({orderId}).then((response) => {
+          Service.cancelOrder({
+            orderId,
+            cancelReason: reason,
+          }).then((response) => {
+            console.log(
+              '🚀 ~ file: index.js:456 ~ this.setState ~ response:',
+              response,
+            );
             if (response.success) {
-              // this.setState({ isCancel: false });
+              this.setState({cancelReasons: []});
               this.getUserOrder();
             } else {
-              // this.setState({ isCancel: false });
+              this.setState({cancelReasons: []});
 
               this.getUserOrder();
             }
@@ -496,10 +535,15 @@ class Profile extends Component {
     DeviceEventEmitter.emit(CART_CHANGE);
   }
 
-  okButtonClick() {
-    this.setState({alertVisible: false}, () => {
-      this.cancelOrderConfirm(this.state.selectedOrder);
-    });
+  okButtonClick(reason) {
+    if (reason === '') {
+      Toast.show(`Please select a reason`, Toast.LONG);
+      return;
+    } else {
+      this.setState({alertVisible: false}, () => {
+        this.cancelOrderConfirm(this.state.selectedOrder, reason);
+      });
+    }
   }
 
   okButtonMarketClick() {
@@ -508,7 +552,7 @@ class Profile extends Component {
     });
   }
   cancelButtonClick() {
-    this.setState({alertVisible: false});
+    this.setState({alertVisible: false, cancelReasons: []});
   }
   cancelButtonMarketClick() {
     this.setState({alertMarketVisible: false});
@@ -3770,13 +3814,17 @@ class Profile extends Component {
             </>
           )}
           <CustomAlert
-            isShow={this.state.alertVisible}
+            isShow={
+              this.state.alertVisible && this.state.cancelReasons.length > 0
+            }
             title="Cancel Order"
-            description={`Are you sure? Click Yes to continue`}
             cancelButton="No"
             okButton="Yes"
             okButtonClick={this.okButtonClick.bind(this)}
             cancelButtonClick={this.cancelButtonClick.bind(this)}
+            reason={true}
+            onChangeReason={this.onChangeReason.bind(this)}
+            cancelReasons={this.state.cancelReasons}
           />
           <CustomAlert
             isShow={this.state.alertMarketVisible}

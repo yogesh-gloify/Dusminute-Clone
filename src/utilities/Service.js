@@ -913,12 +913,13 @@ export default class Service {
     );
     return response;
   };
-  static serviceOrderCancel = async ({orderId}) => {
+  static serviceOrderCancel = async ({orderId, cancelReason}) => {
     let response = {};
     let param = {
       operation: 'serviceOrderCancel',
       params: {
         refServiceOrderId: orderId,
+        cancelNotes: cancelReason,
       },
     };
     await HttpUtility.postRequest(apiBaseUri, param, true).then(
@@ -1144,12 +1145,13 @@ export default class Service {
     return response;
   };
 
-  static cancelOrder = async ({orderId}) => {
+  static getCancelNotes = async ({type}) => {
     let response = {};
     let param = {
-      operation: 'orderCancel',
-      params: {orderId},
+      operation: 'getCancelNotes',
+      params: {type},
     };
+
     await HttpUtility.postRequest(apiBaseUri, param, true).then(
       (responseData) => {
         response = responseData;
@@ -1157,6 +1159,22 @@ export default class Service {
     );
     return response;
   };
+
+  static cancelOrder = async ({orderId, cancelReason}) => {
+    let response = {};
+    let param = {
+      operation: 'orderCancel',
+      params: {orderId, cancelNotes: cancelReason},
+    };
+
+    await HttpUtility.postRequest(apiBaseUri, param, true).then(
+      (responseData) => {
+        response = responseData;
+      },
+    );
+    return response;
+  };
+
   static marketCancel = async ({orderId}) => {
     let response = {};
     let param = {
