@@ -3504,8 +3504,10 @@ class Profile extends Component {
                 <TouchableOpacity
                   style={[styles.refereContainer, styles.helpContainer]}
                   onPress={() => this.goRewards()}>
-                  {/* <AppIcon name="phone" size={20} /> */}
-                  <HelpCenter width={24} height={24} />
+                  <Image
+                    source={require('./../../images/reward.png')}
+                    style={{width: 30, height: 30}}
+                  />
                   <View style={styles.referContainer}>
                     <AppText
                       style={styles.refer}
@@ -3576,7 +3578,7 @@ class Profile extends Component {
                       <AppText
                         style={styles.refer}
                         fontType={SF_PRO_DISPLAY_BOLD}>
-                        My Wallet
+                        My Wallet & Loyalty Cash
                       </AppText>
                       <AppText style={styles.invite} fontType={SF_PRO_DISPLAY}>
                         Recharge Amount and Check Transactions

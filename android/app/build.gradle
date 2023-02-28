@@ -124,6 +124,7 @@ def jscFlavor = 'org.webkit:android-jsc:+'
 def enableHermes = project.ext.react.get("enableHermes", false);
 
 android {
+    
     compileSdkVersion rootProject.ext.compileSdkVersion
 
     compileOptions {
@@ -141,6 +142,12 @@ android {
         versionCode 5062
         versionName "5.0.6"
     }
+
+     packagingOptions {
+        pickFirst '**/libc++_shared.so'
+        pickFirst '**/libfbjni.so'
+    }
+    
     splits {
         abi {
             reset()

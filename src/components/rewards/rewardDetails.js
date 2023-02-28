@@ -53,12 +53,7 @@ const index = ({navigation, route}) => {
   const copyCode = (code) => {
     Toast.show(`${code} Code copied`, Toast.LONG);
     Clipboard.setString(code);
-    if (Platform.OS === 'ios') {
-      const interval = setInterval(() => Vibration.vibrate(), 1000);
-      setTimeout(() => clearInterval(interval), 5000);
-    } else {
-      Vibration.vibrate(5000);
-    }
+    Vibration.vibrate(5000);
   };
 
   const CouponCode = ({code}) => {
