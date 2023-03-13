@@ -12,6 +12,7 @@ import {
   AppState,
   Modal,
   Linking,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import {
   MasterView,
@@ -106,6 +107,7 @@ class Home extends Component {
       masterCategory: [],
       fcmToken: '',
       topBarOrderStatus: null,
+      topBarRewardsStatus: null,
       isSubscribeEnabled: false,
     };
     this.renderItem = this.renderItem.bind(this);
@@ -147,7 +149,6 @@ class Home extends Component {
     logEvent(ANALYTICS.Home, ANALYTICS.Home);
     logEvent(ANALYTICS.CustomCHECKKK, ANALYTICS.CustomCHECKKK);
 
-    this.initPage();
     this.changeCommunity = DeviceEventEmitter.addListener(
       COMMUNITY_CHANGE,
       this.onChangeCommunity.bind(this),
@@ -167,7 +168,7 @@ class Home extends Component {
   componentWillMount() {
     this._subscribe = this.props.navigation.addListener('focus', () => {
       this.setState({isLoading: true}, () => {
-        this.initPage();
+        // this.initPage();
       });
     });
   }
@@ -250,6 +251,7 @@ class Home extends Component {
   }
 
   initPage() {
+    console.log('CALLLEDDDTTTT');
     var comId = '';
     getUser().then((dbuser) => {
       if (dbuser != null) {
@@ -276,6 +278,7 @@ class Home extends Component {
     this.getUserOrder();
     this.getAllMaster();
     this.getOrderStatusTopBar();
+    this.getRewardsStatusTopBar();
   }
 
   onChangeCommunity() {
@@ -296,6 +299,15 @@ class Home extends Component {
       console.log('getOrderStatusTopBar', response);
       if (response.success) {
         this.setState({topBarOrderStatus: response.data});
+      }
+    });
+  }
+
+  getRewardsStatusTopBar() {
+    Service.getRewardsStatusTopBar().then((response) => {
+      console.log('getRewardsStatusTopBar', response);
+      if (response.success) {
+        this.setState({topBarRewardsStatus: response.message});
       }
     });
   }
@@ -356,6 +368,8 @@ class Home extends Component {
     if (item.navLink == 'Grocery') {
       // && item.filter == "Grocery & Household"
       this.grocery();
+    } else if (item.navLink == 'Rewards') {
+      this.props.navigation.push('Rewards');
     } else if (item.navLink == 'HomeService') {
       this.serviceList();
     } else if (item.navLink == 'WebScreen') {
@@ -483,6 +497,10 @@ class Home extends Component {
       }
     });
     this.setState({pageItems});
+  }
+
+  onRewardPress() {
+    this.props.navigation.navigate('Rewards');
   }
 
   getAllMasterCategories(list, index) {
@@ -971,27 +989,8 @@ class Home extends Component {
       let statusCode = this.state.topBarOrderStatus.code;
       return (
         <View style={{justifyContent: 'center', alignContent: 'center'}}>
-          <View
-            style={{
-              flexDirection: 'row',
-              backgroundColor: 'white',
-              // height: 50,
-              width: '90%',
-              marginTop: 10,
-              marginLeft: '5%',
-              marginRight: '5%',
-              borderRadius: 10,
-              borderColor: '#DEDEDE',
-              borderWidth: 1,
-              alignContent: 'center',
-              paddingVertical: 5,
-            }}>
-            <View
-              style={{
-                justifyContent: 'center',
-                alignContent: 'center',
-                marginHorizontal: HORIZONTALMARGIN,
-              }}>
+          <View style={styles.alertMessageWrapper}>
+            <View style={styles.alertMessageIcon}>
               <TimeIcon width={20} height={20} />
             </View>
             <View
@@ -1029,12 +1028,7 @@ class Home extends Component {
                     ? this.props.navigation.navigate('Rewards')
                     : null
                 }
-                style={{
-                  right: 15,
-                  justifyContent: 'flex-end',
-                  position: 'absolute',
-                  alignSelf: 'center',
-                }}>
+                style={styles.alertMessageView}>
                 <AppText
                   fontType={SF_PRO_DISPLAY_SEMIBOLD}
                   style={{
@@ -1046,6 +1040,70 @@ class Home extends Component {
             ) : null}
           </View>
         </View>
+      );
+    };
+
+    const RewardMessage = () => {
+      return (
+        <>
+          {this.state.topBarRewardsStatus !== null &&
+          this.state.topBarRewardsStatus !== '' ? (
+            <View style={{justifyContent: 'center', alignContent: 'center'}}>
+              <View style={styles.alertMessageWrapper}>
+                <View style={styles.alertMessageIcon}>
+                  <Image
+                    source={require('./../../images/reward.png')}
+                    style={{width: 22, height: 22}}
+                  />
+                </View>
+                <View
+                  style={{
+                    justifyContent: 'center',
+                    alignContent: 'center',
+                    width: '62%',
+                  }}>
+                  <AppText numberOfLines={3} style={{fontSize: 15}}>
+                    {this.state.topBarRewardsStatus}
+                  </AppText>
+                </View>
+                <TouchableOpacity
+                  onPress={() => this.props.navigation.navigate('Rewards')}
+                  style={[styles.alertMessageView, {flexDirection: 'row'}]}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                    style={{
+                      fontSize: 15,
+                    }}>
+                    View
+                  </AppText>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => this.setState({topBarRewardsStatus: null})}
+                  style={{
+                    width: 20,
+                    height: 20,
+                    position: 'absolute',
+                    top: -8,
+                    right: -8,
+                    backgroundColor: '#D3D3D3',
+                    borderRadius: 10,
+                    justifyContent: 'center',
+                    alignSelf: 'center',
+                  }}>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                    style={{
+                      fontSize: 18,
+                      textAlign: 'center',
+                      marginTop: -4,
+                    }}>
+                    x
+                  </AppText>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
+        </>
       );
     };
 
@@ -1080,9 +1138,12 @@ class Home extends Component {
             <View style={[styles.container]}>
               {this.state.topBarOrderStatus != null &&
               this.state.isSubscribeEnabled ? (
-                <AlertMessages />
+                <>
+                  <AlertMessages />
+                </>
               ) : null}
 
+              <RewardMessage />
               <View style={styles.topContainer}>
                 <AppText
                   fontType={SF_PRO_DISPLAY_BOLD}

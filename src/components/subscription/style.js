@@ -863,7 +863,7 @@ export default StyleSheet.create({
     flex: 1,
   },
   transactionContainer: {
-    paddingVertical: HORIZONTALMARGIN,
+    paddingVertical: 10,
     backgroundColor: 'white',
     flexDirection: 'row',
     alignItems: 'center',
@@ -874,7 +874,6 @@ export default StyleSheet.create({
     color: PRIMARY_COLOR,
     lineHeight: 20,
     letterSpacing: 0.34,
-    flex: 1,
   },
   transactionData1: {
     fontSize: 13,

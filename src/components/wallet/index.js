@@ -489,8 +489,7 @@ export default class Wallet extends Component {
                     </TouchableOpacity>
                   }>
                   <AppText style={{color: 'white', fontSize: 15}}>
-                    Points may take upto 24 hrs to reflect. 100 points= Rs.25
-                    loyalty cash
+                    Points may take upto 24hours to reflect
                   </AppText>
                 </Popover>
               </View>

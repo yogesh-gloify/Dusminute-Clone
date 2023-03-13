@@ -23,19 +23,8 @@ export default class ServiceSection extends Component {
     console.log('Message', message);
   }
   onPress() {
-    if (pageProps.service.title === 'Medicine delivery') {
-      Service.createRelexOrderNew().then((response) => {
-        if (response.success) {
-          Linking.openURL(
-            `https://app.relexhealth.com/#/orderMedicine/serviceCheck/${response.data}`,
-          );
-        } else {
-          alert('Error occured');
-        }
-      });
-    } else {
-      Linking.openURL(pageProps?.hyperLink || 'https://www.dusminute.com/');
-    }
+    console.log('pagePropspageProps', pageProps);
+    Linking.openURL(pageProps?.service?.webUrl || 'https://www.dusminute.com/');
   }
 
   render() {
@@ -64,8 +53,9 @@ export default class ServiceSection extends Component {
           //     height: 300
           // }}
         />
-
-        <AppButton text="Order Now" onPress={this.onPress} />
+        {!pageProps.service?.isComingSoon && (
+          <AppButton text="Order Now" onPress={this.onPress} />
+        )}
       </MasterView>
     );
   }

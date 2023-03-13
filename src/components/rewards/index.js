@@ -104,9 +104,13 @@ const index = ({navigation, route}) => {
       <View
         style={{
           alignItems: 'center',
-          marginTop: '80%',
+          marginTop: '30%',
+          marginHorizontal: '5%',
         }}>
-        <AppText style={{fontSize: 20}}>No Rewards at this time</AppText>
+        <AppText style={{fontSize: 20, textAlign: 'center'}}>
+          You have no active rewards at the moment. Keep shopping from Dusminute
+          to unlock
+        </AppText>
       </View>
     );
   };
@@ -131,20 +135,18 @@ const index = ({navigation, route}) => {
           onClose={() => setIsRewardVisible(false)}
           isVisible={isRewardVisible}
         />
+
         {!isLoading ? (
           <>
-            {rewards.length > 0 ? (
-              <FlatList
-                showsVerticalScrollIndicator={false}
-                data={rewards}
-                renderItem={({item, index}) => <RewardCard item={item} />}
-                keyExtractor={(item) => item._id.toString()}
-                ListHeaderComponent={renderSlider()}
-                ListFooterComponent={<View style={{paddingBottom: 100}}></View>}
-              />
-            ) : (
-              <NoRewards />
-            )}
+            <FlatList
+              showsVerticalScrollIndicator={false}
+              data={rewards}
+              ListEmptyComponent={<NoRewards />}
+              renderItem={({item, index}) => <RewardCard item={item} />}
+              keyExtractor={(item) => item._id.toString()}
+              ListHeaderComponent={renderSlider()}
+              ListFooterComponent={<View style={{paddingBottom: 100}}></View>}
+            />
           </>
         ) : (
           <View style={styles.progrssBar}>

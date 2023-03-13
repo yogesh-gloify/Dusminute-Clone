@@ -211,6 +211,7 @@ export default class Service {
       operation: 'homeSectionByCommunityCityId', //homepageSectionTile //homeSectionByCommunityCityId  //"homepageDetail" // homepageSectionTile //eventServiceList
       params: {
         isSubscribe: true,
+        showRewardTile: true,
         communityId: communityId,
       },
     };
@@ -1349,6 +1350,19 @@ export default class Service {
     let response = {};
     let param = {
       operation: 'headerStatus',
+    };
+    await HttpUtility.postRequest(apiBaseUri, param, true).then(
+      (responseData) => {
+        response = responseData;
+      },
+    );
+    return response;
+  };
+
+  static getRewardsStatusTopBar = async () => {
+    let response = {};
+    let param = {
+      operation: 'couponHeaderNotification',
     };
     await HttpUtility.postRequest(apiBaseUri, param, true).then(
       (responseData) => {

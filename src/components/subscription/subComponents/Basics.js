@@ -82,18 +82,21 @@ export const Transaction = ({note, id, amount, date, type}) => {
         <View
           activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
           style={styles.transactionContainer}>
-          <View style={{flex: 1}}>
-            <AppText
-              fontType={SF_PRO_DISPLAY_BOLD}
-              style={styles.transactionData}>
-              {note}
-            </AppText>
+          <View style={{width: '100%'}}>
+            <View style={{maxWidth: '65%'}}>
+              <AppText
+                numberOfLines={2}
+                fontType={SF_PRO_DISPLAY_BOLD}
+                style={styles.transactionData}>
+                {note}
+              </AppText>
+            </View>
             <AppText fontType={SF_PRO_DISPLAY} style={styles.transactionData1}>
               {id}
             </AppText>
           </View>
 
-          <TouchableOpacity onPress={() => alert('Edit sub')}>
+          <TouchableOpacity>
             <View style={{flex: 1}}>
               {type == 1 ? (
                 <AppText

@@ -3249,6 +3249,10 @@ export default class Cart extends Component {
                       </View>
                     ) : null}
 
+                    {console.log(
+                      'this.state.deliveries',
+                      this.state.deliveries,
+                    )}
                     {this.state.isService ? null : (
                       <View style={[styles.items, styles.marginTop8]}>
                         <AppText
@@ -3259,7 +3263,7 @@ export default class Cart extends Component {
                         <AppText
                           fontType={SF_PRO_DISPLAY}
                           style={[styles.prdText]}>
-                          {this.state.deliveries >= 0
+                          {this.state.deliveries <= 0
                             ? 'FREE'
                             : '₹ ' + this.state.deliveries}
                         </AppText>

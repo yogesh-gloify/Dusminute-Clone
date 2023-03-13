@@ -395,14 +395,11 @@ class Profile extends Component {
     Service.getCancelNotes({
       type,
     }).then((response) => {
+      console.log('responsecancelReasons', response);
       if (response.success) {
         this.setState({
           cancelReasons: response?.data,
         });
-        console.log(
-          '🚀 ~ file: index.js:401 ~ cancelOrder ~ response?.data:',
-          response?.data,
-        );
       }
     });
 
