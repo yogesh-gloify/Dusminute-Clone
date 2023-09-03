@@ -8,6 +8,7 @@ import {
   IconType,
   Progressbar,
   SCREEN_WIDTH,
+  FrequentlyBought,
 } from '../shared';
 import styles from './style';
 import {
@@ -183,13 +184,13 @@ export default class Search extends Component {
   }
 
   getPopularService() {
-    console.log("service list feature")
+    console.log('service list feature');
     Service.getPopularService().then((response) => {
       if (response.success) {
-        console.log("popular services", response)
+        console.log('popular services', response);
         this.setState({popluarService: response.data});
       } else {
-        console.log("popular service not available")
+        console.log('popular service not available');
       }
     });
   }
@@ -419,6 +420,11 @@ export default class Search extends Component {
                     keyExtractor={(item) => item._id.toString()}
                   />
                 </View>
+
+                <FrequentlyBought
+                  mode={'serach'}
+                  navigation={this.props.navigation}
+                />
               </View>
             )}
 

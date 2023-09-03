@@ -13,6 +13,7 @@ import {
   Modal,
   Linking,
   TouchableWithoutFeedback,
+  Text,
 } from 'react-native';
 import {
   MasterView,
@@ -33,6 +34,7 @@ import {
   ANALYTICS,
   logEvent,
   AppProgressModal,
+  FrequentlyBought,
 } from '../shared';
 import TimeIcon from './../../images/icons/time.svg';
 import {
@@ -79,6 +81,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import AppContext from '../contexts/AppContext';
 import {fcmListner} from '../../utilities/fcm';
 import {TextInput} from 'react-native-gesture-handler';
+import {SuggestProduct} from '../shared/components/suggestProduct';
 
 const gridData = [{key: 'One'}, {key: 'Two'}, {key: 'Three'}, {key: 'Four'}];
 
@@ -468,6 +471,10 @@ class Home extends Component {
           pageRenderIndex++;
         } else if (list.sort == 3) {
           pageItems.push(this.subRenderItemView(index));
+          pageRenderIndex++;
+        } else if (list.sectionTitle == sectionTitle.popularInYourSociety) {
+          //frequently bought products
+          pageItems.push(this.subFrequentBoughtProductsView(index));
           pageRenderIndex++;
         } else if (list.sectionTitle == sectionTitle.recommendations) {
           pageItems.push(this.recommandRenderItemView(index));
@@ -964,6 +971,16 @@ class Home extends Component {
     );
   }
 
+  subFrequentBoughtProductsView(index) {
+    return (
+      <>
+        <View style={styles.popContainer} key={index}>
+          <FrequentlyBought navigation={this.props.navigation} />
+        </View>
+      </>
+    );
+  }
+
   popularSocityRenderItemView(list, index) {
     return (
       <View style={styles.popContainer} key={index}>
@@ -1163,6 +1180,8 @@ class Home extends Component {
               </View>
               {this.renderSlider()}
               {this.state.pageItems}
+
+              <SuggestProduct />
             </View>
           </ScrollView>
         )}

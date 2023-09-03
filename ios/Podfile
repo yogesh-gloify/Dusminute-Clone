@@ -40,7 +40,8 @@ end
 permissions_path = '../node_modules/react-native-permissions/ios'
 pod 'RNVectorIcons', :path => '../node_modules/react-native-vector-icons'
 pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
-pod 'react-native-config', :path => '../node_modules/react-native-config/react-native-config.podspec'
+pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
+# pod 'react-native-config', :path => '../node_modules/react-native-config/react-native-config.podspec'
 
 
 # pod 'react-native-razorpay', :path => '../node_modules/react-native-razorpay'

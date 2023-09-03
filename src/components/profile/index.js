@@ -72,6 +72,7 @@ import style from '../shared/header/style';
 import normalize from '../shared/Normalize';
 import withContext from '../hocs/withContext';
 import {wsBaseUri} from '../../utilities/HttpUtility';
+import {Rating} from '@kolking/react-native-rating';
 
 import WS from 'react-native-websocket';
 
@@ -596,6 +597,34 @@ class Profile extends Component {
     );
   }
 
+  ratings() {
+    return (
+      <View style={{flexDirection: 'row'}}>
+        <View style={{overflow: 'hidden'}}>
+          <TouchableOpacity
+            onPress={() => this.props.navigation.navigate('Ratings')}
+            style={[style.dottedBorderColor('#565656')]}>
+            <AppText
+              fontType={SF_PRO_DISPLAY_MEDIUM}
+              style={[styles.rateOrderText]}>
+              Rate the order
+            </AppText>
+          </TouchableOpacity>
+        </View>
+        <Rating
+          touchColor={SECONDRY_COLOR}
+          fillColor={SECONDRY_COLOR}
+          size={15}
+          rating={3}
+          baseColor={SECONDRY_COLOR}
+          variant={'stars-outline'}
+          disabled
+          style={{marginLeft: 10}}
+        />
+      </View>
+    );
+  }
+
   getExpectedDelivery(procurement) {
     Service.getExpectedDelivery((response) => {
       // console.log('response', response);
@@ -716,11 +745,16 @@ class Profile extends Component {
                 </>
               )}
               <View style={[styles.helpCancelContainer]}>
-                <TouchableOpacity onPress={() => this.needHelp(item)}>
-                  <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.help}>
-                    Need help?
-                  </AppText>
-                </TouchableOpacity>
+                <View style={{overflow: 'hidden'}}>
+                  <TouchableOpacity
+                    style={style.dottedBorderGreen}
+                    onPress={() => this.needHelp(item)}>
+                    <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.help}>
+                      Need help?
+                    </AppText>
+                  </TouchableOpacity>
+                </View>
+
                 <View style={styles.centerBadge}>
                   <ServiceBadge />
                 </View>
@@ -1602,11 +1636,17 @@ class Profile extends Component {
   ) : null} */}
 
                 <View style={styles.helpCancelContainer}>
-                  <TouchableOpacity onPress={() => this.needHelp(item)}>
-                    <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.help}>
-                      Need help?
-                    </AppText>
-                  </TouchableOpacity>
+                  <View style={{overflow: 'hidden'}}>
+                    <TouchableOpacity
+                      style={style.dottedBorderGreen}
+                      onPress={() => this.needHelp(item)}>
+                      <AppText
+                        fontType={SF_PRO_DISPLAY_BOLD}
+                        style={styles.help}>
+                        Need help?
+                      </AppText>
+                    </TouchableOpacity>
+                  </View>
 
                   {order.hasOwnProperty('subscribeId') ? (
                     order.subscribeId.length > 2 ? (
@@ -1640,32 +1680,36 @@ class Profile extends Component {
                               Cancel
                             </AppText>
                           ) : (
-                            <TouchableOpacity
-                              onPress={() => this.cancelOrder(item)}>
-                              <AppText
-                                fontType={SF_PRO_DISPLAY_SEMIBOLD}
-                                style={styles.cancel}>
-                                {order.isCancelled ? (
-                                  <AppText
-                                    fontType={SF_PRO_DISPLAY_BOLD}
-                                    style={styles.reOrder}>
-                                    Re-Order
-                                  </AppText>
-                                ) : !order.isCancelled && !order.isDelivered ? (
-                                  <AppText
-                                    fontType={SF_PRO_DISPLAY_BOLD}
-                                    style={styles.cancel}>
-                                    Cancel
-                                  </AppText>
-                                ) : (
-                                  <AppText
-                                    fontType={SF_PRO_DISPLAY_BOLD}
-                                    style={styles.reOrder}>
-                                    'Re-order'
-                                  </AppText>
-                                )}
-                              </AppText>
-                            </TouchableOpacity>
+                            <View style={{overflow: 'hidden'}}>
+                              <TouchableOpacity
+                                style={style.dottedBorderRed}
+                                onPress={() => this.cancelOrder(item)}>
+                                <AppText
+                                  fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                                  style={styles.cancel}>
+                                  {order.isCancelled ? (
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY_BOLD}
+                                      style={styles.reOrder}>
+                                      Re-Order
+                                    </AppText>
+                                  ) : !order.isCancelled &&
+                                    !order.isDelivered ? (
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY_BOLD}
+                                      style={styles.cancel}>
+                                      Cancel
+                                    </AppText>
+                                  ) : (
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY_BOLD}
+                                      style={styles.reOrder}>
+                                      'Re-order'
+                                    </AppText>
+                                  )}
+                                </AppText>
+                              </TouchableOpacity>
+                            </View>
                           )}
                         </>
                       )}
@@ -1904,6 +1948,7 @@ class Profile extends Component {
                           View Details
                         </AppText>
                       </TouchableOpacity>
+                      {this.ratings()}
                     </View>
                   </View>
                 ) : null}
@@ -2294,12 +2339,17 @@ class Profile extends Component {
   ) : null} */}
 
                 <View style={styles.helpCancelContainer}>
-                  <TouchableOpacity onPress={() => this.needHelp(item)}>
-                    <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.help}>
-                      Need help?
-                    </AppText>
-                  </TouchableOpacity>
-
+                  <View style={{overflow: 'hidden'}}>
+                    <TouchableOpacity
+                      style={style.dottedBorderGreen}
+                      onPress={() => this.needHelp(item)}>
+                      <AppText
+                        fontType={SF_PRO_DISPLAY_BOLD}
+                        style={styles.help}>
+                        Need help?
+                      </AppText>
+                    </TouchableOpacity>
+                  </View>
                   <View style={styles.centerBadge}>
                     {order.hasOwnProperty('subscribeId') ? (
                       order.subscribeId.length > 2 ? (
@@ -2333,32 +2383,36 @@ class Profile extends Component {
                               Cancel
                             </AppText>
                           ) : (
-                            <TouchableOpacity
-                              onPress={() => this.cancelOrder(item)}>
-                              <AppText
-                                fontType={SF_PRO_DISPLAY_SEMIBOLD}
-                                style={styles.cancel}>
-                                {order.isCancelled ? (
-                                  <AppText
-                                    fontType={SF_PRO_DISPLAY_BOLD}
-                                    style={styles.reOrder}>
-                                    Re-Order
-                                  </AppText>
-                                ) : !order.isCancelled && !order.isDelivered ? (
-                                  <AppText
-                                    fontType={SF_PRO_DISPLAY_BOLD}
-                                    style={styles.cancel}>
-                                    Cancel
-                                  </AppText>
-                                ) : (
-                                  <AppText
-                                    fontType={SF_PRO_DISPLAY_BOLD}
-                                    style={styles.reOrder}>
-                                    'Re-order'
-                                  </AppText>
-                                )}
-                              </AppText>
-                            </TouchableOpacity>
+                            <View style={{overflow: 'hidden'}}>
+                              <TouchableOpacity
+                                style={style.dottedBorderRed}
+                                onPress={() => this.cancelOrder(item)}>
+                                <AppText
+                                  fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                                  style={styles.cancel}>
+                                  {order.isCancelled ? (
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY_BOLD}
+                                      style={styles.reOrder}>
+                                      Re-Order
+                                    </AppText>
+                                  ) : !order.isCancelled &&
+                                    !order.isDelivered ? (
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY_BOLD}
+                                      style={styles.cancel}>
+                                      Cancel
+                                    </AppText>
+                                  ) : (
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY_BOLD}
+                                      style={styles.reOrder}>
+                                      'Re-order'
+                                    </AppText>
+                                  )}
+                                </AppText>
+                              </TouchableOpacity>
+                            </View>
                           )}
                         </>
                       )}
@@ -2784,11 +2838,16 @@ class Profile extends Component {
     ) : null} */}
 
               <View style={styles.helpCancelContainer}>
-                <TouchableOpacity onPress={() => this.needHelp(item)}>
-                  <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.help}>
-                    Need help?
-                  </AppText>
-                </TouchableOpacity>
+                <View style={{overflow: 'hidden'}}>
+                  <TouchableOpacity
+                    style={style.dottedBorderGreen}
+                    onPress={() => this.needHelp(item)}>
+                    <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.help}>
+                      Need help?
+                    </AppText>
+                  </TouchableOpacity>
+                </View>
+
                 {/* {order.isCancelled ? (
       <TouchableOpacity onPress={() => this.cancelOrder(item)}>
         <AppText

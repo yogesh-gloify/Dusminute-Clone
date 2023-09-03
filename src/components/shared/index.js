@@ -24,6 +24,7 @@ export * from './Normalize';
 export * from './components/popuplarSociety';
 export * from './components/recommendations';
 export * from './components/subscriptions';
+export * from './components/frequentlyBought';
 export * from './components/productList';
 export * from './components/servicePopList';
 export * from './components/groceryRecommended';

@@ -59,86 +59,85 @@ import Toast, {DURATION} from 'react-native-easy-toast';
 import normalize from '../shared/Normalize';
 
 var pageProps = {};
-export default class ServiceSearchList extends Component{
+export default class ServiceSearchList extends Component {
+  constructor(props) {
+    super(props);
+    pageProps = props.route.params;
+    this.state = {
+      serviceData: [],
+      serviceItemMain: [],
+      serviceItem: [],
+      countTotal: 0,
+      amountTotal: 0,
+      isLoading: true,
+      options: [],
+      selectedItem: {},
+      cartItem: {},
+      alertVisible: false,
+      replaceItem: {},
+      currentStoreId: '',
+      outOfDeliverable: false,
+      user: {},
+      isExpanLoding: false,
+      baseSelect: true,
+      currentSelectedId: null,
+      infoVisible: false,
+      currentInfoId: null,
+      popularData: [],
+    };
+    this.actionSheetRef = createRef();
+    this.actionSheetRef2 = createRef();
+    this.closeSheet = this.closeSheet.bind(this);
+    this.priceSelct = this.priceSelct.bind(this);
+    this.onDropDownPress = this.onDropDownPress.bind(this);
+    this.goCart = this.goCart.bind(this);
+    this.handleAppStateChange = this.handleAppStateChange.bind(this);
+    this.okButtonClick = this.okButtonClick.bind(this);
+    this.cancelButtonClick = this.cancelButtonClick.bind(this);
+  }
 
-    constructor(props) {
-        super(props);
-        pageProps = props.route.params;
-        this.state = {
-          serviceData : [],
-          serviceItemMain: [],
-          serviceItem: [],
-          countTotal: 0,
-          amountTotal: 0,
-          isLoading: true,
-          options: [],
-          selectedItem: {},
-          cartItem: {},
-          alertVisible: false,
-          replaceItem: {},
-          currentStoreId: '',
-          outOfDeliverable: false,
-          user: {},
-          isExpanLoding: false,
-          baseSelect: true,
-          currentSelectedId: null,
-          infoVisible: false,
-          currentInfoId: null,
-          popularData: [],
-        };
-        this.actionSheetRef = createRef();
-        this.actionSheetRef2 = createRef();
-        this.closeSheet = this.closeSheet.bind(this);
-        this.priceSelct = this.priceSelct.bind(this);
-        this.onDropDownPress = this.onDropDownPress.bind(this);
-        this.goCart = this.goCart.bind(this);
-        this.handleAppStateChange = this.handleAppStateChange.bind(this);
-        this.okButtonClick=this.okButtonClick.bind(this)
-        this.cancelButtonClick=this.cancelButtonClick.bind(this)
-      }
-    
-      componentDidMount() {
-        logEvent(ANALYTICS.ServiceList, ANALYTICS.Services);
-        this.initPage();
-        this.changeCartEvent = DeviceEventEmitter.addListener(
-          CART_CHANGE,
-          this.onCartChange.bind(this),
-        );
-        AppState.addEventListener('change', this.handleAppStateChange);
-  
-      }
-    
-      componentWillUnmount() {
-        if (this.changeCartEvent) this.changeCartEvent.remove();
-        AppState.removeEventListener('change', this.handleAppStateChange);
-      }
-    
-      handleAppStateChange(nextAppState) {
-        if (nextAppState === 'active') {
-          this.initPage();
-        }
-      }
-    
-      initPage() {
-        this.getUser();
-        this.getCartValue();
-       
-        this.getServiceSearchList();
-        // this.getPopularData(pageProps.name);
-      }
-    
+  componentDidMount() {
+    console.log('====================================');
+    console.log('WWWWWW');
+    console.log('====================================');
+    logEvent(ANALYTICS.ServiceList, ANALYTICS.Services);
+    this.initPage();
+    this.changeCartEvent = DeviceEventEmitter.addListener(
+      CART_CHANGE,
+      this.onCartChange.bind(this),
+    );
+    AppState.addEventListener('change', this.handleAppStateChange);
+  }
+
+  componentWillUnmount() {
+    if (this.changeCartEvent) this.changeCartEvent.remove();
+    AppState.removeEventListener('change', this.handleAppStateChange);
+  }
+
+  handleAppStateChange(nextAppState) {
+    if (nextAppState === 'active') {
+      this.initPage();
+    }
+  }
+
+  initPage() {
+    this.getUser();
+    this.getCartValue();
+
+    this.getServiceSearchList();
+    // this.getPopularData(pageProps.name);
+  }
+
   onCartChange() {
     this.getCartValue();
   }
 
-  getServiceSearchList(){
-   
-      Service.serviceById(pageProps.serviceId).then( response => {
-        console.log("Hello",response)            
-      
-         
-         this.setState({serviceData : response})
-      })
+  getServiceSearchList() {
+    Service.serviceById(pageProps.serviceId).then((response) => {
+      console.log('Hello', response);
+
+      this.setState({serviceData: response});
+    });
   }
 
   getUser() {
@@ -146,10 +145,9 @@ export default class ServiceSearchList extends Component{
       if (dbUser != null) {
         var user = JSON.parse(dbUser);
         this.setState({user, currentStoreId: user.communityId._id});
-        getDeliverable().then( (response) => {
-       
+        getDeliverable().then((response) => {
           var outDelivery = JSON.parse(response);
-           this.setState({outOfDeliverable: true});
+          this.setState({outOfDeliverable: true});
         });
       }
     });
@@ -182,200 +180,188 @@ export default class ServiceSearchList extends Component{
     this.toast.show('Service already Added', 2000);
   }
 
-    addToCart(item) {
-        var count = 1;
-        var priceDetail = this.getCurrrentStorePrice(item.price);
-        var type = Object.keys(priceDetail)[item.selectedSizeIndex || 0];
-        var isBhkService =
-          item.service.type.toLowerCase() == 'bhk' ||
-          item.service.type.toLowerCase() == 'exact';
-    
-     
-        var newCartItem = {
-          service: {
-            ...item.service,
-            price: item.price,
-            totalAmount:
-              (isBhkService
-                ? priceDetail[type].discountedPrice
-                : priceDetail[0].discountedPrice) * count,
-          },
-          count: count,
-          selectSizeType: type,
-        };
-      
-        var cartValue = {
-          amountTotal:
-            (isBhkService
-              ? priceDetail[type].priceDiscounted
-              : priceDetail[0].discountedPrice) * count,
-          deliveryCharges: 0,
-          couponDiscount: 0,
-          couponName: null,
-        };
-        var cart = {
-          ...cartValue,
-          items: {
-            [item.service._id]: newCartItem,
-          },
-        };
-  
-        var cartItem = this.state.cartItem;
-        if (cartItem.items && Object.keys(cartItem.items).length > 0) {
-          var cartEntries = Object.entries(cartItem.items);
-          if (cartEntries[0][1].product) {
-            //replace product to cart // check cart value [isProduct/isSevices]
-            this.setState({alertVisible: true, replaceItem: item});
-          } else {
-            cartItem.items[item.service._id] = newCartItem;
-            setCart(cartItem);
-            this.setState({cartItem}, () => {
-              this.cartChange();
-            });
-          }
-        } else {
-          var cart = {
-            ...cartValue,
-            items: {
-              [item.service._id]: newCartItem,
-            },
-          };
-          setCart(cart);
-          this.setState({cartItem: cart}, () => {
-            this.cartChange();
-          });
-        }
-      }
-    
-      goCart() {
-        this.props.navigation.push('Cart');
-      }
-      getCurrrentStorePrice(prices) {
-        
-        return prices;
-      }
-      priceSelct(index) {
-        var serviceItem = this.state.serviceData;
-     
-    
-        var itemIndex = serviceItem.findIndex(
-          (s) => s.service._id == this.state.selectedItem.service._id,
-        );
-        serviceItem[itemIndex].selectedSizeIndex = index;
-        this.changeType(serviceItem[itemIndex], index);
-        this.setState(
-          {
-            serviceItem,
-            baseSelect: false,
-          },
-          () => {
-            this.closeSheet();
-          },
-        );
-      }
+  addToCart(item) {
+    var count = 1;
+    var priceDetail = this.getCurrrentStorePrice(item.price);
+    var type = Object.keys(priceDetail)[item.selectedSizeIndex || 0];
+    var isBhkService =
+      item.service.type.toLowerCase() == 'bhk' ||
+      item.service.type.toLowerCase() == 'exact';
 
-      changeType(item, selectedSlotIndex) {
-     
-        var cartItem = this.state.cartItem;
-        if (cartItem && cartItem.items) {
-          var item = cartItem.items[item._id];
-          if (item) {
-            var priceDetail = this.getCurrrentStorePrice(item.service[0].price);
-            var type = Object.keys(priceDetail)[selectedSlotIndex];
-            var isBhkService =
-              item.service.serviceType.toLowerCase() == 'bhk' ||
-              item.service.serviceType.toLowerCase() == 'exact';
-            item.service.selectedSizeIndex = selectedSlotIndex;
-            item.selectSizeType = type;
-            item.service.totalAmount =
-              (isBhkService
-                ? priceDetail[type].priceDiscounted
-                : priceDetail.priceDiscounted) * item.count;
-            setCart(cartItem);
-            this.setState({cartItem}, () => {
-              this.cartChange();
-            });
-          }
-        }
-      }
-    
-    
-      closeSheet() {
-        this.setState({selectedItem: {}});
-        this.actionSheetRef.current.hide();
-      }
-    
-      onDropDownPress(item, index) {
-       
-        this.setState({
-          currentSelectedId: null,
-        });
- 
-        var serviceItem = this.state.serviceItem;
-     
-        var options = [];
-        var type = this.getCurrrentStorePrice(item.price);
-        type.map((t, index) => {
-      
-    
-          options.push({
-            type: t.variance,
-            price: t.maxPrice,
-            priceDiscounted: t.discountedPrice,
-          });
-        });
-        this.setState({options, selectedItem: item, serviceItem}, () => {
-          this.actionSheetRef.current.setModalVisible();
-        });
-      }
-      addSubItem(item, cartItem, isAdd) {
+    var newCartItem = {
+      service: {
+        ...item.service,
+        price: item.price,
+        totalAmount:
+          (isBhkService
+            ? priceDetail[type].discountedPrice
+            : priceDetail[0].discountedPrice) * count,
+      },
+      count: count,
+      selectSizeType: type,
+    };
 
-        var count = cartItem.count;
-        var priceDetail = this.getCurrrentStorePrice(item.price);
-        var type = Object.keys(priceDetail)[item.selectedSizeIndex || 0];
-        var isBhkService =
-          item.service.type.toLowerCase() == 'bhk' ||
-          item.service.type.toLowerCase() == 'exact';
-        if (isAdd) {
-          count += 1;
-        } else {
-          count -= 1;
-        }
-        var cartItem = this.state.cartItem;
-        if (count > 0) {
-          cartItem.items[item.service._id].count = count;
-          cartItem.items[item.service._id].selectSizeType = type;
-          cartItem.items[item.service._id].service.selectedSizeIndex =
-            item.service.selectedSizeIndex || 0;
-          cartItem.items[item.service._id].service.totalAmount =
-            (isBhkService
-              ? priceDetail[type].priceDiscounted
-              : priceDetail[0].discountedPrice) * count;
-        } else {
-          delete cartItem.items[item.service._id];
-        }
-    
+    var cartValue = {
+      amountTotal:
+        (isBhkService
+          ? priceDetail[type].priceDiscounted
+          : priceDetail[0].discountedPrice) * count,
+      deliveryCharges: 0,
+      couponDiscount: 0,
+      couponName: null,
+    };
+    var cart = {
+      ...cartValue,
+      items: {
+        [item.service._id]: newCartItem,
+      },
+    };
+
+    var cartItem = this.state.cartItem;
+    if (cartItem.items && Object.keys(cartItem.items).length > 0) {
+      var cartEntries = Object.entries(cartItem.items);
+      if (cartEntries[0][1].product) {
+        //replace product to cart // check cart value [isProduct/isSevices]
+        this.setState({alertVisible: true, replaceItem: item});
+      } else {
+        cartItem.items[item.service._id] = newCartItem;
+        setCart(cartItem);
         this.setState({cartItem}, () => {
           this.cartChange();
         });
-        setCart(cartItem);
       }
-    
-serviceSubItemRenderItem(item, index) {
-  
+    } else {
+      var cart = {
+        ...cartValue,
+        items: {
+          [item.service._id]: newCartItem,
+        },
+      };
+      setCart(cart);
+      this.setState({cartItem: cart}, () => {
+        this.cartChange();
+      });
+    }
+  }
+
+  goCart() {
+    this.props.navigation.push('Cart');
+  }
+  getCurrrentStorePrice(prices) {
+    return prices;
+  }
+  priceSelct(index) {
+    var serviceItem = this.state.serviceData;
+
+    var itemIndex = serviceItem.findIndex(
+      (s) => s.service._id == this.state.selectedItem.service._id,
+    );
+    serviceItem[itemIndex].selectedSizeIndex = index;
+    this.changeType(serviceItem[itemIndex], index);
+    this.setState(
+      {
+        serviceItem,
+        baseSelect: false,
+      },
+      () => {
+        this.closeSheet();
+      },
+    );
+  }
+
+  changeType(item, selectedSlotIndex) {
+    var cartItem = this.state.cartItem;
+    if (cartItem && cartItem.items) {
+      var item = cartItem.items[item._id];
+      if (item) {
+        var priceDetail = this.getCurrrentStorePrice(item.service[0].price);
+        var type = Object.keys(priceDetail)[selectedSlotIndex];
+        var isBhkService =
+          item.service.serviceType.toLowerCase() == 'bhk' ||
+          item.service.serviceType.toLowerCase() == 'exact';
+        item.service.selectedSizeIndex = selectedSlotIndex;
+        item.selectSizeType = type;
+        item.service.totalAmount =
+          (isBhkService
+            ? priceDetail[type].priceDiscounted
+            : priceDetail.priceDiscounted) * item.count;
+        setCart(cartItem);
+        this.setState({cartItem}, () => {
+          this.cartChange();
+        });
+      }
+    }
+  }
+
+  closeSheet() {
+    this.setState({selectedItem: {}});
+    this.actionSheetRef.current.hide();
+  }
+
+  onDropDownPress(item, index) {
+    this.setState({
+      currentSelectedId: null,
+    });
+
+    var serviceItem = this.state.serviceItem;
+
+    var options = [];
+    var type = this.getCurrrentStorePrice(item.price);
+    type.map((t, index) => {
+      options.push({
+        type: t.variance,
+        price: t.maxPrice,
+        priceDiscounted: t.discountedPrice,
+      });
+    });
+    this.setState({options, selectedItem: item, serviceItem}, () => {
+      this.actionSheetRef.current.setModalVisible();
+    });
+  }
+  addSubItem(item, cartItem, isAdd) {
+    var count = cartItem.count;
+    var priceDetail = this.getCurrrentStorePrice(item.price);
+    var type = Object.keys(priceDetail)[item.selectedSizeIndex || 0];
+    var isBhkService =
+      item.service.type.toLowerCase() == 'bhk' ||
+      item.service.type.toLowerCase() == 'exact';
+    if (isAdd) {
+      count += 1;
+    } else {
+      count -= 1;
+    }
+    var cartItem = this.state.cartItem;
+    if (count > 0) {
+      cartItem.items[item.service._id].count = count;
+      cartItem.items[item.service._id].selectSizeType = type;
+      cartItem.items[item.service._id].service.selectedSizeIndex =
+        item.service.selectedSizeIndex || 0;
+      cartItem.items[item.service._id].service.totalAmount =
+        (isBhkService
+          ? priceDetail[type].priceDiscounted
+          : priceDetail[0].discountedPrice) * count;
+    } else {
+      delete cartItem.items[item.service._id];
+    }
+
+    this.setState({cartItem}, () => {
+      this.cartChange();
+    });
+    setCart(cartItem);
+  }
+
+  serviceSubItemRenderItem(item, index) {
     var price = this.getCurrrentStorePrice(item.price);
     var cartItem = this.state.cartItem.items
       ? this.state.cartItem.items[item.service._id]
       : null;
 
-    
     var type =
       item.service.type.toLowerCase() == 'bhk' ||
       item.service.type.toLowerCase() == 'exact'
         ? Object.keys(item.price)[item.selectedSizeIndex || 0]
         : 0; //cartItem ? cartItem.service.selectedSizeIndex || 0 :
 
-   
     return (
       <View style={[styles.subItemContainer]}>
         <View style={[styles.prdContainer]}>
@@ -506,11 +492,10 @@ serviceSubItemRenderItem(item, index) {
                     text="Added"
                     disabled={true}
                     style={
-                       item.service.type.toLowerCase() == 'bhk' ||
-                          item.service.type.toLowerCase() == 'exact'
-                          ? styles.bookNowButtonDisable
-                          : styles.addNowButtonDisable
-                        
+                      item.service.type.toLowerCase() == 'bhk' ||
+                      item.service.type.toLowerCase() == 'exact'
+                        ? styles.bookNowButtonDisable
+                        : styles.addNowButtonDisable
                     }
                     textStyle={
                       !this.state.outOfDeliverable
@@ -588,7 +573,9 @@ serviceSubItemRenderItem(item, index) {
                 <CustomInfoPopup
                   isShow={this.state.infoVisible}
                   title="Additional Info"
-                  description={`${JSON.stringify(item.service.additionalDescription)}`}
+                  description={`${JSON.stringify(
+                    item.service.additionalDescription,
+                  )}`}
                   okButtonClick={this.okInfoButtonClick.bind(this)}
                   cancelButtonClick={this.cancelInfoButtonClick.bind(this)}
                 />
@@ -604,7 +591,7 @@ serviceSubItemRenderItem(item, index) {
                   right: 10,
                   bottom: '90%',
                   borderWidth: 3,
-                  borderStyle : 'solid',
+                  borderStyle: 'solid',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -613,7 +600,6 @@ serviceSubItemRenderItem(item, index) {
                     infoVisible: true,
                     currentInfoId: item.service._id,
                   });
-          
                 }}>
                 <AppText style={{fontSize: 10}}>i</AppText>
               </TouchableOpacity>
@@ -708,14 +694,12 @@ serviceSubItemRenderItem(item, index) {
                 item.service.type.toLowerCase() == 'exact' ? (
                 <AppButton
                   text="Added"
-                 disabled={true}
+                  disabled={true}
                   style={
-                    
-                          item.service.type.toLowerCase() == 'bhk' ||
-                          item.service.type.toLowerCase() == 'exact'
-                            ? styles.bookNowButtonDisable
-                            : styles.addNowButtonDisable
-                        
+                    item.service.type.toLowerCase() == 'bhk' ||
+                    item.service.type.toLowerCase() == 'exact'
+                      ? styles.bookNowButtonDisable
+                      : styles.addNowButtonDisable
                   }
                   textStyle={
                     !this.state.outOfDeliverable
@@ -758,48 +742,53 @@ serviceSubItemRenderItem(item, index) {
       </View>
     );
   }
-  render(){
-      return(
-          <MasterView>
-             <Header title="Popular Service" headerTitle={styles.headerTitle}   leftAction={LeftActionType.back}  navigation={this.props.navigation}/>
-              {this.state.serviceData.length > 0 ? (
-             <View style={styles.container}>
-             <ScrollView
-               contentContainerStyle={{
-                 marginTop: HORIZONTALMARGIN,
-                 paddingBottom: HORIZONTALMARGIN,
-               }}>
-            <View>
-              {this.state.serviceData.map((item, index) =>
-                this.serviceSubItemRenderItem(item, index),
-              )}
+  render() {
+    return (
+      <MasterView>
+        <Header
+          title="Popular Service"
+          headerTitle={styles.headerTitle}
+          leftAction={LeftActionType.back}
+          navigation={this.props.navigation}
+        />
+        {this.state.serviceData.length > 0 ? (
+          <View style={styles.container}>
+            <ScrollView
+              contentContainerStyle={{
+                marginTop: HORIZONTALMARGIN,
+                paddingBottom: HORIZONTALMARGIN,
+              }}>
+              <View>
+                {this.state.serviceData.map((item, index) =>
+                  this.serviceSubItemRenderItem(item, index),
+                )}
               </View>
             </ScrollView>
             <CustomAlert
-          isShow={this.state.alertVisible}
-          title="Replace cart items?"
-          description={`Your cart already contains products. Do you want to discard the selection & add new category?`}
-          cancelButton="No"
-          okButton="Yes"
-          okButtonClick={this.okButtonClick.bind(this)}
-          cancelButtonClick={this.cancelButtonClick.bind(this)}
-        />
-              <CardSnakbar
+              isShow={this.state.alertVisible}
+              title="Replace cart items?"
+              description={`Your cart already contains products. Do you want to discard the selection & add new category?`}
+              cancelButton="No"
+              okButton="Yes"
+              okButtonClick={this.okButtonClick.bind(this)}
+              cancelButtonClick={this.cancelButtonClick.bind(this)}
+            />
+            <CardSnakbar
               navigation={this.props.navigation}
               message="Proceed to pay"
               icon="cart-outline"
               onPress={this.goCart}
               isCart={true}
             />
-             <Toast
-          ref={(toast) => (this.toast = toast)}
-          style={{backgroundColor: 'green'}}
-          textStyle={{color: 'white', fontFamily: SF_PRO_DISPLAY}}
-          positionValue={140}
-          fadeInDuration={750}
-          fadeOutDuration={1000}
-        />
-        <AppActionSheet
+            <Toast
+              ref={(toast) => (this.toast = toast)}
+              style={{backgroundColor: 'green'}}
+              textStyle={{color: 'white', fontFamily: SF_PRO_DISPLAY}}
+              positionValue={140}
+              fadeInDuration={750}
+              fadeOutDuration={1000}
+            />
+            <AppActionSheet
               title="Select type"
               options={this.state.options}
               actionSheetRef={this.actionSheetRef}
@@ -807,17 +796,13 @@ serviceSubItemRenderItem(item, index) {
               active={this.state.selectedItem.selectedSizeIndex || 0}
               onSelect={this.priceSelct}
             />
-            
-            </View>
-            
-          ) : (
-            <View>
-                <Text>No Products found</Text>
-            </View>  
-          )
+          </View>
+        ) : (
+          <View>
+            <Text>No Products found</Text>
+          </View>
+        )}
+      </MasterView>
+    );
   }
-          </MasterView>
-      )
-  }
-
 }

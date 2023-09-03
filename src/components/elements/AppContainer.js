@@ -61,6 +61,7 @@ import SubribeOrderSuccess from './../subscription/SubribeOrderSuccess';
 import ManageSubscription from './../subscription/ManageSubscription';
 import OrderHistory from '../orderHistory/OrderHistory';
 import SetVacation from '../orderHistory/SetVacation';
+import Ratings from '../ratings';
 
 import Service from '../../utilities/Service';
 
@@ -163,7 +164,7 @@ function AppContainer() {
 
   const checkUpdate = (currentUser, updateModel) => {
     // const { updateModel } = useContext(AppContext);
-    console.log('WXWXWXW', updateModel);
+    // console.log('WXWXWXW', updateModel);
     if (updateModel) {
       Service.checkAppUpdate({userData: currentUser}).then((response) => {
         console.log('APPUPDATESSSSSSSSXXXX', response);
@@ -305,6 +306,8 @@ function AppContainer() {
           name="DMOrderHistory"
           component={DMOrderHistoryScreen}
         />
+
+        <RootStack.Screen name="Ratings" component={Ratings} />
       </RootStack.Navigator>
     </AppContext.Provider>
   );

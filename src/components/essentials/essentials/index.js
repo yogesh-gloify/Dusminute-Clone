@@ -1,4 +1,4 @@
-import React, {Component,createRef} from 'react';
+import React, {Component, createRef} from 'react';
 import {
   View,
   FlatList,
@@ -37,6 +37,8 @@ import {
   TOUCHABLE_ACTIVE_OPACITY,
   PRIMARY_COLOR,
   SF_PRO_DISPLAY_MEDIUM,
+  GRADIENT_PRIMARY,
+  GRADIENT_TRANS,
 } from '../../shared/AppTheme';
 import {SliderBox} from 'react-native-image-slider-box';
 // import LinearGradient from 'react-native-linear-gradient';
@@ -45,6 +47,12 @@ import Service from '../../../utilities/Service';
 import defaultImage from '../../../images/launchlogo.png';
 import {getUser, getBanner, setBanner} from '../../../utilities/AppStorage';
 import CardSnakbar from '../../shared/components/cardSnakbar';
+import LinearGradient from 'react-native-linear-gradient';
+
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 const dafaultImageUri = Image.resolveAssetSource(defaultImage).uri;
 const scrollY = new Animated.Value(0);
 export default class Essentials extends Component {
@@ -57,7 +65,6 @@ export default class Essentials extends Component {
       user: {},
       isLoading: true,
       activeindex: 0,
-    
     };
     this.fruitsOrVegRenderItem = this.fruitsOrVegRenderItem.bind(this);
     this.expandList = this.expandList.bind(this);
@@ -99,16 +106,14 @@ export default class Essentials extends Component {
         this.setState({user: user, title: user.communityId.name});
       }
     });
-    let params={
-      screenType:"essentials"
-    }
+    let params = {
+      screenType: 'essentials',
+    };
 
     Service.publishBannerList(params).then((response) => {
-     
-      if(response.success)
-      {
-        console.log("Banners1",response.data)
-      this.setState({sliderImages:response.data})
+      if (response.success) {
+        console.log('Banners1', response.data);
+        this.setState({sliderImages: response.data});
       }
     });
     this.getCategory();
@@ -132,8 +137,8 @@ export default class Essentials extends Component {
   }
 
   expandList(item, index) {
-    this.setState({activeindex:index})
-    this.flatListRef.current?.scrollToIndex({animated: true, index:index});
+    this.setState({activeindex: index});
+    this.flatListRef.current?.scrollToIndex({animated: true, index: index});
     var grocery = this.state.grocery;
     var isTrue = item.isExpand;
     grocery.map((x) => (x.isExpand = false));
@@ -168,10 +173,7 @@ export default class Essentials extends Component {
 
   fruitsOrVegRenderItem(item) {
     return (
-      <View
-        colors={['#FFFFFF', '#FFFFFF', '#E2F3EF']}
-        style={styles.cardView}
-      >
+      <View colors={['#FFFFFF', '#FFFFFF', '#E2F3EF']} style={styles.cardView}>
         <TouchableOpacity
           activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
           onPress={() => this.fruitsVegetablesClick()}>
@@ -188,14 +190,31 @@ export default class Essentials extends Component {
     );
   }
 
-  groceryRenderItem(catItem, index) {
-   
+  groceryRenderItem(catItem, index, isSpecial = false) {
     return (
       <View style={styles.groceryCollapseTitle}>
-        <TouchableOpacity
+        <LinearGradient
+          style={{
+            width: isSpecial ? wp('42%') : wp('21%'),
+            height: isSpecial ? wp('26%') : wp('28%'),
+            borderRadius: 10,
+            alignItems: 'center',
+            marginVertical: 5,
+          }}
+          colors={[GRADIENT_PRIMARY, GRADIENT_TRANS]}>
+          <Image
+            source={{uri: catItem?.category?.image}}
+            style={{width: 50, height: 50, marginVertical: 10}}
+          />
+          <AppText style={styles.groceryName} fontType={SF_PRO_DISPLAY_BOLD}>
+            {catItem.category.name}
+          </AppText>
+        </LinearGradient>
+
+        {/* <TouchableOpacity
           activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
           onPress={() => {
-            console.log("INDEXSC",index)
+            console.log('INDEXSC', index);
             this.expandList(catItem, index);
           }}>
           <View style={styles.groceryItem}>
@@ -211,26 +230,7 @@ export default class Essentials extends Component {
               size={20}
             />
           </View>
-        </TouchableOpacity>
-        <Collapsible collapsed={!catItem.isExpand}>
-          <View>
-            <FlatList
-              data={catItem.subCategories}
-              style={styles.grocerySubList}
-              showsHorizontalScrollIndicator={false}
-              renderItem={({item}) =>
-                this.grocerySubItemRenderItem(
-                  item,
-                  catItem.category.name,
-                  catItem.subCategories,
-                )
-              }
-              
-              keyExtractor={(item) => item._id.toString()}
-              numColumns={3}
-            />
-          </View>
-        </Collapsible>
+        </TouchableOpacity> */}
       </View>
     );
   }
@@ -304,7 +304,7 @@ export default class Essentials extends Component {
       </View>
     );
   }
-  
+
   render() {
     let rightActions = [
       {
@@ -314,6 +314,21 @@ export default class Essentials extends Component {
         type: RightActionType.search,
       },
     ];
+
+    function extractAndRemove(array, count) {
+      if (count >= array.length) {
+        return array;
+      }
+
+      const extracted = array.slice(0, count);
+      array.splice(0, count);
+      return extracted;
+    }
+
+    const normalCategories = [...this.state.grocery];
+    normalCategories.splice(0, 2);
+    const specialCategories = extractAndRemove(this.state.grocery, 2);
+
     return (
       <MasterView>
         <Header
@@ -329,8 +344,9 @@ export default class Essentials extends Component {
             <Progressbar color={PRIMARY_COLOR} size="small" />
           </View>
         ) : (
-          <ScrollView  keyboardShouldPersistTaps={'handled'}
-          showsVerticalScrollIndicator={false}>
+          <ScrollView
+            keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}>
             <View style={styles.container}>
               <View
                 style={[
@@ -349,28 +365,39 @@ export default class Essentials extends Component {
                   style={[styles.title, styles.grocery]}>
                   Shop by category
                 </AppText>
+
                 <View style={styles.groceryListContainer}>
                   <FlatList
-                   ref={(ref) =>this.flatListRef = ref}
-                    data={this.state.grocery}
+                    ref={(ref) => (this.flatListRef = ref)}
+                    data={specialCategories}
+                    renderItem={({item, index}) =>
+                      this.groceryRenderItem(item, index, true)
+                    }
+                    numColumns={2}
+                    initialScrollIndex={this.state.activeindex}
+                    keyExtractor={(item) => item.category._id.toString()}
+                  />
+
+                  <FlatList
+                    ref={(ref) => (this.flatListRef = ref)}
+                    data={normalCategories}
                     renderItem={({item, index}) =>
                       this.groceryRenderItem(item, index)
                     }
-                   
+                    numColumns={4}
                     initialScrollIndex={this.state.activeindex}
                     keyExtractor={(item) => item.category._id.toString()}
                     onScrollToIndexFailed={(info) => {
-                        const wait = new Promise((resolve) =>
-                          setTimeout(resolve, 500),
-                        );
-                        wait.then(() => {
-                          this.flatListRef.current?.scrollToIndex({
-                            index: info.index,
-                            animated: true,
-                          });
+                      const wait = new Promise((resolve) =>
+                        setTimeout(resolve, 500),
+                      );
+                      wait.then(() => {
+                        this.flatListRef.current?.scrollToIndex({
+                          index: info.index,
+                          animated: true,
                         });
-                      }}
-                     
+                      });
+                    }}
                   />
                 </View>
               </View>

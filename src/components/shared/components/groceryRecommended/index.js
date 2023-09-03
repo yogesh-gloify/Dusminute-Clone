@@ -41,8 +41,8 @@ class GroceryRecommended extends Component {
       selectedPrd: {},
       cartItem: {},
       user: {},
-      reRender:false,
-      countTotal:0,
+      reRender: false,
+      countTotal: 0,
       currentStoreId: {},
       outOfDeliverable: true,
       OutOfStock: false,
@@ -62,7 +62,7 @@ class GroceryRecommended extends Component {
       this.onCartChange.bind(this),
     );
   }
- 
+
   // componentWillUnmount() {
   //   if (this.changeCartEvent) this.changeCartEvent.remove();
   // }
@@ -84,7 +84,7 @@ class GroceryRecommended extends Component {
     this.getCartItem();
   }
 
-getCartItem() {
+  getCartItem() {
     getCart().then((dbCart) => {
       if (dbCart != null) {
         var cartItem = JSON.parse(dbCart);
@@ -145,15 +145,14 @@ getCartItem() {
   }
 
   async addToCart(item) {
-  
     this.setState({isCheckingAvailable: true});
     var available = await this.checkAvailability(item);
     if (available) {
       var isArray = Array.isArray(item.unitSellQuantity);
       var selectedQty = item.selectedQtyIndex || 0;
       const count = 1;
-      var countTotal=this.state.countTotal
-      countTotal+=1
+      var countTotal = this.state.countTotal;
+      countTotal += 1;
       var checkGKG = item.unit.replace(/\d+/g, '').trim().toLocaleLowerCase();
       var isGKG = checkGKG == 'g' || checkGKG == 'kg';
       var cartItem = {
@@ -168,11 +167,10 @@ getCartItem() {
                 : priceFormat(item.unitSellQuantity * item.priceDiscounted)) *
               count,
         },
-        purchasedQuantity:!item.isFraction
-            
-            ? (isArray
-                ? item.unitSellQuantity[item.selectedQtyIndex || 0]
-                : item.unitSellQuantity) * count
+        purchasedQuantity: !item.isFraction
+          ? (isArray
+              ? item.unitSellQuantity[item.selectedQtyIndex || 0]
+              : item.unitSellQuantity) * count
           : count,
         count: count,
         frequency: 'daily',
@@ -181,7 +179,7 @@ getCartItem() {
       var cartValue = {
         orderType: 'oneTime',
         countTotal: countTotal,
-      
+
         amountTotal: !item.isFraction
           ? (item.priceDiscounted || item.price) * count
           : (isArray
@@ -209,9 +207,9 @@ getCartItem() {
             ) {
               //replace product to cart // check cart value [isProduct/isSevices]
               cart.items[item._id] = cartItem;
-              
+
               this.setState(
-                {cartItem: cart, isCheckingAvailable: false,countTotal},
+                {cartItem: cart, isCheckingAvailable: false, countTotal},
                 () => {
                   setCart(cart);
                   this.cartChange();
@@ -231,7 +229,7 @@ getCartItem() {
                 [item._id]: cartItem,
               },
             };
-       
+
             setCart(cart);
             this.setState({cartItem: cart, isCheckingAvailable: false}, () => {
               this.cartChange();
@@ -244,9 +242,9 @@ getCartItem() {
               [item._id]: cartItem,
             },
           };
-    
+
           setCart(cart);
-          
+
           this.setState({cartItem: cart, isCheckingAvailable: false}, () => {
             this.cartChange();
           });
@@ -255,48 +253,46 @@ getCartItem() {
     } else {
       this.setState({OutOfStock: true, isCheckingAvailable: false});
     }
-
   }
 
   async addSubItem(item, cartItem, isAdd) {
-    var quantityAvailable=parseFloat(cartItem.product.quantity)
-    var selectQty=item?.selectedQtyIndex || 0;
-var unitSell= item.unitSellQuantity[selectQty] || item.unitSellQuantity
-    if(!item.isFraction)
-    {
-    if(isAdd&& cartItem.purchasedQuantity+1>quantityAvailable)
-    {
-      this.setState({quantityCheckModal: true});
+    var quantityAvailable = parseFloat(cartItem.product.quantity);
+    var selectQty = item?.selectedQtyIndex || 0;
+    var unitSell = item.unitSellQuantity[selectQty] || item.unitSellQuantity;
+    if (!item.isFraction) {
+      if (isAdd && cartItem.purchasedQuantity + 1 > quantityAvailable) {
+        this.setState({quantityCheckModal: true});
         return;
-    }
-  }
-  else{
- 
-    if(isAdd&& cartItem.purchasedQuantity+parseFloat(parseFloat(unitSell).toFixed(1))>quantityAvailable)
-    {
-      this.setState({quantityCheckModal: true});
+      }
+    } else {
+      if (
+        isAdd &&
+        cartItem.purchasedQuantity +
+          parseFloat(parseFloat(unitSell).toFixed(1)) >
+          quantityAvailable
+      ) {
+        this.setState({quantityCheckModal: true});
         return;
+      }
     }
-  }
     this.setState({isCheckingAvailable: true});
-   
+
     var available = await this.checkAvailability(item);
-   
+
     if (available) {
-  
       var isArray = Array.isArray(item.unitSellQuantity);
       var selectedQty = item.selectedQtyIndex || 0;
       var count = cartItem.count;
-   
+
       if (isAdd) {
         count += 1;
       } else {
         count -= 1;
       }
-    
+
       var cartItem = this.state.cartItem;
-    
-      if (count >0) {
+
+      if (count > 0) {
         var checkGKG = item.unit.split(' ')[1].toLocaleLowerCase();
         var isGKG = checkGKG == 'g' || checkGKG == 'kg';
         cartItem.items[item._id].count = count;
@@ -315,24 +311,18 @@ var unitSell= item.unitSellQuantity[selectQty] || item.unitSellQuantity
                 )
               : priceFormat(item.unitSellQuantity * item.priceDiscounted)) *
             count;
-         
       } else {
-       
-    delete cartItem.items[item._id]
-    
-
+        delete cartItem.items[item._id];
       }
-     
+
       setCart(cartItem);
-     
+
       this.setState({cartItem, isCheckingAvailable: false}, () => {
-       
         this.cartChange();
       });
     } else {
-      this.setState({OutOfStock: true,isCheckingAvailable: false});
+      this.setState({OutOfStock: true, isCheckingAvailable: false});
     }
-    
   }
 
   async checkAvailability(item) {
@@ -362,7 +352,7 @@ var unitSell= item.unitSellQuantity[selectQty] || item.unitSellQuantity
   }
 
   cartChange() {
-   DeviceEventEmitter.emit(CART_CHANGE);
+    DeviceEventEmitter.emit(CART_CHANGE);
   }
 
   recommandRenderItem(item) {

@@ -37,6 +37,7 @@ import {
   RightActionType,
   CustomAlert,
   YYYY_MM_DD,
+  FrequentlyBought,
 } from '../shared';
 import styles from './style';
 import CheckBox from 'react-native-check-box';
@@ -70,7 +71,6 @@ import PaymentSnakbar from '../shared/components/paymentSnakbar';
 import PaymentSubProduct from '../shared/components/PaymentSubProduct';
 var {width, height} = Dimensions.get('screen');
 import Icon from 'react-native-vector-icons/FontAwesome5';
-import {debug} from 'react-native-reanimated';
 import DeleteIcon from './../../images/icons/delete.svg';
 import InfoIcon from './../../images/icons/info.svg';
 
@@ -3371,6 +3371,10 @@ export default class Cart extends Component {
                 )}
               </>
             )}
+            <FrequentlyBought
+              mode={'serach'}
+              navigation={this.props.navigation}
+            />
           </View>
         </ScrollView>
         {this.state?.outOfDeliverable ? (

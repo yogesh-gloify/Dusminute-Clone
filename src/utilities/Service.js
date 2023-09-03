@@ -267,6 +267,19 @@ export default class Service {
     return response;
   };
 
+  static frequentProduct = async () => {
+    let response = {};
+    let param = {
+      operation: 'frequentProduct',
+    };
+    await HttpUtility.postRequest(apiBaseUri, param, true).then(
+      (responseData) => {
+        response = responseData;
+      },
+    );
+    return response;
+  };
+
   static getSubscribeProductById = async (item) => {
     let response = {};
     let param = {

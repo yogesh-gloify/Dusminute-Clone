@@ -18,6 +18,9 @@ import {
 import {AppIcon} from '../AppIcon';
 import {getUser} from '../../../utilities/AppStorage';
 import {GreenButton} from '../../subscription/subComponents/Buttons';
+import {AppTextInput} from '../textInputs/AppTextInput';
+
+import Phone from './../.././../images/icons/phone.svg';
 
 class Header extends Component {
   constructor(props) {
@@ -197,40 +200,60 @@ class Header extends Component {
       });
     }
     return (
-      <View style={[styles.header, this.props.style || null]}>
-        <View style={styles.headerSection}>
-          <View style={styles.leftPanel}>
-            {this.prepareLeftActions(this.props)}
+      <>
+        <View style={[styles.header, this.props.style || null]}>
+          <View style={styles.headerSection}>
+            <View style={styles.leftPanel}>
+              {this.prepareLeftActions(this.props)}
+            </View>
+
+            <View style={{flex: 1, alignContent: 'center'}}>
+              <TouchableOpacity
+                activeOpacity={
+                  this.props.isDropdown ? TOUCHABLE_ACTIVE_OPACITY : 1
+                }
+                style={styles.title}
+                onPress={() => {
+                  this.selectCommunity();
+                }}>
+                <AppText
+                  adjustSpacing={true}
+                  style={[styles.titleText, this.props.headerTitle]}
+                  fontType={SF_PRO_DISPLAY_BOLD}
+                  numberOfLines={1}>
+                  {this.props.title}
+                </AppText>
+                {this.props.isDropdown ? (
+                  <AppIcon
+                    style={styles.drowdowArrow}
+                    iconType={IconType.materialIcons}
+                    name="keyboard-arrow-down"
+                    size={24}
+                  />
+                ) : null}
+              </TouchableOpacity>
+            </View>
+            <View style={styles.rightPanel}>{rightActions}</View>
           </View>
-          <View style={{flex: 1, alignContent: 'center'}}>
-            <TouchableOpacity
-              activeOpacity={
-                this.props.isDropdown ? TOUCHABLE_ACTIVE_OPACITY : 1
-              }
-              style={styles.title}
-              onPress={() => {
-                this.selectCommunity();
-              }}>
-              <AppText
-                adjustSpacing={true}
-                style={[styles.titleText, this.props.headerTitle]}
-                fontType={SF_PRO_DISPLAY_BOLD}
-                numberOfLines={1}>
-                {this.props.title}
-              </AppText>
-              {this.props.isDropdown ? (
-                <AppIcon
-                  style={styles.drowdowArrow}
-                  iconType={IconType.materialIcons}
-                  name="keyboard-arrow-down"
-                  size={24}
-                />
-              ) : null}
-            </TouchableOpacity>
-          </View>
-          <View style={styles.rightPanel}>{rightActions}</View>
         </View>
-      </View>
+        <View style={{marginHorizontal: 20, paddingBottom: 10}}>
+          {/* <AppTextInput
+            style={{borderRadius: 9, borderColor: '#989898', height: 45}}
+            leftIconUri={
+              <AppIcon
+                iconType={IconType.materialIcons}
+                color={PRIMARY_COLOR}
+                size={30}
+                name={'search'}
+              />
+            }
+            maxLength={10}
+            fontSize={15}
+            placeholderTextColor="#989898"
+            placeholder="Search for any product or service"
+          /> */}
+        </View>
+      </>
     );
   }
 }

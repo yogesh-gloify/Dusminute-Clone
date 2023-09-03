@@ -254,6 +254,7 @@ export default StyleSheet.create({
     paddingHorizontal: HORIZONTALMARGIN,
     flex: 1,
     flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   ItemList: {
     flex: 1.7,
@@ -416,5 +417,10 @@ export default StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     height: '4%',
+  },
+  rateOrderText: {
+    color: '#565656',
+    fontSize: 14,
+    marginTop: 3,
   },
 });
