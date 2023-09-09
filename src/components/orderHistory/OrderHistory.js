@@ -73,6 +73,7 @@ import {
   SubBadge,
   ModifiedOrderStmt,
 } from './HistoryComponent';
+import {Rating} from '@kolking/react-native-rating';
 
 var displayProduct = 2;
 var pageProps = {};
@@ -134,6 +135,39 @@ class Profile extends Component {
     this.renderRetailsOrder = this.renderRetailsOrder.bind(this);
   }
 
+  ratings(item) {
+    return (
+      <View style={{flexDirection: 'row'}}>
+        {item?.customerRating <= 0 && (
+          <View style={{overflow: 'hidden'}}>
+            <TouchableOpacity
+              onPress={() =>
+                this.props.navigation.navigate('Ratings', {orderId: item?._id})
+              }
+              style={[style.dottedBorderColor('#565656')]}>
+              <AppText
+                fontType={SF_PRO_DISPLAY_MEDIUM}
+                style={[styles.rateOrderText]}>
+                Rate the order
+              </AppText>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        <Rating
+          touchColor={SECONDRY_COLOR}
+          fillColor={SECONDRY_COLOR}
+          size={15}
+          rating={item?.customerRating || 0}
+          baseColor={SECONDRY_COLOR}
+          variant={'stars-outline'}
+          disabled
+          style={{marginLeft: 10}}
+        />
+      </View>
+    );
+  }
+
   componentDidMount() {
     logEvent(ANALYTICS.Profile, ANALYTICS.Profile);
     this.getUserWallet();
@@ -148,7 +182,6 @@ class Profile extends Component {
 
     AppState.addEventListener('change', this.handleAppStateChange);
     this.focustPageListner = this.props.navigation.addListener('focus', () => {
-
       this.setState(
         {
           isOrderLoading: true,
@@ -272,7 +305,11 @@ class Profile extends Component {
           isCancelling: false,
         });
       } else {
-        this.setState({isOrderLoading: false, isCancelling: false , oderHistory: [], });
+        this.setState({
+          isOrderLoading: false,
+          isCancelling: false,
+          oderHistory: [],
+        });
       }
     });
 
@@ -1045,6 +1082,7 @@ class Profile extends Component {
                             View Details
                           </AppText>
                         </TouchableOpacity>
+                        {this.ratings(item)}
                       </View>
                     </View>
                   ) : null}
@@ -1883,6 +1921,7 @@ class Profile extends Component {
                             View Details
                           </AppText>
                         </TouchableOpacity>
+                        {this.ratings(item)}
                       </View>
                     </View>
                   ) : null}
@@ -2612,6 +2651,7 @@ class Profile extends Component {
                             View Details
                           </AppText>
                         </TouchableOpacity>
+                        {this.ratings(item)}
                       </View>
                     </View>
                   ) : null}
@@ -3450,6 +3490,7 @@ class Profile extends Component {
                             View Details
                           </AppText>
                         </TouchableOpacity>
+                        {this.ratings(item)}
                       </View>
                     </View>
                   ) : null}
@@ -4009,6 +4050,7 @@ class Profile extends Component {
                         View Details
                       </AppText>
                     </TouchableOpacity>
+                    {this.ratings(item)}
                   </View>
                 </View>
               ) : null}
@@ -4788,6 +4830,7 @@ class Profile extends Component {
                           View Details
                         </AppText>
                       </TouchableOpacity>
+                      {this.ratings(item)}
                     </View>
                   </View>
                 ) : null}
@@ -5617,6 +5660,7 @@ class Profile extends Component {
                           View Details
                         </AppText>
                       </TouchableOpacity>
+                      {this.ratings(item)}
                     </View>
                   </View>
                 ) : null}
@@ -6324,6 +6368,7 @@ class Profile extends Component {
                       View Details
                     </AppText>
                   </TouchableOpacity>
+                  {this.ratings(item)}
                 </View>
               </View>
             ) : null}
@@ -7113,6 +7158,7 @@ class Profile extends Component {
                       View Details
                     </AppText>
                   </TouchableOpacity>
+                  {this.ratings(item)}
                 </View>
               </View>
             ) : null}

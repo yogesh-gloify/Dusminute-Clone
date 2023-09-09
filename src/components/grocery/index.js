@@ -127,12 +127,12 @@ class Grocery extends Component {
                 navigation={this.props.navigation}
               />
               <View style={styles.groceryListContainer}>
-                {/* <GroceryItems
+                <GroceryItems
                   navigation={this.props.navigation}
                   fromMasterCat={pageProps ? pageProps.fromMasterCat : false}
                   masterCategoryList={
                     pageProps ? pageProps.masterCategoryList : []
-                  } */}
+                  }
                 />
               </View>
               <View style={styles.popContainer}>

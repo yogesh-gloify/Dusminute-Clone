@@ -482,7 +482,6 @@ class FrequentlyBought extends Component {
               </AppText>
               <FlatList
                 horizontal
-                style={style.flatListCon}
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{
                   alignContent: 'flex-start',

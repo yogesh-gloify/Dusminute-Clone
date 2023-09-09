@@ -466,7 +466,7 @@ export default class Payment extends Component {
     );
   }
 
-  makePayment(orderId, paymentId) {
+  async makePayment(orderId, paymentId) {
     var orderId = orderId;
     var paymentType = PaymentType.online;
     var onlinePaymentId = paymentId;
@@ -494,6 +494,9 @@ export default class Payment extends Component {
       .catch(function (e) {
         console.log('makepaymentERceer', e);
       });
+    console.log('====================================');
+    console.log('WKJHKJHKJH');
+    console.log('====================================');
   }
 
   async MarketOrderPayment(orderId, method, paymentId) {

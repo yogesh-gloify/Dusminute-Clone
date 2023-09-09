@@ -15,8 +15,10 @@ import {
   SF_PRO_DISPLAY_MEDIUM,
   SF_PRO_DISPLAY_SEMIBOLD,
 } from '../shared/AppTheme';
+import Service from '../../utilities/Service';
 
-const index = ({navigation}) => {
+const index = ({navigation, route}) => {
+  const orderId = route.params?.orderId || null;
   const [rating, setRating] = useState(1);
   const [touched, setTouched] = useState(false);
   const [feedBack, setFeedBack] = useState('');
@@ -39,6 +41,27 @@ const index = ({navigation}) => {
       return 'GOOD';
     } else {
       return 'LOVED IT';
+    }
+  };
+
+  const submitFeedback = () => {
+    if (orderId) {
+      const params = {
+        orderId: orderId,
+        customerRating: rating,
+        customerFeedback: feedBack,
+      };
+      Service.submitFeedback(params).then((response) => {
+        if (response.success) {
+          alert('Thank you for your valuable feedback');
+          navigation.goBack();
+        } else {
+          console.log('submitFeedbackerrAPI', response);
+          alert('Seomething went wrong!');
+        }
+      });
+    } else {
+      alert('Something went wrong please try again later');
     }
   };
 
@@ -99,7 +122,7 @@ const index = ({navigation}) => {
               style={styles.btnSubmit}
               textStyle={styles.submit}
               text="Submit"
-              // onPress={this.onSubmit}
+              onPress={() => submitFeedback()}
             />
           </>
         )}

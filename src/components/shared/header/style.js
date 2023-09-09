@@ -79,5 +79,6 @@ export default StyleSheet.create({
     borderColor: color,
     margin: -2,
     marginBottom: 0,
+    paddingLeft: 2,
   }),
 });

@@ -1647,6 +1647,21 @@ export default class Service {
     return response;
   };
 
+  //SUBMITING FEEDBACK
+  static submitFeedback = async (params) => {
+    let response = {};
+    let param = {
+      operation: 'customerFeedback',
+      params,
+    };
+    await HttpUtility.postRequest(apiBaseUri, param, true).then(
+      (responseData) => {
+        response = responseData;
+      },
+    );
+    return response;
+  };
+
   static isProductSubscribeable = async (productId) => {
     let response = {};
     let param = {

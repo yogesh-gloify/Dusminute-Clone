@@ -597,25 +597,30 @@ class Profile extends Component {
     );
   }
 
-  ratings() {
+  ratings(item) {
     return (
       <View style={{flexDirection: 'row'}}>
-        <View style={{overflow: 'hidden'}}>
-          <TouchableOpacity
-            onPress={() => this.props.navigation.navigate('Ratings')}
-            style={[style.dottedBorderColor('#565656')]}>
-            <AppText
-              fontType={SF_PRO_DISPLAY_MEDIUM}
-              style={[styles.rateOrderText]}>
-              Rate the order
-            </AppText>
-          </TouchableOpacity>
-        </View>
+        {item?.customerRating <= 0 && (
+          <View style={{overflow: 'hidden'}}>
+            <TouchableOpacity
+              onPress={() =>
+                this.props.navigation.navigate('Ratings', {orderId: item?._id})
+              }
+              style={[style.dottedBorderColor('#565656')]}>
+              <AppText
+                fontType={SF_PRO_DISPLAY_MEDIUM}
+                style={[styles.rateOrderText]}>
+                Rate the order
+              </AppText>
+            </TouchableOpacity>
+          </View>
+        )}
+
         <Rating
           touchColor={SECONDRY_COLOR}
           fillColor={SECONDRY_COLOR}
           size={15}
-          rating={3}
+          rating={item?.customerRating || 0}
           baseColor={SECONDRY_COLOR}
           variant={'stars-outline'}
           disabled
@@ -1948,7 +1953,8 @@ class Profile extends Component {
                           View Details
                         </AppText>
                       </TouchableOpacity>
-                      {this.ratings()}
+
+                      {this.ratings(item)}
                     </View>
                   </View>
                 ) : null}
