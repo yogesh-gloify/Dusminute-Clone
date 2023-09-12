@@ -5,6 +5,8 @@ import {
   PRIMARY_COLOR,
   NUNITO_SANS,
   NUNITO_SANS_BOLD,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  SF_PRO_DISPLAY_BOLD,
 } from '../shared/AppTheme';
 
 export default StyleSheet.create({
@@ -40,15 +42,21 @@ export default StyleSheet.create({
     marginHorizontal: HORIZONTALMARGIN,
   },
   rcsText: {
-    fontSize: 15,
-    paddingTop: 6,
-    paddingBottom: 6,
-    marginHorizontal: HORIZONTALMARGIN,
-    color: '#636363',
+    fontSize: 13,
+    color: '#8B8B8B',
+    fontFamily: SF_PRO_DISPLAY_SEMIBOLD,
+    marginRight: 10,
+    textTransform: 'capitalize',
   },
   recentList: {
-    borderBottomColor: '#f4f4f4',
-    borderBottomWidth: 1,
+    borderWidth: 1,
+    borderRadius: 10,
+    height: 28,
+    paddingTop: 6,
+    paddingBottom: 6,
+    flexDirection: 'row',
+    padding: 10,
+    borderColor: '#D2D2D2',
   },
   popularSection: {
     marginTop: 18,
@@ -97,9 +105,9 @@ export default StyleSheet.create({
     marginTop: 12,
   },
   searchItem: {
-    flex: 1,
-    borderBottomColor: '#f4f4f4', //
-    borderBottomWidth: 1,
+    // width: 100,
+    marginLeft: 10,
+    marginTop: 10,
   },
   searchtitle: {
     marginHorizontal: HORIZONTALMARGIN,

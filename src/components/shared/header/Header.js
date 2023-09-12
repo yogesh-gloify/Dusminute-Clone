@@ -112,12 +112,12 @@ class Header extends Component {
     var iconName;
 
     switch (actionType) {
-      case RightActionType.search:
-        iconName = 'search';
-        onPress = action.onPress
-          ? action.onPress
-          : this.seachClick.bind(this, searchCategory);
-        break;
+      // case RightActionType.search:
+      //   iconName = 'search';
+      //   onPress = action.onPress
+      //     ? action.onPress
+      //     : this.seachClick.bind(this, searchCategory);
+      //   break;
       case RightActionType.qr:
         iconName = 'qr-code-scanner';
         onPress = this.scanQR.bind(this);
@@ -199,6 +199,12 @@ class Header extends Component {
         rightActions = rightActions.concat(this.prepareRightActions(action));
       });
     }
+    const isSearch = this.props.rightActions?.some(
+      (item) => item.type === 'Search',
+    );
+    const searchObject = this.props.rightActions?.find(
+      (obj) => obj.type === 'Search',
+    );
     return (
       <>
         <View style={[styles.header, this.props.style || null]}>
@@ -236,23 +242,30 @@ class Header extends Component {
             <View style={styles.rightPanel}>{rightActions}</View>
           </View>
         </View>
-        <View style={{marginHorizontal: 20, paddingBottom: 10}}>
-          {/* <AppTextInput
-            style={{borderRadius: 9, borderColor: '#989898', height: 45}}
-            leftIconUri={
-              <AppIcon
-                iconType={IconType.materialIcons}
-                color={PRIMARY_COLOR}
-                size={30}
-                name={'search'}
-              />
-            }
-            maxLength={10}
-            fontSize={15}
-            placeholderTextColor="#989898"
-            placeholder="Search for any product or service"
-          /> */}
-        </View>
+        {isSearch && (
+          <View style={{marginHorizontal: 20, paddingBottom: 10}}>
+            <AppTextInput
+              style={{borderRadius: 9, borderColor: '#989898', height: 45}}
+              leftIconUri={
+                <AppIcon
+                  iconType={IconType.materialIcons}
+                  color={PRIMARY_COLOR}
+                  size={30}
+                  name={'search'}
+                />
+              }
+              onFocus={() =>
+                searchObject?.onPress
+                  ? searchObject?.onPress()
+                  : this.props.navigation.push('Search', {searchCategory: null})
+              }
+              maxLength={10}
+              fontSize={15}
+              placeholderTextColor="#989898"
+              placeholder="Search for any product or service"
+            />
+          </View>
+        )}
       </>
     );
   }

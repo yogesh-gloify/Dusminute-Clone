@@ -462,6 +462,7 @@ class Home extends Component {
     var pageRenderIndex = 0;
     console.log('WWWWWWW', this.state.homeDeatil);
     this.state.homeDeatil.map((list, index) => {
+      console.log('list.sectionTitle', list.sectionTitle);
       if (list.sectionLocation == sectionLocation.retailHomepage) {
         if (
           (list.tile != null && list.tilePerRow == 1) ||

@@ -9,6 +9,7 @@ import {
   Progressbar,
   SCREEN_WIDTH,
   FrequentlyBought,
+  ProductListView,
 } from '../shared';
 import styles from './style';
 import {
@@ -27,6 +28,9 @@ import {
   getRecentSearch,
 } from '../../utilities/AppStorage';
 import {ScrollView} from 'react-native-gesture-handler';
+
+import Recent from '../../images/icons/recent.svg';
+import CardSnakbar from '../shared/components/cardSnakbar';
 
 const search = [
   {id: 1, name: 'Cheese in Dairy'},
@@ -222,55 +226,61 @@ export default class Search extends Component {
   }
 
   searchRender(item) {
-    console.log('SEARCHPPP', item.image);
+    console.log('SEARCHPPP', item);
     return (
-      <TouchableOpacity
-        key={item.id}
-        style={styles.searchItem}
-        onPress={() => {
-          this.onResultPress(item);
-        }}>
-        {item.description ? (
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'stretch',
-              alignItems: 'center',
-            }}>
-            <View style={{width: '20%'}}>
-              <Image
-                source={{
-                  uri: item.image,
-                }}
-                alt={'image'}
-                style={{
-                  marginVertical: 2,
-                  width: 65,
-                  height: 65,
-                  borderRadius: 70,
-                  resizeMode: 'center',
-                  marginLeft: 8,
-                }}
-              />
-            </View>
-            <View style={{width: '80%'}}>
-              <Highlighter
-                style={styles.searchtitle}
-                highlightStyle={{color: YELLOW_COLOR}}
-                searchWords={[this.state.search]}
-                textToHighlight={item.description}
-                numberOfLines={2}
-              />
-            </View>
-          </View>
-        ) : (
-          <View style={styles.searchCategory}>
-            <AppText style={styles.serchValue}>{this.state.search} in </AppText>
-            <AppText style={styles.serchCategory}>{item} </AppText>
-          </View>
-        )}
-      </TouchableOpacity>
+      // <TouchableOpacity
+      //   key={item.id}
+      //   style={styles.searchItem}
+      //   onPress={() => {
+      //     this.onResultPress(item);
+      //   }}>
+      //   {item.description ? (
+      //     <View
+      //       style={{
+      //         flex: 1,
+      //         flexDirection: 'row',
+      //         alignItems: 'stretch',
+      //         alignItems: 'center',
+      //       }}>
+      //       <View style={{width: '20%'}}>
+      //         <Image
+      //           source={{
+      //             uri: item.image,
+      //           }}
+      //           alt={'image'}
+      //           style={{
+      //             marginVertical: 2,
+      //             width: 65,
+      //             height: 65,
+      //             borderRadius: 70,
+      //             resizeMode: 'center',
+      //             marginLeft: 8,
+      //           }}
+      //         />
+      //       </View>
+      //       <View style={{width: '80%'}}>
+      //         <Highlighter
+      //           style={styles.searchtitle}
+      //           highlightStyle={{color: YELLOW_COLOR}}
+      //           searchWords={[this.state.search]}
+      //           textToHighlight={item.description}
+      //           numberOfLines={2}
+      //         />
+      //       </View>
+      //     </View>
+      //   ) : (
+      //     <View style={styles.searchCategory}>
+      //       <AppText style={styles.serchValue}>{this.state.search} in </AppText>
+      //       <AppText style={styles.serchCategory}>{item} </AppText>
+      //     </View>
+      //   )}
+      // </TouchableOpacity>
+
+      <ProductListView
+        data={[item]}
+        contentContainerStyle={{paddingBottom: 40}}
+        pageProps={undefined}
+      />
     );
   }
   searchRenderService(item) {
@@ -328,11 +338,43 @@ export default class Search extends Component {
       </TouchableOpacity>
     );
   }
+
+  renderRecentSearchs(recentSearch = []) {
+    return (
+      <>
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            marginHorizontal: 5,
+          }}>
+          {recentSearch.length > 0 ? (
+            recentSearch.map((item, index) => (
+              <TouchableOpacity
+                key={item._id}
+                style={styles.searchItem}
+                onPress={() => {
+                  this.onRecentPress(item);
+                }}>
+                <View key={index} style={styles.recentList}>
+                  <AppText style={styles.rcsText}>{item.name}</AppText>
+                  <Recent color={'#8B8B8B'} height={13} width={13} />
+                </View>
+              </TouchableOpacity>
+            ))
+          ) : (
+            <AppText style={styles.rcsText}>No recent searches found</AppText>
+          )}
+        </View>
+      </>
+    );
+  }
   render() {
     return (
       <MasterView style={{width: SCREEN_WIDTH}}>
         <View style={styles.searchContainer}>
           <AppTextInput
+            autoFocus
             style={styles.searchInput}
             iconColor="#686B6F"
             placeholderTextColor="#A3A3A3"
@@ -369,28 +411,7 @@ export default class Search extends Component {
                   style={styles.recentSearchContainer}
                   showsVerticalScrollIndicator={false}>
                   {typeof this.state.recentSearch === 'object' && (
-                    <>
-                      {this.state.recentSearch.length > 0 ? (
-                        this.state.recentSearch.map((item, index) => (
-                          <TouchableOpacity
-                            key={item._id}
-                            style={styles.searchItem}
-                            onPress={() => {
-                              this.onRecentPress(item);
-                            }}>
-                            <View key={index} style={styles.recentList}>
-                              <AppText style={styles.rcsText}>
-                                {item.name}
-                              </AppText>
-                            </View>
-                          </TouchableOpacity>
-                        ))
-                      ) : (
-                        <AppText style={styles.rcsText}>
-                          No recent searches found
-                        </AppText>
-                      )}
-                    </>
+                    <>{this.renderRecentSearchs(this.state.recentSearch)}</>
                   )}
                 </ScrollView>
                 <View style={styles.popularSection}>
@@ -509,6 +530,15 @@ export default class Search extends Component {
               )}
           </View>
         </ScrollView>
+        {this.state.search.length > 0 && (
+          <CardSnakbar
+            navigation={this.props.navigation}
+            message="Proceed to pay"
+            icon="cart-outline"
+            onPress={() => this.props.navigation.push('Cart')}
+            isCart={true}
+          />
+        )}
       </MasterView>
     );
   }

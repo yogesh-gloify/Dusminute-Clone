@@ -141,7 +141,7 @@ export default class ProductList extends Component {
     var category = this.state.activeCateName;
     var storeId = pageProps.user.communityId._id;
     var search = '';
-    console.log('getting ptoducts');
+    console.log('getting ptoducts catttt', category);
     Service.getProdcuctByCategory(category, storeId, search).then(
       (response) => {
         if (response.success) {

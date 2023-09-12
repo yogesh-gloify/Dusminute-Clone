@@ -154,6 +154,7 @@ export default class SearchProductList extends Component {
             <View style={styles.container}>
               {!this.state.isLoading ? (
                 <View style={styles.productContainer}>
+                  {console.log('prdListwww', this.state.prdList)}
                   {this.state.prdList.length > 0 ? (
                     <ProductListView
                       data={this.state.prdList}

@@ -192,7 +192,17 @@ export default class Essentials extends Component {
 
   groceryRenderItem(catItem, index, isSpecial = false) {
     return (
-      <View style={styles.groceryCollapseTitle}>
+      <TouchableOpacity
+        onPress={() =>
+          this.props.navigation.push('ProductList', {
+            productDetail: catItem.subCategories[0],
+            title: catItem.category.name,
+            user: this.state.user,
+            subCategoriesList: catItem.subCategories,
+          })
+        }
+        activeOpacity={0.6}
+        style={styles.groceryCollapseTitle}>
         <LinearGradient
           style={{
             width: isSpecial ? wp('42%') : wp('21%'),
@@ -231,7 +241,7 @@ export default class Essentials extends Component {
             />
           </View>
         </TouchableOpacity> */}
-      </View>
+      </TouchableOpacity>
     );
   }
 

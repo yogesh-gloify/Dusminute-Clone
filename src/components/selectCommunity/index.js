@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, {Component} from 'react';
 import {
   FlatList,
   View,
@@ -103,99 +103,107 @@ export default class SelectCommunity extends Component {
 
     Service.postData(param, true).then((response) => {
       if (response.success) {
-        var otherCommunity = response.data.filter((x) => x.name == OtherCommumity)[0];
+        var otherCommunity = response.data.filter(
+          (x) => x.name == OtherCommumity,
+        )[0];
         this.setState({
           community: response.data,
           communityList: response.data,
           isLoading: false,
-          otherCommunity
+          otherCommunity,
         });
       } else {
       }
     });
   }
 
-  renderItem({ item, index, separators }) {
-    return (
-      <TouchableOpacity
-        activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
-        key={index}
-        onPress={() => this.onSelectCommunity(item)}>
-        <View style={styles.itemContainer}>
-          <Image
-            style={styles.image}
-            source={{ uri: item.image }}
-            resizeMode="contain"
-          />
-          <View style={styles.rightSection}>
-            {/* <AppText fontType={NUNITO_SANS} adjustSpacing={true} style={styles.title}>{item.name}</AppText> */}
-            <Highlighter
-              style={styles.title}
-              highlightStyle={{ color: YELLOW_COLOR }}
-              searchWords={[this.state.search]}
-              textToHighlight={item.name}
+  renderItem({item, index, separators}) {
+    if (this.state.search) {
+      return (
+        <TouchableOpacity
+          activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
+          key={index}
+          onPress={() => this.onSelectCommunity(item)}>
+          <View style={styles.itemContainer}>
+            <Image
+              style={styles.image}
+              source={{uri: item.image}}
+              resizeMode="contain"
             />
-            <AppText
-              fontType={SF_PRO_DISPLAY}
-              adjustSpacing={true}
-              style={styles.address}>
-              {item.address}
-            </AppText>
+            <View style={styles.rightSection}>
+              {/* <AppText fontType={NUNITO_SANS} adjustSpacing={true} style={styles.title}>{item.name}</AppText> */}
+              <Highlighter
+                style={styles.title}
+                highlightStyle={{color: YELLOW_COLOR}}
+                searchWords={[this.state.search]}
+                textToHighlight={item.name}
+              />
+              <AppText
+                fontType={SF_PRO_DISPLAY}
+                adjustSpacing={true}
+                style={styles.address}>
+                {item.address}
+              </AppText>
+            </View>
           </View>
-        </View>
-      </TouchableOpacity>
-    );
+        </TouchableOpacity>
+      );
+    } else {
+      return null;
+    }
   }
 
   renderOtherItem() {
-    var { otherCommunity } = this.state;
+    var {otherCommunity} = this.state;
 
     return (
       <View>
-        {otherCommunity != undefined && <View style={styles.noSocityContainer}>
-          <TouchableOpacity
-            onPress={() => this.onSelectCommunity(this.state.otherCommunity)}>
-            <View style={styles.itemContainer}>
-              <Image
-                style={styles.image}
-                source={{ uri: otherCommunity.image }}
-                resizeMode="contain"
-              />
-              <View style={styles.rightSection}>
-                <AppText adjustSpacing={true} style={styles.title}>
-                  {otherCommunity.name}
+        {otherCommunity != undefined && (
+          <View style={styles.noSocityContainer}>
+            <TouchableOpacity
+              onPress={() => this.onSelectCommunity(this.state.otherCommunity)}>
+              <View style={styles.itemContainer}>
+                <Image
+                  style={styles.image}
+                  source={{uri: otherCommunity.image}}
+                  resizeMode="contain"
+                />
+                <View style={styles.rightSection}>
+                  <AppText adjustSpacing={true} style={styles.title}>
+                    {otherCommunity.name}
+                  </AppText>
+                  <AppText
+                    fontType={SF_PRO_DISPLAY}
+                    adjustSpacing={true}
+                    style={styles.address}>
+                    {otherCommunity.address}
+                  </AppText>
+                </View>
+              </View>
+            </TouchableOpacity>
+            <View style={styles.divider} />
+            <View style={styles.otherContainerView}>
+              <View style={styles.otherContainer}>
+                <AppText adjustSpacing={true} style={styles.noSocityMsg}>
+                  No Society with the name '
+                  <AppText adjustSpacing={true} style={styles.socity}>
+                    {this.state.search}
+                  </AppText>
+                  ' found in {this.state.location}.
                 </AppText>
-                <AppText
-                  fontType={SF_PRO_DISPLAY}
-                  adjustSpacing={true}
-                  style={styles.address}>
-                  {otherCommunity.address}
+              </View>
+              <View style={[styles.otherContainer, {width: '85%'}]}>
+                <AppText adjustSpacing={true} style={styles.noSocityMsg}>
+                  It seems your apartment doesn't have Dusminute store.
+                  <AppText adjustSpacing={true} style={styles.noSocityMsg}>
+                    {` Select 'Other' `}
+                  </AppText>
+                  {` & explore the services available. `}
                 </AppText>
               </View>
             </View>
-          </TouchableOpacity>
-          <View style={styles.divider} />
-          <View style={styles.otherContainerView}>
-            <View style={styles.otherContainer}>
-              <AppText adjustSpacing={true} style={styles.noSocityMsg}>
-                No Society with the name '
-                <AppText adjustSpacing={true} style={styles.socity}>
-                  {this.state.search}
-                </AppText>
-                ' found in {this.state.location}.
-              </AppText>
-            </View>
-            <View style={[styles.otherContainer, { width: '85%' }]}>
-              <AppText adjustSpacing={true} style={styles.noSocityMsg}>
-                It seems your apartment doesn't have Dusminute store.
-                <AppText adjustSpacing={true} style={styles.noSocityMsg}>
-                  {` Select 'Other' `}
-                </AppText>
-                {` & explore the services available. `}
-              </AppText>
-            </View>
           </View>
-        </View>}
+        )}
       </View>
     );
   }
@@ -213,8 +221,9 @@ export default class SelectCommunity extends Component {
           leftIconName="search"
           placeholder="Search for your community"
           onChangeText={this.onSearch}
+          autoFocus
         />
-        <KeyboardAwareScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <KeyboardAwareScrollView contentContainerStyle={{flexGrow: 1}}>
           {this.state.isLoading ? (
             <View style={styles.progrssBar}>
               <Progressbar color={PRIMARY_COLOR} size="small" />
@@ -227,7 +236,13 @@ export default class SelectCommunity extends Component {
                   renderItem={this.renderItem}
                   keyExtractor={(item) => item._id.toString()}
                   ItemSeparatorComponent={() => {
-                    return <View style={styles.divider} />;
+                    return (
+                      <>
+                        {this.state.search ? (
+                          <View style={styles.divider} />
+                        ) : null}
+                      </>
+                    );
                   }}
                 />
               ) : (

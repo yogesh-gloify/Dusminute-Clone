@@ -14,8 +14,8 @@ export default StyleSheet.create({
   },
   container: {
     backgroundColor: PRODUC_COLOR,
-    alignItems: 'center',
     height: '100%',
+    width: '100%',
   },
   imgContainer: {
     width: '95%',
@@ -38,6 +38,7 @@ export default StyleSheet.create({
     fontSize: 24,
     marginBottom: 30,
     marginTop: 20,
+    textAlign: 'center',
   },
   input: {
     height: 130,
