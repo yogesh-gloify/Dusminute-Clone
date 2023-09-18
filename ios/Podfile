@@ -8,6 +8,8 @@ target 'dusminute' do
 
   use_react_native!(:path => config["reactNativePath"])
 
+  pod 'CodePush', :path => '../node_modules/react-native-code-push'
+
   target 'dusminuteTests' do
     inherit! :complete
     # Pods for testing
@@ -41,6 +43,7 @@ permissions_path = '../node_modules/react-native-permissions/ios'
 pod 'RNVectorIcons', :path => '../node_modules/react-native-vector-icons'
 pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
 pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
+pod 'CodePush', :path => '../node_modules/react-native-code-push'
 # pod 'react-native-config', :path => '../node_modules/react-native-config/react-native-config.podspec'
 
 

@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>CodePushDeploymentKey</key>
+	<string>BA_g_iPLiAd05joKEwG6th_LOKj-16Wbjakpu</string>
 	<key>CFBundleDisplayName</key>
 	<string>dusminute</string>
 	<key>CFBundleExecutable</key>
