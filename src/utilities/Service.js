@@ -1218,6 +1218,22 @@ export default class Service {
     return response;
   };
 
+  static productSuggestion = async ({comments}) => {
+    let response = {};
+    let param = {
+      operation: 'productSuggestion',
+      params: {comments},
+    };
+    console.log('productSuggestion', param);
+    await HttpUtility.postRequest(apiBaseUri, param, true).then(
+      (responseData) => {
+        console.log('productSuggestion Response', responseData);
+        response = responseData;
+      },
+    );
+    return response;
+  };
+
   static faqList = async () => {
     let response = {};
     let param = {

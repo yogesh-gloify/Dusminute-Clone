@@ -27,6 +27,7 @@ import {
   SF_PRO_DISPLAY_SEMIBOLD,
   PRIMARY_COLOR,
   HORIZONTALMARGIN,
+  PRODUC_COLOR,
 } from '../../AppTheme';
 import Service from '../../../../utilities/Service';
 import {
@@ -393,6 +394,10 @@ class FrequentlyBought extends Component {
   }
 
   productCard({item}) {
+    var cartItem = this.state.cartItem.items
+      ? this.state.cartItem.items[item._id]
+      : null;
+
     console.log('FrequentlyBoughtItem', item);
     var isArray = Array.isArray(item?.unitSellQuantity);
     let isFreeDelivery = item?.tag2 != null ? true : false;
@@ -401,16 +406,55 @@ class FrequentlyBought extends Component {
         <CardView style={styles.recItemCon}>
           <View>
             <View style={styles.prodImgContainer}>
-              <TouchableOpacity
-                onPress={() => {
-                  this.addToCart(item);
-                }}
-                style={styles.addWrapper}>
-                <Image
-                  style={styles.addIcon}
-                  source={require('./../../../../images/addplus.png')}
-                />
-              </TouchableOpacity>
+              {!cartItem ? (
+                <>
+                  <TouchableOpacity
+                    onPress={() => {
+                      this.addToCart(item);
+                    }}
+                    style={styles.addWrapper}>
+                    <Image
+                      style={styles.addIcon}
+                      source={require('./../../../../images/addplus.png')}
+                    />
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <View style={styles.addButtonContainer}>
+                    <AppButton
+                      style={[styles.leftButton]}
+                      textStyle={styles.btnAddSub}
+                      text="-"
+                      onPress={() => {
+                        if (this.state.outOfDeliverable) {
+                          this.addSubItem(item, cartItem, false);
+                        }
+                      }}
+                      disable={this.state.isCheckingAvailable}
+                      removeDisableStyle={true}
+                    />
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_BOLD}
+                      style={[styles.btnText, styles.qty]}>
+                      {cartItem.count}
+                    </AppText>
+                    <AppButton
+                      style={[styles.rightButton]}
+                      textStyle={styles.btnAddSub}
+                      text="+"
+                      onPress={() => {
+                        if (this.state.outOfDeliverable) {
+                          this.addSubItem(item, cartItem, true);
+                        }
+                      }}
+                      disable={this.state.isCheckingAvailable}
+                      removeDisableStyle={true}
+                    />
+                  </View>
+                </>
+              )}
+
               <View style={styles.addBorder}>
                 <Image
                   style={styles.productImg}
@@ -474,10 +518,14 @@ class FrequentlyBought extends Component {
       return (
         <>
           {this.state.data?.length > 0 && (
-            <View style={[style.backGround, {backgroundColor: 'white'}]}>
+            <View style={[style.backGround, {backgroundColor: PRODUC_COLOR}]}>
               <AppText
-                fontType={SF_PRO_DISPLAY_BOLD}
-                style={styles.recommanText}>
+                style={{
+                  marginTop: 16,
+                  fontSize: 19,
+                  marginHorizontal: HORIZONTALMARGIN,
+                }}
+                fontType={SF_PRO_DISPLAY_SEMIBOLD}>
                 Your Go-To Items
               </AppText>
               <FlatList
@@ -501,17 +549,6 @@ class FrequentlyBought extends Component {
             <View style={style.backGround}>
               <View style={styles.titlesWrap}>
                 <AppText style={styles.mainTitle}>Your Go-To Items</AppText>
-                <TouchableOpacity
-                  activeOpacity={0.6}
-                  style={styles.titlesWrapView}>
-                  <AppText style={styles.viewAll}>View all</AppText>
-                  <AppIcon
-                    iconType={IconType.materialIcons}
-                    name="keyboard-arrow-right"
-                    size={25}
-                    color={'#61B9A1'}
-                  />
-                </TouchableOpacity>
               </View>
               <ScrollView
                 scrollEventThrottle={160}
@@ -539,7 +576,7 @@ class FrequentlyBought extends Component {
 
   render() {
     return (
-      <View style={styles.recommandContainer}>
+      <View>
         <>{this.renderProductsConditionally()}</>
 
         <CustomAlert

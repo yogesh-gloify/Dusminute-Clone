@@ -1182,7 +1182,7 @@ class Home extends Component {
               {this.renderSlider()}
               {this.state.pageItems}
 
-              <SuggestProduct />
+              <SuggestProduct navigation={this.props.navigation} />
             </View>
           </ScrollView>
         )}

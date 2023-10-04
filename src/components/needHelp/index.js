@@ -44,6 +44,7 @@ const CATEGORY = Object.freeze({
   PAYMENTS: 'Payment Related',
   ITEMS: 'Items Related',
   OTHER: 'Others',
+  SUGGEST_PRODUCT: 'Suggest product',
 });
 
 export default class NeedHelp extends Component {
@@ -77,6 +78,12 @@ export default class NeedHelp extends Component {
     this.setState({category: value});
   }
 
+  componentDidMount() {
+    if (pageProps?.type === 'suggestion') {
+      this.setState({category: CATEGORY.SUGGEST_PRODUCT});
+    }
+  }
+
   onSubmit() {
     Keyboard.dismiss();
     const title = this.state.category;
@@ -102,6 +109,16 @@ export default class NeedHelp extends Component {
       Service.createTicket({title, comments, orderId}).then((response) => {
         if (response.success) {
           this.setState({isLoading: false, alertVisible: true});
+        }
+      });
+    } else if (pageProps?.type === 'suggestion') {
+      Service.productSuggestion({comments}).then((response) => {
+        if (response.success) {
+          // alert(response.message);
+          this.setState({isLoading: false, alertVisible: true});
+        } else {
+          this.setState({isLoading: false});
+          alert('Something went wrong');
         }
       });
     } else {
@@ -304,6 +321,36 @@ export default class NeedHelp extends Component {
                     </View>
                     <View style={[styles.chckContainer, styles.chckContainer2]}>
                       <CheckBox
+                        isChecked={category === CATEGORY.SUGGEST_PRODUCT}
+                        onClick={() =>
+                          this.onChangeCheck(CATEGORY.SUGGEST_PRODUCT)
+                        }
+                        checkedImage={
+                          <AppIcon
+                            iconType={IconType.materialIcons}
+                            color={CHECK_BOX_COLOR}
+                            name="check-box"
+                            size={32}
+                          />
+                        }
+                        unCheckedImage={
+                          <AppIcon
+                            iconType={IconType.materialIcons}
+                            color={CHECK_BOX_COLOR}
+                            name="check-box-outline-blank"
+                            size={32}
+                          />
+                        }
+                      />
+                      <AppText fontType={SF_PRO_DISPLAY} style={styles.chcklbl}>
+                        {CATEGORY.SUGGEST_PRODUCT}
+                      </AppText>
+                    </View>
+                  </View>
+
+                  <View style={styles.chckMain}>
+                    <View style={styles.chckContainer}>
+                      <CheckBox
                         isChecked={category === CATEGORY.OTHER}
                         onClick={() => this.onChangeCheck(CATEGORY.OTHER)}
                         checkedImage={
@@ -328,6 +375,7 @@ export default class NeedHelp extends Component {
                       </AppText>
                     </View>
                   </View>
+
                   <View style={styles.msgContainer}>
                     <AppText
                       fontType={SF_PRO_DISPLAY_SEMIBOLD}

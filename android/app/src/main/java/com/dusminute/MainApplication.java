@@ -20,7 +20,6 @@ import java.lang.reflect.InvocationTargetException;
 import com.microsoft.codepush.react.CodePush;
 import java.util.List;
 import com.razorpay.rn.RazorpayPackage;
-import com.lugg.ReactNativeConfig.ReactNativeConfigPackage;
 
 public class MainApplication extends Application implements ReactApplication {
 

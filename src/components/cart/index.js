@@ -10,6 +10,8 @@ import {
   Dimensions,
   Alert,
 } from 'react-native';
+
+import ConfettiCannon from 'react-native-confetti-cannon';
 import {
   MasterView,
   Header,
@@ -177,8 +179,10 @@ export default class Cart extends Component {
       walletbalance: 0,
       loyaltyCash: 0,
       loyaltyDiscount: 0,
-      isLoyaltyAppplied: true,
+      isLoyaltyAppplied: false,
       isLoyaltyApppliedForceDisabled: false,
+      shoot: false,
+      timeoutId: null,
     };
     this.onApplyCoupon = this.onApplyCoupon.bind(this);
     this.removeCode = this.removeCode.bind(this);
@@ -760,6 +764,19 @@ export default class Cart extends Component {
         });
       }
     });
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    // Check if the state has changed
+    if (this.state.isLoyaltyAppplied !== prevState.isLoyaltyAppplied) {
+      if (this.state.isLoyaltyAppplied) {
+        this.setState({shoot: false});
+        const timeoutId = setTimeout(() => {
+          this.setState({shoot: true});
+        }, 0);
+        this.setState({timeoutId});
+      }
+    }
   }
 
   availLoyalty() {
@@ -3705,6 +3722,9 @@ export default class Cart extends Component {
           okButtonClick={this.okButtonRefreshClick.bind(this)}
           // cancelButtonClick={this.cancelButtonRefreshClick.bind(this)}
         />
+        {this.state.shoot ? (
+          <ConfettiCannon fadeOut count={200} origin={{x: -10, y: 0}} />
+        ) : null}
       </MasterView>
     );
   }

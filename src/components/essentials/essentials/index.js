@@ -107,12 +107,12 @@ export default class Essentials extends Component {
       }
     });
     let params = {
-      screenType: 'essentials',
+      screenType: 'services',
     };
 
     Service.publishBannerList(params).then((response) => {
       if (response.success) {
-        console.log('Banners1', response.data);
+        console.log('Banners1GROCCC', response.data);
         this.setState({sliderImages: response.data});
       }
     });

@@ -136,36 +136,40 @@ class Profile extends Component {
   }
 
   ratings(item) {
-    return (
-      <View style={{flexDirection: 'row'}}>
-        {item?.customerRating <= 0 && (
-          <View style={{overflow: 'hidden'}}>
-            <TouchableOpacity
-              onPress={() =>
-                this.props.navigation.navigate('Ratings', {orderId: item?._id})
-              }
-              style={[style.dottedBorderColor('#565656')]}>
-              <AppText
-                fontType={SF_PRO_DISPLAY_MEDIUM}
-                style={[styles.rateOrderText]}>
-                Rate the order
-              </AppText>
-            </TouchableOpacity>
-          </View>
-        )}
+    if (item?.isDelivered) {
+      return (
+        <View style={{flexDirection: 'row'}}>
+          {item?.customerRating <= 0 && (
+            <View style={{overflow: 'hidden'}}>
+              <TouchableOpacity
+                onPress={() =>
+                  this.props.navigation.navigate('Ratings', {
+                    orderId: item?._id,
+                  })
+                }
+                style={[style.dottedBorderColor('#565656')]}>
+                <AppText
+                  fontType={SF_PRO_DISPLAY_MEDIUM}
+                  style={[styles.rateOrderText]}>
+                  Rate the order
+                </AppText>
+              </TouchableOpacity>
+            </View>
+          )}
 
-        <Rating
-          touchColor={SECONDRY_COLOR}
-          fillColor={SECONDRY_COLOR}
-          size={15}
-          rating={item?.customerRating || 0}
-          baseColor={SECONDRY_COLOR}
-          variant={'stars-outline'}
-          disabled
-          style={{marginLeft: 10}}
-        />
-      </View>
-    );
+          <Rating
+            touchColor={SECONDRY_COLOR}
+            fillColor={SECONDRY_COLOR}
+            size={15}
+            rating={item?.customerRating || 0}
+            baseColor={SECONDRY_COLOR}
+            variant={'stars-outline'}
+            disabled
+            style={{marginLeft: 10}}
+          />
+        </View>
+      );
+    }
   }
 
   componentDidMount() {
@@ -1097,81 +1101,85 @@ class Profile extends Component {
                   ) : (
                     <Collapsible collapsed={!item.isOpen}>
                       <View style={styles.orderItemList}>
-                        {item.cartrequest && item.cartrequest['nonPerishable'] && (
-                          <View style={styles.shipmentContainer}>
-                            <AppText
-                              style={[
-                                styles.orderStatusContainer,
-                                {marginTop: 0, paddingHorizontal: 0},
-                              ]}
-                              fontType={SF_PRO_DISPLAY}>
-                              {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
-                              Shipment 1 of 2
-                            </AppText>
-
-                            {item.isCancelled ? (
+                        {item.cartrequest &&
+                          item.cartrequest['nonPerishable'] && (
+                            <View style={styles.shipmentContainer}>
                               <AppText
                                 style={[
                                   styles.orderStatusContainer,
                                   {marginTop: 0, paddingHorizontal: 0},
                                 ]}
-                                // style={{...styles.orderStatus, color: '#D3455B'}}
-                                fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                {item['nonPerishableId'].orderStatus}
+                                fontType={SF_PRO_DISPLAY}>
+                                {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
+                                Shipment 1 of 2
                               </AppText>
-                            ) : item.isDelivered ? (
-                              <AppText
-                                style={[
-                                  styles.orderStatus,
-                                  {
-                                    marginTop: 0,
-                                    paddingHorizontal: 0,
-                                    color: '#1AAE9F',
-                                  },
-                                ]}
-                                fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                {item['nonPerishableId'].orderStatus}
-                                {'\n'}
+
+                              {item.isCancelled ? (
                                 <AppText
-                                  fontType={SF_PRO_DISPLAY}
-                                  style={styles.date}>
-                                  {moment(
-                                    item[perishability]?.shipmentDeliveryDate,
-                                  ).format('DD MMM, hh:mm a') === 'Invalid date'
-                                    ? item[perishability]?.shipmentDeliveryDate
-                                    : moment(
-                                        item[perishability]
-                                          ?.shipmentDeliveryDate,
-                                      ).format('DD MMM, hh:mm a')}
+                                  style={[
+                                    styles.orderStatusContainer,
+                                    {marginTop: 0, paddingHorizontal: 0},
+                                  ]}
+                                  // style={{...styles.orderStatus, color: '#D3455B'}}
+                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                  {item['nonPerishableId'].orderStatus}
                                 </AppText>
-                              </AppText>
-                            ) : (
-                              <AppText
-                                style={[
-                                  styles.orderStatus,
-                                  {marginTop: 0, paddingHorizontal: 0},
-                                ]}
-                                fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                {item['nonPerishableId'].orderStatus}
-                                {'\n'}
+                              ) : item.isDelivered ? (
                                 <AppText
-                                  fontType={SF_PRO_DISPLAY}
-                                  style={styles.date}>
-                                  {moment(
-                                    item['nonPerishableId']
-                                      .shipmentDeliveryDate,
-                                  ).format('DD MMM, hh:mm a') === 'Invalid date'
-                                    ? item['nonPerishableId']
-                                        .shipmentDeliveryDate
-                                    : moment(
-                                        item['nonPerishableId']
-                                          .shipmentDeliveryDate,
-                                      ).format('DD MMM, hh:mm a')}
+                                  style={[
+                                    styles.orderStatus,
+                                    {
+                                      marginTop: 0,
+                                      paddingHorizontal: 0,
+                                      color: '#1AAE9F',
+                                    },
+                                  ]}
+                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                  {item['nonPerishableId'].orderStatus}
+                                  {'\n'}
+                                  <AppText
+                                    fontType={SF_PRO_DISPLAY}
+                                    style={styles.date}>
+                                    {moment(
+                                      item[perishability]?.shipmentDeliveryDate,
+                                    ).format('DD MMM, hh:mm a') ===
+                                    'Invalid date'
+                                      ? item[perishability]
+                                          ?.shipmentDeliveryDate
+                                      : moment(
+                                          item[perishability]
+                                            ?.shipmentDeliveryDate,
+                                        ).format('DD MMM, hh:mm a')}
+                                  </AppText>
                                 </AppText>
-                              </AppText>
-                            )}
-                          </View>
-                        )}
+                              ) : (
+                                <AppText
+                                  style={[
+                                    styles.orderStatus,
+                                    {marginTop: 0, paddingHorizontal: 0},
+                                  ]}
+                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                  {item['nonPerishableId'].orderStatus}
+                                  {'\n'}
+                                  <AppText
+                                    fontType={SF_PRO_DISPLAY}
+                                    style={styles.date}>
+                                    {moment(
+                                      item['nonPerishableId']
+                                        .shipmentDeliveryDate,
+                                    ).format('DD MMM, hh:mm a') ===
+                                    'Invalid date'
+                                      ? item['nonPerishableId']
+                                          .shipmentDeliveryDate
+                                      : moment(
+                                          item['nonPerishableId']
+                                            .shipmentDeliveryDate,
+                                        ).format('DD MMM, hh:mm a')}
+                                  </AppText>
+                                </AppText>
+                              )}
+                            </View>
+                          )}
 
                         <View>
                           {item.cartrequest['nonPerishable'].cartItem.map(
@@ -1262,87 +1270,90 @@ class Profile extends Component {
                           )}
                           <View style={styles.divider} />
                           {/* Perishable items */}
-                          {item.cartrequest && item.cartrequest['perishable'] && (
-                            <View
-                              style={{
-                                ...styles.shipmentContainer,
-                                marginTop: 8,
-                              }}>
-                              <AppText
-                                style={[
-                                  styles.orderStatusContainer,
-                                  {marginTop: 0, paddingHorizontal: 0},
-                                ]}
-                                fontType={SF_PRO_DISPLAY}>
-                                {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
-                                Shipment 2 of 2
-                              </AppText>
-
-                              {item.isCancelled ? (
+                          {item.cartrequest &&
+                            item.cartrequest['perishable'] && (
+                              <View
+                                style={{
+                                  ...styles.shipmentContainer,
+                                  marginTop: 8,
+                                }}>
                                 <AppText
                                   style={[
                                     styles.orderStatusContainer,
                                     {marginTop: 0, paddingHorizontal: 0},
                                   ]}
-                                  // style={{...styles.orderStatus, color: '#D3455B'}}
-                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                  {item['perishableId'].orderStatus}
+                                  fontType={SF_PRO_DISPLAY}>
+                                  {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
+                                  Shipment 2 of 2
                                 </AppText>
-                              ) : item.isDelivered ? (
-                                <AppText
-                                  style={[
-                                    styles.orderStatus,
-                                    {
-                                      marginTop: 0,
-                                      paddingHorizontal: 0,
-                                      color: '#1AAE9F',
-                                    },
-                                  ]}
-                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                  {item['perishableId'].orderStatus}
-                                  {'\n'}
+
+                                {item.isCancelled ? (
                                   <AppText
-                                    fontType={SF_PRO_DISPLAY}
-                                    style={styles.date}>
-                                    {moment(
-                                      item['perishableId'].shipmentDeliveryDate,
-                                    ).format('DD MMM, hh:mm a') ===
-                                    'Invalid date'
-                                      ? item['perishableId']
-                                          .shipmentDeliveryDate
-                                      : moment(
-                                          item['perishableId']
-                                            .shipmentDeliveryDate,
-                                        ).format('DD MMM, hh:mm a')}
+                                    style={[
+                                      styles.orderStatusContainer,
+                                      {marginTop: 0, paddingHorizontal: 0},
+                                    ]}
+                                    // style={{...styles.orderStatus, color: '#D3455B'}}
+                                    fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                    {item['perishableId'].orderStatus}
                                   </AppText>
-                                </AppText>
-                              ) : (
-                                <AppText
-                                  style={[
-                                    styles.orderStatus,
-                                    {marginTop: 0, paddingHorizontal: 0},
-                                  ]}
-                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                  {item['perishableId'].orderStatus}
-                                  {'\n'}
+                                ) : item.isDelivered ? (
                                   <AppText
-                                    fontType={SF_PRO_DISPLAY}
-                                    style={styles.date}>
-                                    {moment(
-                                      item['perishableId'].shipmentDeliveryDate,
-                                    ).format('DD MMM, hh:mm a') ===
-                                    'Invalid date'
-                                      ? item['perishableId']
-                                          .shipmentDeliveryDate
-                                      : moment(
-                                          item['perishableId']
-                                            .shipmentDeliveryDate,
-                                        ).format('DD MMM, hh:mm a')}
+                                    style={[
+                                      styles.orderStatus,
+                                      {
+                                        marginTop: 0,
+                                        paddingHorizontal: 0,
+                                        color: '#1AAE9F',
+                                      },
+                                    ]}
+                                    fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                    {item['perishableId'].orderStatus}
+                                    {'\n'}
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY}
+                                      style={styles.date}>
+                                      {moment(
+                                        item['perishableId']
+                                          .shipmentDeliveryDate,
+                                      ).format('DD MMM, hh:mm a') ===
+                                      'Invalid date'
+                                        ? item['perishableId']
+                                            .shipmentDeliveryDate
+                                        : moment(
+                                            item['perishableId']
+                                              .shipmentDeliveryDate,
+                                          ).format('DD MMM, hh:mm a')}
+                                    </AppText>
                                   </AppText>
-                                </AppText>
-                              )}
-                            </View>
-                          )}
+                                ) : (
+                                  <AppText
+                                    style={[
+                                      styles.orderStatus,
+                                      {marginTop: 0, paddingHorizontal: 0},
+                                    ]}
+                                    fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                    {item['perishableId'].orderStatus}
+                                    {'\n'}
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY}
+                                      style={styles.date}>
+                                      {moment(
+                                        item['perishableId']
+                                          .shipmentDeliveryDate,
+                                      ).format('DD MMM, hh:mm a') ===
+                                      'Invalid date'
+                                        ? item['perishableId']
+                                            .shipmentDeliveryDate
+                                        : moment(
+                                            item['perishableId']
+                                              .shipmentDeliveryDate,
+                                          ).format('DD MMM, hh:mm a')}
+                                    </AppText>
+                                  </AppText>
+                                )}
+                              </View>
+                            )}
                           {item.cartrequest['perishable'].cartItem.map(
                             (prd, index) => {
                               console.log('FFFFF', prd);
@@ -2666,81 +2677,85 @@ class Profile extends Component {
                   ) : (
                     <Collapsible collapsed={!item.isOpen}>
                       <View style={styles.orderItemList}>
-                        {item.cartrequest && item.cartrequest['nonPerishable'] && (
-                          <View style={styles.shipmentContainer}>
-                            <AppText
-                              style={[
-                                styles.orderStatusContainer,
-                                {marginTop: 0, paddingHorizontal: 0},
-                              ]}
-                              fontType={SF_PRO_DISPLAY}>
-                              {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
-                              Shipment 1 of 2
-                            </AppText>
-
-                            {item.isCancelled ? (
+                        {item.cartrequest &&
+                          item.cartrequest['nonPerishable'] && (
+                            <View style={styles.shipmentContainer}>
                               <AppText
                                 style={[
                                   styles.orderStatusContainer,
                                   {marginTop: 0, paddingHorizontal: 0},
                                 ]}
-                                // style={{...styles.orderStatus, color: '#D3455B'}}
-                                fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                {item['nonPerishableId'].orderStatus}
+                                fontType={SF_PRO_DISPLAY}>
+                                {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
+                                Shipment 1 of 2
                               </AppText>
-                            ) : item.isDelivered ? (
-                              <AppText
-                                style={[
-                                  styles.orderStatus,
-                                  {
-                                    marginTop: 0,
-                                    paddingHorizontal: 0,
-                                    color: '#1AAE9F',
-                                  },
-                                ]}
-                                fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                {item['nonPerishableId'].orderStatus}
-                                {'\n'}
+
+                              {item.isCancelled ? (
                                 <AppText
-                                  fontType={SF_PRO_DISPLAY}
-                                  style={styles.date}>
-                                  {moment(
-                                    item[perishability]?.shipmentDeliveryDate,
-                                  ).format('DD MMM, hh:mm a') === 'Invalid date'
-                                    ? item[perishability]?.shipmentDeliveryDate
-                                    : moment(
-                                        item[perishability]
-                                          ?.shipmentDeliveryDate,
-                                      ).format('DD MMM, hh:mm a')}
+                                  style={[
+                                    styles.orderStatusContainer,
+                                    {marginTop: 0, paddingHorizontal: 0},
+                                  ]}
+                                  // style={{...styles.orderStatus, color: '#D3455B'}}
+                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                  {item['nonPerishableId'].orderStatus}
                                 </AppText>
-                              </AppText>
-                            ) : (
-                              <AppText
-                                style={[
-                                  styles.orderStatus,
-                                  {marginTop: 0, paddingHorizontal: 0},
-                                ]}
-                                fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                {item['nonPerishableId'].orderStatus}
-                                {'\n'}
+                              ) : item.isDelivered ? (
                                 <AppText
-                                  fontType={SF_PRO_DISPLAY}
-                                  style={styles.date}>
-                                  {moment(
-                                    item['nonPerishableId']
-                                      .shipmentDeliveryDate,
-                                  ).format('DD MMM, hh:mm a') === 'Invalid date'
-                                    ? item['nonPerishableId']
-                                        .shipmentDeliveryDate
-                                    : moment(
-                                        item['nonPerishableId']
-                                          .shipmentDeliveryDate,
-                                      ).format('DD MMM, hh:mm a')}
+                                  style={[
+                                    styles.orderStatus,
+                                    {
+                                      marginTop: 0,
+                                      paddingHorizontal: 0,
+                                      color: '#1AAE9F',
+                                    },
+                                  ]}
+                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                  {item['nonPerishableId'].orderStatus}
+                                  {'\n'}
+                                  <AppText
+                                    fontType={SF_PRO_DISPLAY}
+                                    style={styles.date}>
+                                    {moment(
+                                      item[perishability]?.shipmentDeliveryDate,
+                                    ).format('DD MMM, hh:mm a') ===
+                                    'Invalid date'
+                                      ? item[perishability]
+                                          ?.shipmentDeliveryDate
+                                      : moment(
+                                          item[perishability]
+                                            ?.shipmentDeliveryDate,
+                                        ).format('DD MMM, hh:mm a')}
+                                  </AppText>
                                 </AppText>
-                              </AppText>
-                            )}
-                          </View>
-                        )}
+                              ) : (
+                                <AppText
+                                  style={[
+                                    styles.orderStatus,
+                                    {marginTop: 0, paddingHorizontal: 0},
+                                  ]}
+                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                  {item['nonPerishableId'].orderStatus}
+                                  {'\n'}
+                                  <AppText
+                                    fontType={SF_PRO_DISPLAY}
+                                    style={styles.date}>
+                                    {moment(
+                                      item['nonPerishableId']
+                                        .shipmentDeliveryDate,
+                                    ).format('DD MMM, hh:mm a') ===
+                                    'Invalid date'
+                                      ? item['nonPerishableId']
+                                          .shipmentDeliveryDate
+                                      : moment(
+                                          item['nonPerishableId']
+                                            .shipmentDeliveryDate,
+                                        ).format('DD MMM, hh:mm a')}
+                                  </AppText>
+                                </AppText>
+                              )}
+                            </View>
+                          )}
 
                         <View>
                           {item.cartrequest['nonPerishable'].cartItem.map(
@@ -2831,87 +2846,90 @@ class Profile extends Component {
                           )}
                           <View style={styles.divider} />
                           {/* Perishable items */}
-                          {item.cartrequest && item.cartrequest['perishable'] && (
-                            <View
-                              style={{
-                                ...styles.shipmentContainer,
-                                marginTop: 8,
-                              }}>
-                              <AppText
-                                style={[
-                                  styles.orderStatusContainer,
-                                  {marginTop: 0, paddingHorizontal: 0},
-                                ]}
-                                fontType={SF_PRO_DISPLAY}>
-                                {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
-                                Shipment 2 of 2
-                              </AppText>
-
-                              {item.isCancelled ? (
+                          {item.cartrequest &&
+                            item.cartrequest['perishable'] && (
+                              <View
+                                style={{
+                                  ...styles.shipmentContainer,
+                                  marginTop: 8,
+                                }}>
                                 <AppText
                                   style={[
                                     styles.orderStatusContainer,
                                     {marginTop: 0, paddingHorizontal: 0},
                                   ]}
-                                  // style={{...styles.orderStatus, color: '#D3455B'}}
-                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                  {item['perishableId'].orderStatus}
+                                  fontType={SF_PRO_DISPLAY}>
+                                  {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
+                                  Shipment 2 of 2
                                 </AppText>
-                              ) : item.isDelivered ? (
-                                <AppText
-                                  style={[
-                                    styles.orderStatus,
-                                    {
-                                      marginTop: 0,
-                                      paddingHorizontal: 0,
-                                      color: '#1AAE9F',
-                                    },
-                                  ]}
-                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                  {item['perishableId'].orderStatus}
-                                  {'\n'}
+
+                                {item.isCancelled ? (
                                   <AppText
-                                    fontType={SF_PRO_DISPLAY}
-                                    style={styles.date}>
-                                    {moment(
-                                      item['perishableId'].shipmentDeliveryDate,
-                                    ).format('DD MMM, hh:mm a') ===
-                                    'Invalid date'
-                                      ? item['perishableId']
-                                          .shipmentDeliveryDate
-                                      : moment(
-                                          item['perishableId']
-                                            .shipmentDeliveryDate,
-                                        ).format('DD MMM, hh:mm a')}
+                                    style={[
+                                      styles.orderStatusContainer,
+                                      {marginTop: 0, paddingHorizontal: 0},
+                                    ]}
+                                    // style={{...styles.orderStatus, color: '#D3455B'}}
+                                    fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                    {item['perishableId'].orderStatus}
                                   </AppText>
-                                </AppText>
-                              ) : (
-                                <AppText
-                                  style={[
-                                    styles.orderStatus,
-                                    {marginTop: 0, paddingHorizontal: 0},
-                                  ]}
-                                  fontType={SF_PRO_DISPLAY_MEDIUM}>
-                                  {item['perishableId'].orderStatus}
-                                  {'\n'}
+                                ) : item.isDelivered ? (
                                   <AppText
-                                    fontType={SF_PRO_DISPLAY}
-                                    style={styles.date}>
-                                    {moment(
-                                      item['perishableId'].shipmentDeliveryDate,
-                                    ).format('DD MMM, hh:mm a') ===
-                                    'Invalid date'
-                                      ? item['perishableId']
-                                          .shipmentDeliveryDate
-                                      : moment(
-                                          item['perishableId']
-                                            .shipmentDeliveryDate,
-                                        ).format('DD MMM, hh:mm a')}
+                                    style={[
+                                      styles.orderStatus,
+                                      {
+                                        marginTop: 0,
+                                        paddingHorizontal: 0,
+                                        color: '#1AAE9F',
+                                      },
+                                    ]}
+                                    fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                    {item['perishableId'].orderStatus}
+                                    {'\n'}
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY}
+                                      style={styles.date}>
+                                      {moment(
+                                        item['perishableId']
+                                          .shipmentDeliveryDate,
+                                      ).format('DD MMM, hh:mm a') ===
+                                      'Invalid date'
+                                        ? item['perishableId']
+                                            .shipmentDeliveryDate
+                                        : moment(
+                                            item['perishableId']
+                                              .shipmentDeliveryDate,
+                                          ).format('DD MMM, hh:mm a')}
+                                    </AppText>
                                   </AppText>
-                                </AppText>
-                              )}
-                            </View>
-                          )}
+                                ) : (
+                                  <AppText
+                                    style={[
+                                      styles.orderStatus,
+                                      {marginTop: 0, paddingHorizontal: 0},
+                                    ]}
+                                    fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                    {item['perishableId'].orderStatus}
+                                    {'\n'}
+                                    <AppText
+                                      fontType={SF_PRO_DISPLAY}
+                                      style={styles.date}>
+                                      {moment(
+                                        item['perishableId']
+                                          .shipmentDeliveryDate,
+                                      ).format('DD MMM, hh:mm a') ===
+                                      'Invalid date'
+                                        ? item['perishableId']
+                                            .shipmentDeliveryDate
+                                        : moment(
+                                            item['perishableId']
+                                              .shipmentDeliveryDate,
+                                          ).format('DD MMM, hh:mm a')}
+                                    </AppText>
+                                  </AppText>
+                                )}
+                              </View>
+                            )}
                           {item.cartrequest['perishable'].cartItem.map(
                             (prd, index) => {
                               console.log('FFFFF', prd);
@@ -4845,78 +4863,82 @@ class Profile extends Component {
                 ) : (
                   <Collapsible collapsed={!item.isOpen}>
                     <View style={styles.orderItemList}>
-                      {item.cartrequest && item.cartrequest['nonPerishable'] && (
-                        <View style={styles.shipmentContainer}>
-                          <AppText
-                            style={[
-                              styles.orderStatusContainer,
-                              {marginTop: 0, paddingHorizontal: 0},
-                            ]}
-                            fontType={SF_PRO_DISPLAY}>
-                            {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
-                            Shipment 1 of 2
-                          </AppText>
-
-                          {item.isCancelled ? (
+                      {item.cartrequest &&
+                        item.cartrequest['nonPerishable'] && (
+                          <View style={styles.shipmentContainer}>
                             <AppText
                               style={[
                                 styles.orderStatusContainer,
                                 {marginTop: 0, paddingHorizontal: 0},
                               ]}
-                              // style={{...styles.orderStatus, color: '#D3455B'}}
-                              fontType={SF_PRO_DISPLAY_MEDIUM}>
-                              {item['nonPerishableId'].orderStatus}
+                              fontType={SF_PRO_DISPLAY}>
+                              {/* Shipment 1 of {item.nonPerishableId && !item.perishableId ? '1' : '2'} */}
+                              Shipment 1 of 2
                             </AppText>
-                          ) : item.isDelivered ? (
-                            <AppText
-                              style={[
-                                styles.orderStatus,
-                                {
-                                  marginTop: 0,
-                                  paddingHorizontal: 0,
-                                  color: '#1AAE9F',
-                                },
-                              ]}
-                              fontType={SF_PRO_DISPLAY_MEDIUM}>
-                              {item['nonPerishableId'].orderStatus}
-                              {'\n'}
+
+                            {item.isCancelled ? (
                               <AppText
-                                fontType={SF_PRO_DISPLAY}
-                                style={styles.date}>
-                                {moment(
-                                  item[perishability]?.shipmentDeliveryDate,
-                                ).format('DD MMM, hh:mm a') === 'Invalid date'
-                                  ? item[perishability]?.shipmentDeliveryDate
-                                  : moment(
-                                      item[perishability]?.shipmentDeliveryDate,
-                                    ).format('DD MMM, hh:mm a')}
+                                style={[
+                                  styles.orderStatusContainer,
+                                  {marginTop: 0, paddingHorizontal: 0},
+                                ]}
+                                // style={{...styles.orderStatus, color: '#D3455B'}}
+                                fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                {item['nonPerishableId'].orderStatus}
                               </AppText>
-                            </AppText>
-                          ) : (
-                            <AppText
-                              style={[
-                                styles.orderStatus,
-                                {marginTop: 0, paddingHorizontal: 0},
-                              ]}
-                              fontType={SF_PRO_DISPLAY_MEDIUM}>
-                              {item['nonPerishableId'].orderStatus}
-                              {'\n'}
+                            ) : item.isDelivered ? (
                               <AppText
-                                fontType={SF_PRO_DISPLAY}
-                                style={styles.date}>
-                                {moment(
-                                  item['nonPerishableId'].shipmentDeliveryDate,
-                                ).format('DD MMM, hh:mm a') === 'Invalid date'
-                                  ? item['nonPerishableId'].shipmentDeliveryDate
-                                  : moment(
-                                      item['nonPerishableId']
-                                        .shipmentDeliveryDate,
-                                    ).format('DD MMM, hh:mm a')}
+                                style={[
+                                  styles.orderStatus,
+                                  {
+                                    marginTop: 0,
+                                    paddingHorizontal: 0,
+                                    color: '#1AAE9F',
+                                  },
+                                ]}
+                                fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                {item['nonPerishableId'].orderStatus}
+                                {'\n'}
+                                <AppText
+                                  fontType={SF_PRO_DISPLAY}
+                                  style={styles.date}>
+                                  {moment(
+                                    item[perishability]?.shipmentDeliveryDate,
+                                  ).format('DD MMM, hh:mm a') === 'Invalid date'
+                                    ? item[perishability]?.shipmentDeliveryDate
+                                    : moment(
+                                        item[perishability]
+                                          ?.shipmentDeliveryDate,
+                                      ).format('DD MMM, hh:mm a')}
+                                </AppText>
                               </AppText>
-                            </AppText>
-                          )}
-                        </View>
-                      )}
+                            ) : (
+                              <AppText
+                                style={[
+                                  styles.orderStatus,
+                                  {marginTop: 0, paddingHorizontal: 0},
+                                ]}
+                                fontType={SF_PRO_DISPLAY_MEDIUM}>
+                                {item['nonPerishableId'].orderStatus}
+                                {'\n'}
+                                <AppText
+                                  fontType={SF_PRO_DISPLAY}
+                                  style={styles.date}>
+                                  {moment(
+                                    item['nonPerishableId']
+                                      .shipmentDeliveryDate,
+                                  ).format('DD MMM, hh:mm a') === 'Invalid date'
+                                    ? item['nonPerishableId']
+                                        .shipmentDeliveryDate
+                                    : moment(
+                                        item['nonPerishableId']
+                                          .shipmentDeliveryDate,
+                                      ).format('DD MMM, hh:mm a')}
+                                </AppText>
+                              </AppText>
+                            )}
+                          </View>
+                        )}
 
                       <View>
                         {item.cartrequest['nonPerishable'].cartItem.map(

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ProgressIndicator,
   Platform,
+  Image,
 } from 'react-native';
 import styles from './style';
 import {AppText} from '../AppText';
@@ -19,8 +20,6 @@ import {AppIcon} from '../AppIcon';
 import {getUser} from '../../../utilities/AppStorage';
 import {GreenButton} from '../../subscription/subComponents/Buttons';
 import {AppTextInput} from '../textInputs/AppTextInput';
-
-import Phone from './../.././../images/icons/phone.svg';
 
 class Header extends Component {
   constructor(props) {
@@ -120,7 +119,7 @@ class Header extends Component {
       //   break;
       case RightActionType.qr:
         iconName = 'qr-code-scanner';
-        onPress = this.scanQR.bind(this);
+        // onPress = this.scanQR.bind(this);
         break;
       case RightActionType.delete:
         iconName = 'delete';
@@ -162,7 +161,7 @@ class Header extends Component {
 
     switch (actionType) {
       case RightActionType.search:
-      case RightActionType.qr:
+      // case RightActionType.qr:
       case RightActionType.delete:
         return (
           <TouchableOpacity
@@ -178,6 +177,21 @@ class Header extends Component {
               size={25}
               style={[action.isDisabled ? styles.disabled : null]}
               name={iconName}
+            />
+          </TouchableOpacity>
+        );
+
+      case RightActionType.qr:
+        return (
+          <TouchableOpacity
+            disabled
+            key={`right-${actionType}`}
+            activeOpacity={TOUCHABLE_ACTIVE_OPACITY}
+            style={styles.actionButton}>
+            <Image
+              source={require('./../../../images/launchlogo.png')}
+              resizeMode={'contain'}
+              style={{width: 35, height: 35}}
             />
           </TouchableOpacity>
         );
@@ -249,7 +263,7 @@ class Header extends Component {
               leftIconUri={
                 <AppIcon
                   iconType={IconType.materialIcons}
-                  color={PRIMARY_COLOR}
+                  color={'#989898'}
                   size={30}
                   name={'search'}
                 />

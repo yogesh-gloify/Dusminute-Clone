@@ -3,7 +3,7 @@ import React from 'react';
 import styles from './style';
 import {AppButton} from '../../buttons/AppButton';
 
-export const SuggestProduct = () => {
+export const SuggestProduct = ({navigation}) => {
   return (
     <View>
       <Text style={styles.title}>Not what you were expecting to find?</Text>
@@ -14,7 +14,7 @@ export const SuggestProduct = () => {
         style={styles.btn}
         text={'Suggest a Product'}
         removeDisableStyle={true}
-        onPress={() => null}
+        onPress={() => navigation.navigate('NeedHelp', {type: 'suggestion'})}
       />
       <Image
         style={styles.image}

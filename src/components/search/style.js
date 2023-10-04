@@ -27,6 +27,9 @@ export default StyleSheet.create({
     borderRadius: 6,
     borderColor: '#E0E0E0',
     marginHorizontal: HORIZONTALMARGIN,
+    height: 45,
+    borderRadius: 9,
+    borderColor: '#989898',
   },
   recentSearchContainer: {
     // marginTop: 16,
@@ -38,7 +41,7 @@ export default StyleSheet.create({
   },
   title: {
     marginTop: 16,
-    fontSize: 15,
+    fontSize: 19,
     marginHorizontal: HORIZONTALMARGIN,
   },
   rcsText: {

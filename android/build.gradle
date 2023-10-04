@@ -3,6 +3,8 @@
 buildscript {
     ext {
 
+        kotlinVersion = "1.6.21"
+
         //IN APP PUSH NOTIFICATION 
         googlePlayServicesVersion = "+" // default: "+"
         firebaseMessagingVersion = "+" // default: "21.1.0"

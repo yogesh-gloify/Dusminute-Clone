@@ -19,6 +19,8 @@ import {
   SF_PRO_DISPLAY_BOLD,
   PRIMARY_COLOR,
   HORIZONTALMARGIN,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  PRODUC_COLOR,
 } from '../shared/AppTheme';
 import Highlighter from 'react-native-highlight-words';
 import Service from '../../utilities/Service';
@@ -371,21 +373,28 @@ export default class Search extends Component {
   }
   render() {
     return (
-      <MasterView style={{width: SCREEN_WIDTH}}>
+      <MasterView style={{width: SCREEN_WIDTH, backgroundColor: PRODUC_COLOR}}>
         <View style={styles.searchContainer}>
           <AppTextInput
             autoFocus
             style={styles.searchInput}
-            iconColor="#686B6F"
-            placeholderTextColor="#A3A3A3"
-            leftIconName="search"
+            leftIconUri={
+              <AppIcon
+                iconType={IconType.materialIcons}
+                color={'#989898'}
+                size={30}
+                name={'search'}
+              />
+            }
             placeholder={
               pageProps.searchCategory
                 ? `Searching in "${pageProps.searchCategory}`
                 : 'Search  for any product or service'
             }
+            placeholderTextColor="#989898"
             onChangeText={this.changeText}
           />
+
           <TouchableOpacity
             style={{marginRight: HORIZONTALMARGIN}}
             onPress={() => this.props.navigation.goBack()}>
@@ -402,20 +411,32 @@ export default class Search extends Component {
           <View style={styles.container}>
             {this.state.search === '' && (
               <View>
-                <AppText
-                  style={[styles.title, styles.recentTitle]}
-                  fontType={NUNITO_SANS_BOLD}>
-                  Recent Product Searches
-                </AppText>
-                <ScrollView
-                  style={styles.recentSearchContainer}
-                  showsVerticalScrollIndicator={false}>
-                  {typeof this.state.recentSearch === 'object' && (
-                    <>{this.renderRecentSearchs(this.state.recentSearch)}</>
-                  )}
-                </ScrollView>
+                {this.state.recentSearch.length > 0 && (
+                  <>
+                    <AppText
+                      style={[styles.title, styles.recentTitle]}
+                      fontType={SF_PRO_DISPLAY_SEMIBOLD}>
+                      Recent Searches
+                    </AppText>
+                    <ScrollView
+                      style={styles.recentSearchContainer}
+                      showsVerticalScrollIndicator={false}>
+                      {typeof this.state.recentSearch === 'object' && (
+                        <>{this.renderRecentSearchs(this.state.recentSearch)}</>
+                      )}
+                    </ScrollView>
+                  </>
+                )}
+
+                <FrequentlyBought
+                  mode={'serach'}
+                  navigation={this.props.navigation}
+                />
+
                 <View style={styles.popularSection}>
-                  <AppText style={styles.title} fontType={NUNITO_SANS_BOLD}>
+                  <AppText
+                    style={styles.title}
+                    fontType={SF_PRO_DISPLAY_SEMIBOLD}>
                     Popular Essentials
                   </AppText>
                   <FlatList
@@ -429,7 +450,9 @@ export default class Search extends Component {
                   />
                 </View>
                 <View style={styles.popularSrvSection}>
-                  <AppText style={styles.title} fontType={NUNITO_SANS_BOLD}>
+                  <AppText
+                    style={styles.title}
+                    fontType={SF_PRO_DISPLAY_SEMIBOLD}>
                     Popular Services
                   </AppText>
                   <FlatList
@@ -441,11 +464,6 @@ export default class Search extends Component {
                     keyExtractor={(item) => item._id.toString()}
                   />
                 </View>
-
-                <FrequentlyBought
-                  mode={'serach'}
-                  navigation={this.props.navigation}
-                />
               </View>
             )}
 
