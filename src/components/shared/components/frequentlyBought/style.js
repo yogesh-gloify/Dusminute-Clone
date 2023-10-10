@@ -1,20 +1,19 @@
 import {StyleSheet} from 'react-native';
 import {
-  SF_PRO_DISPLAY_BOLD,
-  PRODUC_COLOR,
   HORIZONTALMARGIN,
-  SF_PRO_DISPLAY_MEDIUM,
   PRIMARY_COLOR,
+  PRODUC_COLOR,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
   SF_PRO_DISPLAY_SEMIBOLD,
 } from '../../AppTheme';
 
 export default StyleSheet.create({
   backGround: {
-    marginTop: 10,
     backgroundColor: '#D1EEE9',
     left: 0,
     overflow: 'visible',
-    paddingTop: 20,
+    paddingTop: 30,
     paddingBottom: 30,
   },
   progressBar: {

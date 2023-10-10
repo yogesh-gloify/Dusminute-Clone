@@ -1,36 +1,29 @@
+import moment from 'moment';
 import React, {Component, createRef} from 'react';
-import {View, FlatList, Image, DeviceEventEmitter} from 'react-native';
+import {DeviceEventEmitter, FlatList, Image, View} from 'react-native';
 import {
-  MasterView,
-  AppText,
-  CardView,
-  AppButton,
-  AppIcon,
-  IconType,
-} from '../../../shared';
-import styles from './style';
-import {
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY_MEDIUM,
-  HORIZONTALMARGIN,
-} from '../../AppTheme';
-import {
-  fromatDiscount,
-  convertGKG,
-  priceFormat,
-  convertKg,
-  CART_CHANGE,
-} from '../../SharedType';
+  getCart,
+  getDeliverable,
+  getUser,
+  setCart,
+} from '../../../../utilities/AppStorage';
+import Service from '../../../../utilities/Service';
+import {AppButton, AppIcon, AppText, CardView, IconType} from '../../../shared';
 import {AppActionSheet} from '../../AppActionSheet';
 import {
-  setCart,
-  getCart,
-  getUser,
-  getDeliverable,
-} from '../../../../utilities/AppStorage';
-import moment from 'moment';
+  HORIZONTALMARGIN,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+} from '../../AppTheme';
 import {OutOfStockAlert} from '../../OutOfStockAlert';
-import Service from '../../../../utilities/Service';
+import {
+  CART_CHANGE,
+  convertGKG,
+  convertKg,
+  fromatDiscount,
+  priceFormat,
+} from '../../SharedType';
+import styles from './style';
 
 var pageProps = {};
 class GroceryRecommended extends Component {
@@ -498,9 +491,11 @@ class GroceryRecommended extends Component {
   render() {
     return (
       <View>
-        <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.recommanText}>
-          Recommended for you
-        </AppText>
+        {!this.props.hideTitle && (
+          <AppText fontType={SF_PRO_DISPLAY_BOLD} style={styles.recommanText}>
+            Recommended for you
+          </AppText>
+        )}
         <View style={[styles.recomandListContainer]}>
           <FlatList
             contentContainerStyle={

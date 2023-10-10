@@ -1,48 +1,45 @@
+import moment from 'moment';
 import React, {Component, createRef} from 'react';
 import {
-  View,
+  DeviceEventEmitter,
   FlatList,
   Image,
   Modal,
-  DeviceEventEmitter,
-  TouchableOpacity,
   ScrollView,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import {
-  MasterView,
-  AppText,
-  CardView,
-  AppButton,
-  AppIcon,
-  IconType,
-  convertKg,
-  convertGKG,
-  priceFormat,
-} from '../../../shared';
-import styles from './style';
-import {
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  SF_PRO_DISPLAY_MEDIUM,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  PRIMARY_COLOR,
-  HORIZONTALMARGIN,
-  PRODUC_COLOR,
-} from '../../AppTheme';
+  clearCart,
+  getCart,
+  getDeliverable,
+  getUser,
+  setCart,
+} from '../../../../utilities/AppStorage';
 import Service from '../../../../utilities/Service';
 import {
-  setCart,
-  getCart,
-  clearCart,
-  getUser,
-  getDeliverable,
-} from '../../../../utilities/AppStorage';
-import moment from 'moment';
-import {calculateDicount, CART_CHANGE, RECOMMENDATIONS} from '../../SharedType';
-import {CustomAlert} from '../../CustomAlert';
+  AppButton,
+  AppIcon,
+  AppText,
+  CardView,
+  IconType,
+  convertGKG,
+  convertKg,
+  priceFormat,
+} from '../../../shared';
 import {AppActionSheet} from '../../AppActionSheet';
+import {
+  HORIZONTALMARGIN,
+  PRIMARY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  SF_PRO_DISPLAY_SEMIBOLD,
+} from '../../AppTheme';
+import {CustomAlert} from '../../CustomAlert';
 import {OutOfStockAlert} from '../../OutOfStockAlert';
-import style from './style';
+import {CART_CHANGE, RECOMMENDATIONS} from '../../SharedType';
+import {default as style, default as styles} from './style';
 
 var pageProps = {};
 class FrequentlyBought extends Component {
@@ -513,24 +510,23 @@ class FrequentlyBought extends Component {
     );
   }
 
-  renderProductsConditionally() {
-    if (pageProps?.mode === 'serach') {
-      return (
-        <>
-          {this.state.data?.length > 0 && (
-            <View style={[style.backGround, {backgroundColor: PRODUC_COLOR}]}>
-              <AppText
-                style={{
-                  marginTop: 16,
-                  fontSize: 19,
-                  marginHorizontal: HORIZONTALMARGIN,
-                }}
-                fontType={SF_PRO_DISPLAY_SEMIBOLD}>
-                Your Go-To Items
-              </AppText>
+  render() {
+    return (
+      <View>
+        {this.state.data?.length > 0 && (
+          <View style={style.backGround}>
+            <View style={styles.titlesWrap}>
+              <AppText style={styles.mainTitle}>Your Go-To Items</AppText>
+            </View>
+            <ScrollView
+              scrollEventThrottle={160}
+              horizontal={true}
+              showsHorizontalScrollIndicator={false}>
               <FlatList
-                horizontal
+                style={style.flatListCon}
+                numColumns={Math.ceil(this.state.data?.length / 2)}
                 showsHorizontalScrollIndicator={false}
+                scrollEnabled={false}
                 contentContainerStyle={{
                   alignContent: 'flex-start',
                 }}
@@ -538,46 +534,9 @@ class FrequentlyBought extends Component {
                 renderItem={this.productCard}
                 keyExtractor={(item) => item._id.toString()}
               />
-            </View>
-          )}
-        </>
-      );
-    } else {
-      return (
-        <>
-          {this.state.data?.length > 0 && (
-            <View style={style.backGround}>
-              <View style={styles.titlesWrap}>
-                <AppText style={styles.mainTitle}>Your Go-To Items</AppText>
-              </View>
-              <ScrollView
-                scrollEventThrottle={160}
-                horizontal={true}
-                showsHorizontalScrollIndicator={false}>
-                <FlatList
-                  style={style.flatListCon}
-                  numColumns={Math.ceil(this.state.data?.length / 2)}
-                  showsHorizontalScrollIndicator={false}
-                  scrollEnabled={false}
-                  contentContainerStyle={{
-                    alignContent: 'flex-start',
-                  }}
-                  data={this.state.data}
-                  renderItem={this.productCard}
-                  keyExtractor={(item) => item._id.toString()}
-                />
-              </ScrollView>
-            </View>
-          )}
-        </>
-      );
-    }
-  }
-
-  render() {
-    return (
-      <View>
-        <>{this.renderProductsConditionally()}</>
+            </ScrollView>
+          </View>
+        )}
 
         <CustomAlert
           isShow={this.state.alertVisible}

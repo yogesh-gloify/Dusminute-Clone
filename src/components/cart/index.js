@@ -1,80 +1,73 @@
 import React, {Component, createRef} from 'react';
 import {
-  View,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-  FlatList,
-  Modal,
   DeviceEventEmitter,
   Dimensions,
-  Alert,
+  FlatList,
+  Image,
+  Modal,
+  ScrollView,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
-import ConfettiCannon from 'react-native-confetti-cannon';
-import {
-  MasterView,
-  Header,
-  AppText,
-  LeftActionType,
-  AppIcon,
-  IconType,
-  AppButton,
-  CardView,
-  PopuplarInSocity,
-  GroceryRecommended,
-  calculateDicount,
-  CART_CHANGE,
-  PaymentType,
-  convertKg,
-  Progressbar,
-  AppProgressModal,
-  logEvent,
-  ANALYTICS,
-  AppActionSheet,
-  DD_MMM_YYYY,
-  DDMMYYYY,
-  convertGKG,
-  priceFormat,
-  RightActionType,
-  CustomAlert,
-  YYYY_MM_DD,
-  FrequentlyBought,
-} from '../shared';
-import styles from './style';
-import CheckBox from 'react-native-check-box';
-import {
-  TOUCHABLE_ACTIVE_OPACITY,
-  SF_PRO_DISPLAY,
-  SF_PRO_DISPLAY_MEDIUM,
-  PRIMARY_COLOR,
-  SECONDRY_COLOR,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  SF_PRO_DISPLAY_BOLD,
-  HORIZONTALMARGIN,
-  CHECK_BOX_COLOR,
-} from '../shared/AppTheme';
-import Collapsible from 'react-native-collapsible';
-import CalendarPicker from 'react-native-calendar-picker';
 import moment from 'moment';
+import CalendarPicker from 'react-native-calendar-picker';
+import CheckBox from 'react-native-check-box';
+import Collapsible from 'react-native-collapsible';
+import ConfettiCannon from 'react-native-confetti-cannon';
+import Toast from 'react-native-easy-toast';
 import {
+  clearCart,
   getCart,
+  getSettings,
   getUser,
   setCart,
-  clearCart,
-  getSettings,
-  setSettings,
   setDeliverable,
+  setSettings,
 } from '../../utilities/AppStorage';
 import Service from '../../utilities/Service';
-import CardSnakbar from '../shared/components/cardSnakbar';
-import Toast, {DURATION} from 'react-native-easy-toast';
-import PaymentSnakbar from '../shared/components/paymentSnakbar';
+import {
+  ANALYTICS,
+  AppActionSheet,
+  AppButton,
+  AppIcon,
+  AppProgressModal,
+  AppText,
+  CART_CHANGE,
+  CardView,
+  CustomAlert,
+  DD_MMM_YYYY,
+  GroceryRecommended,
+  Header,
+  IconType,
+  LeftActionType,
+  MasterView,
+  PaymentType,
+  RightActionType,
+  YYYY_MM_DD,
+  calculateDicount,
+  convertGKG,
+  convertKg,
+  logEvent,
+  priceFormat,
+} from '../shared';
+import {
+  CHECK_BOX_COLOR,
+  HORIZONTALMARGIN,
+  PRIMARY_COLOR,
+  SECONDRY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  TOUCHABLE_ACTIVE_OPACITY,
+} from '../shared/AppTheme';
 import PaymentSubProduct from '../shared/components/PaymentSubProduct';
-var {width, height} = Dimensions.get('screen');
-import Icon from 'react-native-vector-icons/FontAwesome5';
+import {FrequentlyBoughtStd} from '../shared/components/frequentlyBought/frequentlyBoughtStd';
+import PaymentSnakbar from '../shared/components/paymentSnakbar';
 import DeleteIcon from './../../images/icons/delete.svg';
-import InfoIcon from './../../images/icons/info.svg';
+import styles from './style';
+var {width, height} = Dimensions.get('screen');
 
 // const TIME = ['9:00 am - 12:00 pm', '12:00 pm - 3:00 pm', '3:00 pm - 6:00 pm', '6:00 pm - 8:00 pm']
 
@@ -84,6 +77,7 @@ export default class Cart extends Component {
     super(props);
     pageProps = props.route.params;
     this.state = {
+      selectedSuggestedProductType: 1,
       subProducts: [],
       isSubProduct: false,
 
@@ -846,6 +840,9 @@ export default class Cart extends Component {
         if (response.success) {
           console.log('orderCheckoutCALLL', response);
           var apiCart = response.data;
+          console.log('====================================');
+          console.log('apiCartapiCart', apiCart);
+          console.log('====================================');
           console.log(
             'LOYALLLCASHBEFORE',
             apiCart.loyaltyCash,
@@ -3024,6 +3021,107 @@ export default class Cart extends Component {
                   </>
                 )}
 
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    marginHorizontal: HORIZONTALMARGIN,
+                  }}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      this.setState({selectedSuggestedProductType: 1});
+                    }}
+                    style={{
+                      borderBottomWidth:
+                        this.state.selectedSuggestedProductType === 1 ? 2.5 : 0,
+                      borderBottomColor: SECONDRY_COLOR,
+                    }}>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_BOLD}
+                      style={styles.tagText}>
+                      Your Go-To Items
+                    </AppText>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      this.setState({selectedSuggestedProductType: 2});
+                    }}
+                    style={{
+                      borderBottomWidth:
+                        this.state.selectedSuggestedProductType === 2 ? 2.5 : 0,
+                      borderBottomColor: SECONDRY_COLOR,
+                      marginLeft: 10,
+                    }}>
+                    <AppText
+                      fontType={SF_PRO_DISPLAY_BOLD}
+                      style={styles.tagText}>
+                      Sale
+                    </AppText>
+                  </TouchableOpacity>
+                </View>
+
+                <View
+                  style={{
+                    display:
+                      this.state.selectedSuggestedProductType == 2
+                        ? 'flex'
+                        : 'none',
+                  }}>
+                  <>
+                    {this.state.isService ? (
+                      <>
+                        {/* <AppText
+                  fontType={SF_PRO_DISPLAY_BOLD}
+                  style={styles.recommanText}>
+                  Recommended for you
+                </AppText>
+                <View style={[styles.recomandListContainer]}>
+                  <FlatList
+                    contentContainerStyle={{paddingHorizontal: 18}}
+                    horizontal={true}
+                    data={this.state.recommandItem}
+                    showsHorizontalScrollIndicator={false}
+                    renderItem={({item}) => this.recommandRenderItem(item)}
+                    keyExtractor={(item) => item._id.toString()}
+                  />
+                </View> */}
+                      </>
+                    ) : (
+                      <>
+                        {this.state.isMarketPlace ? (
+                          <></>
+                        ) : (
+                          <>
+                            {!this.state.isSubProduct && (
+                              <GroceryRecommended
+                                data={this.state.recommandItem}
+                                cartItem={this.state.cartItem}
+                                handleReRender={this.handleReRender}
+                                hideTitle
+                              />
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
+                  </>
+                </View>
+
+                <View
+                  style={{
+                    display:
+                      this.state.selectedSuggestedProductType == 1
+                        ? 'flex'
+                        : 'none',
+                  }}>
+                  <FrequentlyBoughtStd
+                    style={{paddingTop: -30, paddingBottom: -30}}
+                    hideTitle
+                    navigation={this.props.navigation}
+                  />
+                </View>
+
+                <View style={{marginBottom: 10}} />
+
                 <>
                   <>
                     {console.log(
@@ -3352,46 +3450,6 @@ export default class Cart extends Component {
                 </>
               </>
             )}
-            {this.state.isService ? (
-              <>
-                {/* <AppText
-                  fontType={SF_PRO_DISPLAY_BOLD}
-                  style={styles.recommanText}>
-                  Recommended for you
-                </AppText>
-                <View style={[styles.recomandListContainer]}>
-                  <FlatList
-                    contentContainerStyle={{paddingHorizontal: 18}}
-                    horizontal={true}
-                    data={this.state.recommandItem}
-                    showsHorizontalScrollIndicator={false}
-                    renderItem={({item}) => this.recommandRenderItem(item)}
-                    keyExtractor={(item) => item._id.toString()}
-                  />
-                </View> */}
-              </>
-            ) : (
-              <>
-                {console.log('recommended', this.state.recommandItem)}
-                {this.state.isMarketPlace ? (
-                  <></>
-                ) : (
-                  <>
-                    {!this.state.isSubProduct && (
-                      <GroceryRecommended
-                        data={this.state.recommandItem}
-                        cartItem={this.state.cartItem}
-                        handleReRender={this.handleReRender}
-                      />
-                    )}
-                  </>
-                )}
-              </>
-            )}
-            <FrequentlyBought
-              mode={'serach'}
-              navigation={this.props.navigation}
-            />
           </View>
         </ScrollView>
         {this.state?.outOfDeliverable ? (

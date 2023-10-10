@@ -60,6 +60,8 @@ export default class Essentials extends Component {
     super(props);
     this.state = {
       sliderImages: [],
+      sliderImagesBottom1: [],
+      sliderImagesBottom2: [],
       grocery: [],
       search: '',
       user: {},
@@ -106,16 +108,39 @@ export default class Essentials extends Component {
         this.setState({user: user, title: user.communityId.name});
       }
     });
+    //TOP banner
     let params = {
       screenType: 'services',
     };
 
     Service.publishBannerList(params).then((response) => {
       if (response.success) {
-        console.log('Banners1GROCCC', response.data);
         this.setState({sliderImages: response.data});
       }
     });
+
+    //bottom 1
+    let paramsBottom1 = {
+      screenType: 'groceryBottom1',
+    };
+
+    Service.publishBannerList(paramsBottom1).then((response) => {
+      if (response.success) {
+        this.setState({sliderImagesBottom1: response.data});
+      }
+    });
+
+    //bottom 2
+    let paramsBottom2 = {
+      screenType: 'groceryBottom2',
+    };
+
+    Service.publishBannerList(paramsBottom2).then((response) => {
+      if (response.success) {
+        this.setState({sliderImagesBottom2: response.data});
+      }
+    });
+
     this.getCategory();
   }
 
@@ -410,6 +435,43 @@ export default class Essentials extends Component {
                     }}
                   />
                 </View>
+              </View>
+
+              {this.state.sliderImagesBottom1.length > 0 ||
+                (this.state.sliderImagesBottom2.length > 0 && (
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_BOLD}
+                    style={[styles.title, styles.grocery]}>
+                    Explore by brands
+                  </AppText>
+                ))}
+
+              <View
+                style={[
+                  styles.sliderContainer,
+                  {
+                    marginTop:
+                      this.state.sliderImagesBottom1.length > 0 ? 22 : 0,
+                  },
+                ]}>
+                <AppSlider
+                  images={this.state.sliderImagesBottom1}
+                  navigation={this.props.navigation}
+                />
+              </View>
+
+              <View
+                style={[
+                  styles.sliderContainer,
+                  {
+                    marginTop:
+                      this.state.sliderImagesBottom2.length > 0 ? 22 : 0,
+                  },
+                ]}>
+                <AppSlider
+                  images={this.state.sliderImagesBottom2}
+                  navigation={this.props.navigation}
+                />
               </View>
             </View>
           </ScrollView>

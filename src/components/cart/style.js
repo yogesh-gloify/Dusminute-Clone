@@ -1,13 +1,12 @@
 import {StyleSheet} from 'react-native';
 import {
-  NUNITO_SANS_BOLD,
   HORIZONTALMARGIN,
   PRIMARY_COLOR,
-  SF_PRO_DISPLAY_MEDIUM,
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY_SEMIBOLD,
   SECONDRY_COLOR,
   SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  SF_PRO_DISPLAY_SEMIBOLD,
 } from '../shared/AppTheme';
 
 export default StyleSheet.create({
@@ -437,6 +436,15 @@ export default StyleSheet.create({
     letterSpacing: 0.46,
     lineHeight: 24,
     marginHorizontal: 20,
+    marginTop: HORIZONTALMARGIN,
+    color: '#5F5F5F',
+  },
+
+  tagText: {
+    fontSize: 15,
+    letterSpacing: 0.46,
+    lineHeight: 24,
+    marginHorizontal: 5,
     marginTop: HORIZONTALMARGIN,
     color: '#5F5F5F',
   },

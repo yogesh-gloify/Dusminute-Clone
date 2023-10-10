@@ -239,6 +239,22 @@ export default class Service {
     return response;
   };
 
+  static listAllProductByBrand = async (brand, storeId, search = '') => {
+    let response = {};
+    let param = {
+      operation: 'listAllProductByBrand',
+      params: {brand, storeId, search},
+    };
+    await HttpUtility.postRequest(apiBaseUri, param, true)
+      .then((responseData) => {
+        response = responseData;
+      })
+      .catch((err) => {
+        console.log('listAllProductByBrandErrr', err);
+      });
+    return response;
+  };
+
   static recommendProdcutList = async (item) => {
     let response = {};
     let param = {

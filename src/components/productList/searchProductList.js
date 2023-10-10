@@ -87,17 +87,48 @@ export default class SearchProductList extends Component {
     var search = text; //filter
     this.setState({isLoading: true}, () => {
       if (pageProps.filter) {
-        var category = pageProps.filter;
-        Service.getProdcuctByCategory(category, storeId, search).then(
-          (response) => {
+        if (pageProps?.productsByBrandName) {
+          Service.listAllProductByBrand(
+            pageProps?.productsByBrandName,
+            pageProps.user.communityId._id,
+            search,
+          ).then((response) => {
             if (response.success) {
-              var prdList = response.data;
-              this.setState({prdList, isLoading: false});
+              var prdList = response.data?.data;
+              this.setState({prdList, isLoading: false, goFromProduct: true});
             } else {
               this.setState({isLoading: false, prdList: []});
             }
-          },
-        );
+          });
+        }
+        if (pageProps?.productsByTagName) {
+          let param = {
+            storeId: pageProps.user.communityId._id,
+            tag: [pageProps?.productsByTagName],
+            search,
+          };
+
+          Service.recommendProdcutList(param).then((response) => {
+            if (response.success) {
+              var prdList = response.data?.data;
+              this.setState({prdList, isLoading: false, goFromProduct: true});
+            } else {
+              this.setState({isLoading: false, prdList: []});
+            }
+          });
+        } else {
+          var category = pageProps.filter;
+          Service.getProdcuctByCategory(category, storeId, search).then(
+            (response) => {
+              if (response.success) {
+                var prdList = response.data;
+                this.setState({prdList, isLoading: false});
+              } else {
+                this.setState({isLoading: false, prdList: []});
+              }
+            },
+          );
+        }
       } else {
         Service.getproductListPublished(search, storeId).then((response) => {
           if (response.success) {

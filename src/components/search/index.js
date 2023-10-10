@@ -1,38 +1,37 @@
 import React, {Component} from 'react';
-import {View, FlatList, Image, TouchableOpacity} from 'react-native';
-import {
-  MasterView,
-  AppTextInput,
-  AppText,
-  AppIcon,
-  IconType,
-  Progressbar,
-  SCREEN_WIDTH,
-  FrequentlyBought,
-  ProductListView,
-} from '../shared';
-import styles from './style';
-import {
-  NUNITO_SANS_BOLD,
-  SF_PRO_DISPLAY,
-  YELLOW_COLOR,
-  SF_PRO_DISPLAY_BOLD,
-  PRIMARY_COLOR,
-  HORIZONTALMARGIN,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  PRODUC_COLOR,
-} from '../shared/AppTheme';
+import {FlatList, Image, TouchableOpacity, View} from 'react-native';
+import {ScrollView} from 'react-native-gesture-handler';
 import Highlighter from 'react-native-highlight-words';
-import Service from '../../utilities/Service';
 import {
+  getRecentSearch,
   getUser,
   setRecentSearch,
-  getRecentSearch,
 } from '../../utilities/AppStorage';
-import {ScrollView} from 'react-native-gesture-handler';
+import Service from '../../utilities/Service';
+import {
+  AppIcon,
+  AppText,
+  AppTextInput,
+  IconType,
+  MasterView,
+  ProductListView,
+  Progressbar,
+  SCREEN_WIDTH,
+} from '../shared';
+import {
+  HORIZONTALMARGIN,
+  NUNITO_SANS_BOLD,
+  PRIMARY_COLOR,
+  PRODUC_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  YELLOW_COLOR,
+} from '../shared/AppTheme';
+import styles from './style';
 
 import Recent from '../../images/icons/recent.svg';
 import CardSnakbar from '../shared/components/cardSnakbar';
+import {FrequentlyBoughtStd} from '../shared/components/frequentlyBought/frequentlyBoughtStd';
 
 const search = [
   {id: 1, name: 'Cheese in Dairy'},
@@ -428,10 +427,7 @@ export default class Search extends Component {
                   </>
                 )}
 
-                <FrequentlyBought
-                  mode={'serach'}
-                  navigation={this.props.navigation}
-                />
+                <FrequentlyBoughtStd navigation={this.props.navigation} />
 
                 <View style={styles.popularSection}>
                   <AppText

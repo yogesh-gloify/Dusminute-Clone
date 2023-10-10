@@ -620,11 +620,11 @@ class ProductListView extends Component {
 
   render() {
     return (
-      <View style={!this.state.outOfDeliverable ? {opacity: 0.5} : null}>
+      <View style={[!this.state.outOfDeliverable ? {opacity: 0.5} : null]}>
         <FlatList
           {...this.props}
           keyboardShouldPersistTaps={'handled'}
-          contentContainerStyle={this.props.contentContainerStyle}
+          contentContainerStyle={[this.props.contentContainerStyle]}
           data={this.state.productList}
           showsHorizontalScrollIndicator={false}
           renderItem={({item, index}) => this.popularSocRenderItem(item, index)}

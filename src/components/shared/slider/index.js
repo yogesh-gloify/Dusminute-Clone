@@ -24,9 +24,6 @@ class AppSlider extends Component {
 
   onBannerImageClick(index) {
     var item = this.props.images[index];
-    console.log('====================================');
-    console.log('issstemwww', item);
-    console.log('====================================');
     if (item.redirect.url != null && item.redirect.url != '') {
       var url = item.redirect.url;
       if (url.indexOf('http://') == 0 || url.indexOf('https://') == 0) {
@@ -45,7 +42,17 @@ class AppSlider extends Component {
       item.redirect.brandName != ''
     ) {
       this.props.navigation.push('ProductList', {
-        productDetail: item,
+        productDetail: item.redirect.brandName,
+        productsByBrandName: item.redirect.brandName,
+        title: item.name,
+        user: this.state.user,
+        subCategoriesList: [],
+        hideTopTab: true,
+      });
+    } else if (item.redirect.tagName != null && item.redirect.tagName != '') {
+      this.props.navigation.push('ProductList', {
+        productDetail: item.redirect.tagName,
+        productsByTagName: item.redirect.tagName,
         title: item.name,
         user: this.state.user,
         subCategoriesList: [],

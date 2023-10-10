@@ -47,19 +47,19 @@ export default class ProductList extends Component {
     super(props);
     pageProps = this.props.route.params || {};
 
-    var activeCateName = pageProps.productDetail.productId
-      ? pageProps.productDetail.productId.category
-      : pageProps.productDetail.name;
+    var activeCateName = pageProps?.productDetail?.productId
+      ? pageProps?.productDetail?.productId?.category
+      : pageProps?.productDetail?.name;
     var activeCatId = pageProps.productDetail._id;
     var categoryList = pageProps.subCategoriesList || [];
     if (activeCateName) {
       var tempCat = pageProps.subCategoriesList;
       tempCat = categoryList.filter((cat) => cat.name != activeCateName);
-      categoryList = [pageProps.productDetail, ...tempCat];
+      categoryList = [pageProps?.productDetail, ...tempCat];
     }
 
     this.state = {
-      activeCateName: activeCateName,
+      activeCateName: activeCateName || pageProps?.title,
       activeCatId: activeCatId,
       categoryList: categoryList,
       prdList: [],
@@ -134,23 +134,49 @@ export default class ProductList extends Component {
       user: pageProps.user,
       searchText: '',
       filter: this.state.activeCateName,
+      productsByBrandName: pageProps?.productsByBrandName || undefined,
+      productsByTagName: pageProps?.productsByTagName || undefined,
     });
   }
 
   getProduct() {
-    var category = this.state.activeCateName;
-    var storeId = pageProps.user.communityId._id;
-    var search = '';
-    console.log('getting ptoducts catttt', category);
-    Service.getProdcuctByCategory(category, storeId, search).then(
-      (response) => {
+    if (pageProps?.productsByBrandName) {
+      Service.listAllProductByBrand(
+        pageProps?.productsByBrandName,
+        pageProps.user.communityId._id,
+      ).then((response) => {
         if (response.success) {
-          console.log('repsonse#', response.data);
-          var prdList = response.data;
+          var prdList = response.data?.data;
           this.setState({prdList, isLoading: false, goFromProduct: true});
         }
-      },
-    );
+      });
+    } else if (pageProps?.productsByTagName) {
+      let param = {
+        storeId: pageProps.user.communityId._id,
+        tag: [pageProps?.productsByTagName],
+      };
+
+      Service.recommendProdcutList(param).then((response) => {
+        if (response.success) {
+          var prdList = response.data?.data;
+          this.setState({prdList, isLoading: false, goFromProduct: true});
+        }
+      });
+    } else {
+      var category = this.state.activeCateName;
+      var storeId = pageProps.user.communityId._id;
+      var search = '';
+      console.log('getting ptoducts catttt', category);
+      Service.getProdcuctByCategory(category, storeId, search).then(
+        (response) => {
+          if (response.success) {
+            console.log('repsonse#', response.data);
+            var prdList = response.data;
+            this.setState({prdList, isLoading: false, goFromProduct: true});
+          }
+        },
+      );
+    }
   }
 
   selectProduct(item, index) {
