@@ -1,58 +1,44 @@
 import React, {Component} from 'react';
 import {
-  Image,
+  Alert,
+  Platform,
+  ScrollView,
   TouchableOpacity,
   View,
-  Alert,
-  ScrollView,
-  Platform,
 } from 'react-native';
 import Popover from 'react-native-popover-view';
 import {
-  MasterView,
-  AppText,
-  Header,
-  AppTextInput,
-  AppButton,
-  AppAlertDialog,
-  logEvent,
   ANALYTICS,
-  AppProgressModal,
+  AppButton,
+  AppText,
+  AppTextInput,
+  Header,
+  MasterView,
   Progressbar,
+  logEvent,
 } from '../../components/shared';
-import {
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  HORIZONTALMARGIN,
-  SF_PRO_DISPLAY_MEDIUM,
-  SECONDRY_COLOR,
-  PRODUC_COLOR,
-  PRIMARY_COLOR,
-  TOUCHABLE_ACTIVE_OPACITY,
-  POSITIVE_COLOR,
-  NEGATIVE_COLOR,
-  DARK_COLOR,
-  DIVIDER_COLOR,
-} from '../shared/AppTheme';
+import IIcon from '../../images/icons/ibutton.svg';
+import LoyaltyIcon from '../../images/icons/loyalty.svg';
 import Rupee from '../../images/icons/rupee.svg';
 import WalletIcon from '../../images/icons/wallet.svg';
-import LoyaltyIcon from '../../images/icons/loyalty.svg';
-import IIcon from '../../images/icons/ibutton.svg';
-
-import styles from './style';
-import Service from '../../utilities/Service';
-import {RecentTransaction} from './recents';
-
-import RecentTransactionView from './RecentTransactionView';
-import LoyalityTrans from './LoyalityTrans';
-
 import {
-  getUser,
-  setBanner,
-  setCart,
-  setDeliverable,
-} from '../../utilities/AppStorage';
+  DARK_COLOR,
+  DIVIDER_COLOR,
+  NEGATIVE_COLOR,
+  PRIMARY_COLOR,
+  SECONDRY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_SEMIBOLD,
+} from '../shared/AppTheme';
+
+import Service from '../../utilities/Service';
+import styles from './style';
+
+import LoyalityTrans from './LoyalityTrans';
+import RecentTransactionView from './RecentTransactionView';
+
+import {getUser} from '../../utilities/AppStorage';
 
 var pageProps = {};
 
@@ -300,7 +286,7 @@ export default class Wallet extends Component {
                   </View>
                 )}
 
-                {this.state.loyaltyActive & (this.state.loyalityCash <= 0) ? (
+                {this.state.loyaltyActive & (this.state.loyalityCash == 0) ? (
                   <TouchableOpacity
                     onPress={() =>
                       this.props.navigation.navigate('ClaimLoyalty', {

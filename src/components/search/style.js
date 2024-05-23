@@ -1,12 +1,10 @@
-import {StyleSheet, Platform} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import {
   HORIZONTALMARGIN,
-  BORDER_COLOR,
-  PRIMARY_COLOR,
   NUNITO_SANS,
   NUNITO_SANS_BOLD,
+  PRIMARY_COLOR,
   SF_PRO_DISPLAY_SEMIBOLD,
-  SF_PRO_DISPLAY_BOLD,
 } from '../shared/AppTheme';
 
 export default StyleSheet.create({
@@ -45,11 +43,12 @@ export default StyleSheet.create({
     marginHorizontal: HORIZONTALMARGIN,
   },
   rcsText: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#8B8B8B',
     fontFamily: SF_PRO_DISPLAY_SEMIBOLD,
-    marginRight: 10,
     textTransform: 'capitalize',
+    marginLeft: 10,
+    marginTop: 5,
   },
   recentList: {
     borderWidth: 1,
@@ -81,6 +80,41 @@ export default StyleSheet.create({
     borderRadius: 8,
     overflow: 'hidden',
   },
+
+  productImgPop: {
+    height: 70,
+    width: 85,
+  },
+
+  productNamePop: {
+    marginTop: HORIZONTALMARGIN,
+    fontSize: 13,
+    color: '#868686',
+    marginTop: Platform.OS == 'ios' ? 1 : 0,
+    lineHeight: 20,
+    letterSpacing: 0.34,
+    marginBottom: 0,
+  },
+
+  priceContainerPop: {
+    flexDirection: 'row',
+    marginTop: 5,
+    alignItems: 'center',
+    marginBottom: 1,
+  },
+  pricePop: {
+    color: '#fa9940',
+    fontSize: 15,
+    lineHeight: 20,
+  },
+
+  productDecPop: {
+    fontSize: 14,
+    color: PRIMARY_COLOR,
+    marginTop: Platform.OS == 'ios' ? 1 : 0,
+    letterSpacing: 0.34,
+    marginBottom: 0,
+  },
   itemName: {
     fontSize: 12,
     textAlign: 'center',
@@ -89,11 +123,59 @@ export default StyleSheet.create({
     textTransform: 'capitalize',
   },
   popularSrvSection: {
-    marginTop: 38,
+    marginTop: 0,
   },
   popServiceListCon: {
     width: 65,
     marginLeft: HORIZONTALMARGIN,
+  },
+
+  price: {
+    color: '#DB6027',
+    fontSize: 15,
+    // lineHeight: 14,
+    letterSpacing: 0.07,
+  },
+  popServiceListConWrap: {
+    width: 130,
+    height: 220,
+    maxHeight: 350,
+    marginTop: 18,
+    borderTopRightRadius: 0,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 4.65,
+
+    elevation: 6,
+    marginBottom: 10,
+
+    // paddingBottom: 46
+  },
+
+  priceContainer: {
+    flexDirection: 'row',
+    marginTop: 5,
+    alignItems: 'center',
+    marginBottom: 1,
+  },
+  addBorder: {
+    marginTop: 20,
+    borderWidth: 1,
+    borderRadius: 10,
+    borderColor: '#D2D2D2',
+    padding: 10,
+    marginHorizontal: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   popServiceImage: {
     width: 65,

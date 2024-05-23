@@ -1,6 +1,6 @@
-import {getUser, getAccessToken} from './AppStorage';
-import Toast from 'react-native-simple-toast';
 import Config from 'react-native-config';
+import Toast from 'react-native-simple-toast';
+import {getAccessToken} from './AppStorage';
 
 // export const apiBaseUri = 'http://192.168.1.56:8000/'; //LOCAL
 // export const apiBaseUri = 'http://192.168.1.12:8000/'; //LOCAL1
@@ -21,6 +21,9 @@ export default class HttpUtility {
 
     if (setCookie) {
       var accessToken = await getAccessToken();
+      console.log('====================================');
+      console.log('accessTokenaccessToken', accessToken);
+      console.log('====================================');
       headers.append('Authentication', accessToken);
     }
     return headers;

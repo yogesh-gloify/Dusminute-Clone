@@ -71,6 +71,9 @@ class FrequentlyBought extends Component {
 
   componentDidMount() {
     getUser().then((dbUser) => {
+      console.log('====================================');
+      console.log('dbUserdbUser', dbUser);
+      console.log('====================================');
       if (dbUser != null) {
         var user = JSON.parse(dbUser);
         this.setState({user});
@@ -130,7 +133,7 @@ class FrequentlyBought extends Component {
   getRecommendations(storeId) {
     Service.frequentProduct().then((response) => {
       if (response.success) {
-        console.log('FREEEEEEPRDDDDD', response.data);
+        console.log('FREEEEEEPRDDDDSSD', response.data?.products);
         this.setState({data: response.data?.products});
       }
     });

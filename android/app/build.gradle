@@ -145,8 +145,8 @@ android {
         applicationId "com.dusminute"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5062
-        versionName "5.0.6"
+        versionCode 5080
+        versionName "5.0.8"
     }
 
      packagingOptions {
@@ -228,7 +228,6 @@ implementation 'com.google.firebase:firebase-analytics'
 
     implementation project(':react-native-code-push')
 
-    compile project(':react-native-simpl-zero-click-sdk')
     compile "com.simpl.android:zeroClicksdk:+"
 
     implementation project(':react-native-razorpay')

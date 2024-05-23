@@ -1,11 +1,10 @@
 import {StyleSheet} from 'react-native';
+import {widthPercentageToDP} from 'react-native-responsive-screen';
 import {
   HORIZONTALMARGIN,
-  NUNITO_SANS_BOLD,
-  PRODUC_COLOR,
   PRIMARY_COLOR,
+  PRODUC_COLOR,
   SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
   SF_PRO_DISPLAY_MEDIUM,
 } from '../../shared/AppTheme';
 var dotHeight = 8;
@@ -98,7 +97,7 @@ export default StyleSheet.create({
   },
   groceryCollapseTitle: {
     flex: 1,
-    marginVertical: 10,
+    marginVertical: 3,
     alignItems: 'center',
   },
   groceryItem: {
@@ -116,6 +115,7 @@ export default StyleSheet.create({
     marginHorizontal: 5,
     textAlign: 'center',
     fontFamily: SF_PRO_DISPLAY_MEDIUM,
+    width: widthPercentageToDP('21%'),
   },
   grocerySubList: {
     backgroundColor: 'white',

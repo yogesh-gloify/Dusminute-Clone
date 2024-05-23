@@ -1,80 +1,69 @@
 import React, {Component} from 'react';
 import {
-  View,
+  AppState,
+  DeviceEventEmitter,
+  FlatList,
+  Image,
+  Modal,
   ScrollView,
   TouchableOpacity,
-  FlatList,
-  Modal,
-  DeviceEventEmitter,
-  AppState,
-  Image,
-  Text,
-  Platform,
-  RefreshControl,
+  View,
 } from 'react-native';
+import Toast from 'react-native-simple-toast';
 import {
-  MasterView,
-  Header,
-  AppText,
+  ANALYTICS,
   AppButton,
   AppIcon,
-  IconType,
-  Progressbar,
-  logEvent,
-  ANALYTICS,
+  AppText,
+  CART_CHANGE,
   COMMUNITY_CHANGE,
   CustomAlert,
-  CART_CHANGE,
+  Header,
+  IconType,
   LeftActionType,
+  MasterView,
+  Progressbar,
   RightActionType,
+  logEvent,
 } from '../shared';
 import styles from './style';
-import Toast from 'react-native-simple-toast';
 
-import {
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  HORIZONTALMARGIN,
-  SF_PRO_DISPLAY_MEDIUM,
-  SECONDRY_COLOR,
-  PRODUC_COLOR,
-  PRIMARY_COLOR,
-  TOUCHABLE_ACTIVE_OPACITY,
-  YELLOW_COLOR,
-} from '../shared/AppTheme';
-import {
-  getUser,
-  setUser,
-  clearAsync,
-  setCart,
-  getAccessToken,
-} from '../../utilities/AppStorage';
-import {
-  ModifiedOrderStmt,
-  DateTitle,
-  GroceryBadge,
-  NoOrderCard,
-  VacationCard,
-  ServiceBadge,
-  SortTitles,
-  SubBadge,
-} from './../orderHistory/HistoryComponent';
-import Service, {enums} from '../../utilities/Service';
-import Slider from 'react-native-slider';
+import {Rating} from '@kolking/react-native-rating';
 import moment from 'moment';
+import Collapsible from 'react-native-collapsible';
+import Slider from 'react-native-slider';
 import HelpCenter from '../../images/helpcenter.svg';
 import SubIcon from '../../images/icons/sub.svg';
 import WalletIcon from '../../images/icons/wallet.svg';
-import Refer from '../../images/refer.svg';
-import Collapsible from 'react-native-collapsible';
-import style from '../shared/header/style';
-import normalize from '../shared/Normalize';
-import withContext from '../hocs/withContext';
+import {
+  clearAsync,
+  getAccessToken,
+  getUser,
+  setCart,
+  setUser,
+} from '../../utilities/AppStorage';
 import {wsBaseUri} from '../../utilities/HttpUtility';
-import {Rating} from '@kolking/react-native-rating';
-
-import WS from 'react-native-websocket';
+import Service, {enums} from '../../utilities/Service';
+import withContext from '../hocs/withContext';
+import {
+  HORIZONTALMARGIN,
+  PRIMARY_COLOR,
+  PRODUC_COLOR,
+  SECONDRY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  TOUCHABLE_ACTIVE_OPACITY,
+  YELLOW_COLOR,
+} from '../shared/AppTheme';
+import style from '../shared/header/style';
+import {
+  GroceryBadge,
+  ModifiedOrderStmt,
+  ServiceBadge,
+  SubBadge,
+} from './../orderHistory/HistoryComponent';
 
 var displayProduct = 2;
 var pageProps = {};
@@ -298,7 +287,7 @@ class Profile extends Component {
       console.log('orderListDETAILLSS', response);
       if (response.success) {
         var oderHistory = response.data.splicedData;
-        console.log('oderHistoryTTT', oderHistory.length, oderHistory);
+        console.log('oderHistoryTTTSS', oderHistory.length, oderHistory);
         this.setState({
           oderHistory: oderHistory,
           orderResponse: response.data.datalen,
@@ -600,22 +589,23 @@ class Profile extends Component {
   ratings(item) {
     if (item?.isDelivered) {
       return (
-        <View style={{flexDirection: 'row'}}>
+        <TouchableOpacity
+          onPress={() =>
+            this.props.navigation.navigate('Ratings', {
+              orderId: item?._id,
+            })
+          }
+          disabled={item?.customerRating > 0}
+          style={{flexDirection: 'row'}}>
           {item?.customerRating <= 0 && (
             <View style={{overflow: 'hidden'}}>
-              <TouchableOpacity
-                onPress={() =>
-                  this.props.navigation.navigate('Ratings', {
-                    orderId: item?._id,
-                  })
-                }
-                style={[style.dottedBorderColor('#565656')]}>
+              <View style={[style.dottedBorderColor('#565656')]}>
                 <AppText
                   fontType={SF_PRO_DISPLAY_MEDIUM}
                   style={[styles.rateOrderText]}>
                   Rate the order
                 </AppText>
-              </TouchableOpacity>
+              </View>
             </View>
           )}
 
@@ -629,7 +619,7 @@ class Profile extends Component {
             disabled
             style={{marginLeft: 10}}
           />
-        </View>
+        </TouchableOpacity>
       );
     }
   }
@@ -1505,6 +1495,23 @@ class Profile extends Component {
 
                         <View style={styles.orderItemInnerList}>
                           <AppText
+                            fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                            style={[styles.prdName, styles.discount]}>
+                            Handling Charges
+                          </AppText>
+                          <AppText
+                            fontType={SF_PRO_DISPLAY}
+                            style={[styles.prdName, styles.discount]}>
+                            {' '}
+                            ₹{' '}
+                            {Math.round(
+                              order.cartrequest.handlingCharges,
+                            ).toFixed()}
+                          </AppText>
+                        </View>
+
+                        <View style={styles.orderItemInnerList}>
+                          <AppText
                             fontType={SF_PRO_DISPLAY_BOLD}
                             style={[styles.prdName, styles.total]}>
                             Total
@@ -2205,6 +2212,31 @@ class Profile extends Component {
                             ).toFixed()}
                           </AppText>
                         </View>
+
+                        {console.log(
+                          'order.cartrequestorder.cartrequest',
+                          order.cartrequest,
+                        )}
+                        {Math.round(
+                          order.cartrequest.handlingCharges,
+                        ).toFixed() > 0 && (
+                          <View style={styles.orderItemInnerList}>
+                            <AppText
+                              fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                              style={[styles.prdName, styles.discount]}>
+                              Handling Charges
+                            </AppText>
+                            <AppText
+                              fontType={SF_PRO_DISPLAY}
+                              style={[styles.prdName, styles.discount]}>
+                              {' '}
+                              ₹{' '}
+                              {Math.round(
+                                order.cartrequest.handlingCharges,
+                              ).toFixed()}
+                            </AppText>
+                          </View>
+                        )}
 
                         <View style={styles.orderItemInnerList}>
                           <AppText

@@ -3,6 +3,7 @@ import {FlatList, Image, TouchableOpacity, View} from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import Highlighter from 'react-native-highlight-words';
 import {
+  getCart,
   getRecentSearch,
   getUser,
   setRecentSearch,
@@ -12,11 +13,14 @@ import {
   AppIcon,
   AppText,
   AppTextInput,
+  CardView,
+  GroceryRecommended,
   IconType,
   MasterView,
   ProductListView,
   Progressbar,
   SCREEN_WIDTH,
+  priceFormat,
 } from '../shared';
 import {
   HORIZONTALMARGIN,
@@ -24,7 +28,8 @@ import {
   PRIMARY_COLOR,
   PRODUC_COLOR,
   SF_PRO_DISPLAY,
-  SF_PRO_DISPLAY_SEMIBOLD,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
   YELLOW_COLOR,
 } from '../shared/AppTheme';
 import styles from './style';
@@ -61,6 +66,10 @@ export default class Search extends Component {
       searchService: [],
       autoSearch: [],
       connection: true,
+
+      cartItem: {},
+
+      recommandItem: [],
     };
     this.popEsseRenderItem = this.popEsseRenderItem.bind(this);
     this.popService = this.popService.bind(this);
@@ -85,6 +94,266 @@ export default class Search extends Component {
       }
     });
     this.getRecentSearch();
+
+    this.getCartItems();
+  }
+
+  getCartItems() {
+    getCart().then((dbCartItem) => {
+      if (dbCartItem != null) {
+        var cartItem = JSON.parse(dbCartItem);
+        console.log('CARTTT@@@', cartItem);
+        if (cartItem.items && Object.keys(cartItem.items).length > 0) {
+          console.log('Cart#$', cartItem);
+
+          // product
+          var cartItemLIst = Object.entries(cartItem.items);
+          var grocerList = this.state.grocerList;
+          var serviceList = [];
+          var productIds = [];
+          var subProducts = [];
+          var dc_productIds = [];
+          var countTotal = 0;
+          var amountTotal = 0;
+          var discountTotal = 0;
+          var grandTotal = 0;
+          var groceryDCproduct = this.state.groceryDCproduct;
+          var groceryStoreProductList = this.state.groceryStoreProductList;
+          var outOfStockProduct = this.state.outOfStockProduct;
+          var isMarketPlace;
+
+          console.log('SSCARTTYPE', cartItemLIst[0][1]);
+          if (cartItemLIst[0][1].product) {
+            isMarketPlace =
+              cartItemLIst[0][1].product.isMarketPlace === undefined
+                ? false
+                : true;
+            // products
+            cartItemLIst.map((prd) => {
+              var isArray = Array.isArray(prd[1].product.unitSellQuantity);
+              var selectedQty = prd[1].product.selectedQtyIndex || 0;
+              console.log('hell#', selectedQty);
+              countTotal += prd[1].count;
+              // amountTotal =  (prd[1].product.priceDiscounted || prd[1].product.price) * prd[1].count ;
+              amountTotal += !prd[1].product.isFraction
+                ? (prd[1].product.priceDiscounted || prd[1].product.price) *
+                  prd[1].count
+                : isArray
+                ? priceFormat(
+                    prd[1].product.unitSellQuantity[selectedQty] *
+                      prd[1].product.priceDiscounted,
+                  ) * prd[1].count
+                : priceFormat(
+                    prd[1].product.unitSellQuantity *
+                      prd[1].product.priceDiscounted,
+                  ) * prd[1].count;
+              // discountTotal += prd[1].product.priceDiscount * prd[1].count;
+              grandTotal += prd[1].product.price * prd[1].count;
+              var index = this.state.grocerList.findIndex(
+                (x) => x.product._id == prd[0],
+              );
+              var isOutOfStock = this.state.outOfStock.find((x) => x == prd[0]);
+              if (isOutOfStock) {
+                if (
+                  outOfStockProduct.product &&
+                  outOfStockProduct.product[prd[0]]
+                ) {
+                  outOfStockProduct.product[list.product._id] = list;
+                }
+                // if (prd[1].product.procurement || prd[1].product.trueProduct) {
+                //   dc_productIds.push(prd[0]);
+                // } else {
+                //   productIds.push(prd[0]);
+                // }
+              }
+              if (prd[1].product.procurement || prd[1].product.trueProduct) {
+                dc_productIds.push(prd[0]);
+                if (index > -1 && this.state.outOfStockProduct.length == 0) {
+                  groceryDCproduct[index] = prd[1];
+                } else if (index == -1) groceryDCproduct.push(prd[1]);
+              } else {
+                productIds.push(prd[0]);
+                if (index > -1 && this.state.outOfStock.length == 0) {
+                  groceryStoreProductList[index] = prd[1];
+                } else if (index == -1 && this.state.outOfStock.length == 0)
+                  groceryStoreProductList.push(prd[1]);
+              }
+              // if(!this.state.outOfStock.includes(prd[0].toString())){
+              if (index > -1) grocerList[index] = prd[1];
+              else grocerList.push(prd[1]);
+
+              // }
+            });
+            console.log('cart3', outOfStockProduct);
+            groceryDCproduct = groceryDCproduct.flat();
+            groceryStoreProductList = groceryStoreProductList.flat();
+
+            let isLoyApplied = true;
+            // console.log('adasdasd', this.state.loyaltyCash);
+            // if (this.state.loyaltyCash > 0) {
+            //   isLoyApplied = true;
+            // }
+
+            console.log('amountTotalcalllll', amountTotal);
+            this.setState(
+              {
+                isLoyaltyAppplied:
+                  isLoyApplied & this.state.isLoyaltyAppplied ? true : false,
+                subProducts: [],
+                isSubProduct: false,
+                grocerList,
+                groceryDCproduct,
+                groceryStoreProductList,
+                outOfStockProduct,
+                productIds,
+                dc_productIds,
+                isMarketPlace,
+                cartItem,
+                countTotal,
+                amountTotal,
+                grandTotal,
+                isService: false,
+                isLoading: false,
+                isPay: true,
+              },
+
+              () => {
+                this.checkAvailability(grocerList);
+              },
+            );
+          } else if (cartItemLIst[0][1].service) {
+            console.log('cartItemLIstSERVRRRRT', cartItem);
+            // services
+            cartItemLIst.map((srv) => {
+              var priceDetail = this.getCurrrentStorePrice(
+                srv[1].service.price,
+              );
+              var type =
+                Object.keys(priceDetail)[srv[1].service.selectedSizeIndex || 0];
+              var isBhkService =
+                srv[1].service.type.toLowerCase() == 'bhk' ||
+                srv[1].service.type.toLowerCase() == 'exact';
+              countTotal += srv[1].count;
+              amountTotal +=
+                (isBhkService
+                  ? priceDetail[type].discountedPrice
+                  : priceDetail[0].discountedPrice) * srv[1].count;
+
+              grandTotal +=
+                (isBhkService
+                  ? priceDetail[type].maxPrice
+                  : priceDetail[0].maxPrice) * srv[1].count;
+              discountTotal += priceDetail[type].discountedPrice
+                ? priceDetail[type].discountedPrice * srv[1].count
+                : 0;
+              serviceList.push(srv[1]);
+            });
+
+            let isLoyApplied = true;
+            // if (amountTotal > 100) {
+            //   isLoyApplied = true;
+            // }
+
+            this.setState({
+              isLoyaltyAppplied:
+                isLoyApplied & this.state.isLoyaltyAppplied ? true : false,
+              serviceList,
+              // discountTotal,
+              subProducts: [],
+              isSubProduct: false,
+              cartItem,
+              countTotal,
+              amountTotal,
+              grandTotal,
+              isService: true,
+              isLoading: false,
+              isPay: false,
+            });
+
+            this.serviceOrdeCalculation(false, this.state.firstRender);
+
+            if (cartItem?.isCouponApplied) {
+              console.log('CALLLEDDPPPPP');
+              this.onApplyCoupon(
+                cartItem.couponDetails.couponName,
+                cartItem.couponDetails,
+              );
+            }
+          } else if (cartItemLIst[0][1].subProduct) {
+            cartItemLIst.map((prd) => {
+              console.log('PRDDDDDD', prd);
+              var isArray = Array.isArray(prd[1].subProduct.unitSellQuantity);
+              var selectedQty = prd[1].subProduct.selectedQtyIndex || 0;
+              console.log('hell#', selectedQty);
+              countTotal += prd[1].count;
+              // amountTotal =  (prd[1].subProduct.priceDiscounted || prd[1].subProduct.price) * prd[1].count ;
+              amountTotal += !prd[1].subProduct.isFraction
+                ? (prd[1].subProduct.priceDiscounted ||
+                    prd[1].subProduct.price) *
+                  prd[1].count *
+                  prd[1].subProduct.selectedDeliveries
+                : isArray
+                ? priceFormat(
+                    prd[1].subProduct.unitSellQuantity[selectedQty] *
+                      prd[1].subProduct.priceDiscounted,
+                  ) *
+                  prd[1].count *
+                  prd[1].subProduct.selectedDeliveries
+                : priceFormat(
+                    prd[1].subProduct.unitSellQuantity *
+                      prd[1].subProduct.priceDiscounted,
+                  ) *
+                  prd[1].count *
+                  prd[1].subProduct.selectedDeliveries;
+              discountTotal +=
+                prd[1].subProduct.priceDiscount *
+                prd[1].count *
+                prd[1].subProduct.selectedDeliveries;
+              grandTotal +=
+                prd[1].subProduct.price *
+                prd[1].count *
+                prd[1].subProduct.selectedDeliveries;
+
+              subProducts.push(prd[1]);
+
+              // }
+            });
+
+            this.setState(
+              {
+                subProducts,
+                isSubProduct: true,
+                isService: false,
+                cartItem,
+                countTotal,
+                amountTotal,
+                grandTotal,
+                isLoading: false,
+                isPay: false,
+              },
+              () => this.subProductOrderCalculation(),
+            );
+
+            console.log('subProducts => ', subProducts);
+
+            // this.serviceOrdeCalculation(false, this.state.firstRender);
+          }
+        }
+      } else {
+        this.setState({
+          serviceList: [],
+          cartItem: {},
+          grocerList: [],
+          groceryDCproduct: [],
+          groceryStoreProductList: [],
+          subProducts: [],
+          isSubProduct: false,
+          isService: false,
+          isLoading: false,
+          isPay: false,
+        });
+      }
+    });
   }
 
   getUniqueListBy(arr) {
@@ -192,7 +461,7 @@ export default class Search extends Component {
     console.log('service list feature');
     Service.getPopularService().then((response) => {
       if (response.success) {
-        console.log('popular services', response);
+        console.log('popular services search', response);
         this.setState({popluarService: response.data});
       } else {
         console.log('popular service not available');
@@ -324,18 +593,80 @@ export default class Search extends Component {
       </TouchableOpacity>
     );
   }
+  getCurrrentStorePrice(prices) {
+    return prices;
+  }
 
   popService({item}) {
     console.log('POP1', item);
+
+    var isArray = Array.isArray(item?.unitSellQuantity);
+    let isFreeDelivery = item?.tag2 != null ? true : false;
     return (
       <TouchableOpacity
-        style={styles.popServiceListCon}
-        onPress={() => this.onPopServicePress(item._id)}>
-        <View key={item.id} style={styles.popServiceImage}>
-          {/* <AppIcon iconType={IconType.materialIcons} size={30} name="pest-control" color={YELLOW_COLOR}/> */}
-          <Image style={styles.productImg} source={{uri: item.image}} />
-        </View>
-        <AppText style={styles.itemName}>{item.serviceName}</AppText>
+        activeOpacity={0.7}
+        onPress={() => this.onPopServicePress(item._id)}
+        style={{flex: 1, marginHorizontal: 8}}>
+        <CardView style={styles.popServiceListConWrap}>
+          <View style={styles.addBorder}>
+            <Image
+              style={styles.productImgPop}
+              resizeMode="center"
+              source={{
+                uri: item.image,
+              }}
+            />
+          </View>
+
+          <View
+            style={{
+              marginHorizontal: HORIZONTALMARGIN,
+              marginTop: true ? 13 : 4,
+            }}>
+            <AppText
+              numberOfLines={1}
+              adjustSpacing={true}
+              fontType={SF_PRO_DISPLAY_MEDIUM}
+              style={[styles.productNamePop]}>
+              {item?.brand}
+            </AppText>
+            <AppText
+              adjustSpacing={true}
+              fontType={SF_PRO_DISPLAY_MEDIUM}
+              style={[styles.productDecPop, {textTransform: 'capitalize'}]}
+              numberOfLines={2}>
+              {item?.description}
+            </AppText>
+
+            <View style={styles.priceContainer}>
+              <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.price}>
+                ₹{' '}
+                {!item?.isFraction
+                  ? priceFormat(item?.priceDiscounted)
+                  : isArray
+                  ? priceFormat(
+                      item?.unitSellQuantity[selectedQty] *
+                        item?.priceDiscounted,
+                    )
+                  : priceFormat(item?.unitSellQuantity * item?.priceDiscounted)}
+              </AppText>
+              {item.priceDiscount > 0 ? (
+                <AppText
+                  fontType={SF_PRO_DISPLAY_MEDIUM}
+                  style={styles.offerPrice}>
+                  ₹
+                  {!item.isFraction
+                    ? item.price
+                    : isArray
+                    ? priceFormat(
+                        item.unitSellQuantity[selectedQty] * item.price,
+                      )
+                    : priceFormat(item.unitSellQuantity * item.price)}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
+        </CardView>
       </TouchableOpacity>
     );
   }
@@ -410,47 +741,59 @@ export default class Search extends Component {
           <View style={styles.container}>
             {this.state.search === '' && (
               <View>
-                {this.state.recentSearch.length > 0 && (
-                  <>
+                <>
+                  <AppText
+                    style={[styles.title, styles.recentTitle]}
+                    fontType={SF_PRO_DISPLAY_BOLD}>
+                    Recent Searches
+                  </AppText>
+                  <ScrollView
+                    style={styles.recentSearchContainer}
+                    showsVerticalScrollIndicator={false}>
+                    {typeof this.state.recentSearch === 'object' && (
+                      <>{this.renderRecentSearchs(this.state.recentSearch)}</>
+                    )}
+                  </ScrollView>
+                </>
+
+                <FrequentlyBoughtStd
+                  title={'Frequently Bought'}
+                  navigation={this.props.navigation}
+                />
+
+                <AppText
+                  style={{
+                    marginTop: 0,
+                    fontSize: 19,
+                    marginHorizontal: HORIZONTALMARGIN,
+                  }}
+                  fontType={SF_PRO_DISPLAY_BOLD}>
+                  {'Trending Products'}
+                </AppText>
+
+                <GroceryRecommended
+                  data={this.state.popluarEssentials}
+                  cartItem={this.state.cartItem}
+                  handleReRender={this.handleReRender}
+                  hideTitle
+                />
+
+                {/* <View style={styles.popularSrvSection}>
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
                     <AppText
-                      style={[styles.title, styles.recentTitle]}
-                      fontType={SF_PRO_DISPLAY_SEMIBOLD}>
-                      Recent Searches
+                      style={{
+                        fontSize: 19,
+                        marginHorizontal: HORIZONTALMARGIN,
+                      }}
+                      fontType={SF_PRO_DISPLAY_BOLD}>
+                      Trending Services
                     </AppText>
-                    <ScrollView
-                      style={styles.recentSearchContainer}
-                      showsVerticalScrollIndicator={false}>
-                      {typeof this.state.recentSearch === 'object' && (
-                        <>{this.renderRecentSearchs(this.state.recentSearch)}</>
-                      )}
-                    </ScrollView>
-                  </>
-                )}
-
-                <FrequentlyBoughtStd navigation={this.props.navigation} />
-
-                <View style={styles.popularSection}>
-                  <AppText
-                    style={styles.title}
-                    fontType={SF_PRO_DISPLAY_SEMIBOLD}>
-                    Popular Essentials
-                  </AppText>
-                  <FlatList
-                    contentContainerStyle={{paddingRight: HORIZONTALMARGIN}}
-                    style={styles.fltListPopular}
-                    horizontal={true}
-                    data={this.state.popluarEssentials}
-                    showsHorizontalScrollIndicator={false}
-                    renderItem={this.popEsseRenderItem}
-                    keyExtractor={(item) => item._id.toString()}
-                  />
-                </View>
-                <View style={styles.popularSrvSection}>
-                  <AppText
-                    style={styles.title}
-                    fontType={SF_PRO_DISPLAY_SEMIBOLD}>
-                    Popular Services
-                  </AppText>
+                    <Image
+                      source={require('../../../assets/trend.png')}
+                      resizeMode={'contain'}
+                      style={{width: 23, height: 23, marginLeft: -8}}
+                    />
+                  </View>
                   <FlatList
                     style={styles.fltListPopular}
                     horizontal={true}
@@ -459,7 +802,7 @@ export default class Search extends Component {
                     renderItem={this.popService}
                     keyExtractor={(item) => item._id.toString()}
                   />
-                </View>
+                </View> */}
               </View>
             )}
 

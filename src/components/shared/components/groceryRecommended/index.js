@@ -1,6 +1,12 @@
 import moment from 'moment';
 import React, {Component, createRef} from 'react';
-import {DeviceEventEmitter, FlatList, Image, View} from 'react-native';
+import {
+  DeviceEventEmitter,
+  FlatList,
+  Image,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   getCart,
   getDeliverable,
@@ -8,7 +14,7 @@ import {
   setCart,
 } from '../../../../utilities/AppStorage';
 import Service from '../../../../utilities/Service';
-import {AppButton, AppIcon, AppText, CardView, IconType} from '../../../shared';
+import {AppButton, AppText, CardView} from '../../../shared';
 import {AppActionSheet} from '../../AppActionSheet';
 import {
   HORIZONTALMARGIN,
@@ -26,6 +32,7 @@ import {
 import styles from './style';
 
 var pageProps = {};
+var propss;
 class GroceryRecommended extends Component {
   constructor(props) {
     super(props);
@@ -42,6 +49,7 @@ class GroceryRecommended extends Component {
       isCheckingAvailable: false,
     };
     pageProps = props.cartItem;
+    propss = props;
     this.actionSheetRef = createRef();
     this.closeSheet = this.closeSheet.bind(this);
     this.qtySelected = this.qtySelected.bind(this);
@@ -359,96 +367,27 @@ class GroceryRecommended extends Component {
         ? cartItem.selectedQtyIndex
         : item.selectedQtyIndex || 0;
     return (
-      <CardView style={[styles.cardView]}>
-        <View style={styles.itemRecContainer}>
-          <View style={styles.imageCard}>
-            <Image
-              style={[styles.prdImage]}
-              source={{uri: item.image}}
-              resizeMode="contain"
-            />
-            {item.priceDiscount > 0 ? (
-              <AppText
-                fontType={SF_PRO_DISPLAY_MEDIUM}
-                style={[styles.offerText, styles.itemOffer]}>
-                {fromatDiscount((item.priceDiscount / item.price) * 100)}% OFF
-              </AppText>
-            ) : null}
-          </View>
-          <View style={{flex: 1}}>
-            <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={[styles.title]}>
-              {item.brand}
-            </AppText>
-            <AppText
-              fontType={SF_PRO_DISPLAY_MEDIUM}
-              style={styles.prdName}
-              numberOfLines={2}>
-              {item.name}
-            </AppText>
-            {item.isFraction && isArray && item.unitSellQuantity.length > 1 ? (
-              <TouchableOpacity
-                style={styles.dropdownContainer}
-                onPress={() => {
-                  this.onDropDownPress(item, cartItem);
-                }}>
-                <AppText
-                  style={styles.drdText}
-                  fontType={SF_PRO_DISPLAY_MEDIUM}>
-                  {isArray
-                    ? convertGKG(item.unitSellQuantity[selectedQty])
-                    : item.unit}
-                </AppText>
-                <AppIcon
-                  iconType={IconType.materialIcons}
-                  name="keyboard-arrow-down"
-                  size={16}
-                  color={PRIMARY_COLOR}
-                />
-              </TouchableOpacity>
-            ) : (
-              <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.qty}>
-                {item.unit}
-              </AppText>
-            )}
-            <View style={styles.addContainer}>
-              <AppText
-                fontType={SF_PRO_DISPLAY_MEDIUM}
-                style={styles.offerPriceRec}>
-                ₹
-                {!item.isFraction
-                  ? item.priceDiscounted
-                  : isArray
-                  ? priceFormat(
-                      item.unitSellQuantity[selectedQty] * item.priceDiscounted,
-                    )
-                  : priceFormat(item.unitSellQuantity * item.priceDiscounted)}
-              </AppText>
-              {item.priceDiscount > 0 ? (
-                <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.price}>
-                  ₹
-                  {!item.isFraction
-                    ? item.price
-                    : isArray
-                    ? priceFormat(
-                        item.unitSellQuantity[selectedQty] * item.price,
-                      )
-                    : priceFormat(item.unitSellQuantity * item.price)}
-                </AppText>
-              ) : null}
-              {!cartItem ? (
-                <AppButton
-                  text="Add"
-                  style={styles.addButton}
-                  textStyle={styles.btnAdd}
+      <View style={{flex: 1, marginHorizontal: 8}}>
+        <CardView style={styles.recItemCon}>
+          <View style={styles.prodImgContainer}>
+            {!cartItem ? (
+              <>
+                <TouchableOpacity
                   onPress={() => {
-                    if (this.state.outOfDeliverable) {
-                      this.addToCart(item);
-                    }
+                    propss?.onPressTargetScroll
+                      ? propss?.onPressTargetScroll()
+                      : null;
+                    this.addToCart(item);
                   }}
-                  disable={this.state.isCheckingAvailable}
-                  removeDisableStyle={true}
-                />
-              ) : (
+                  style={styles.addWrapper}>
+                  <Image
+                    style={styles.addIcon}
+                    source={require('./../../../../images/addplus.png')}
+                  />
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
                 <View style={styles.addButtonContainer}>
                   <AppButton
                     style={[styles.leftButton]}
@@ -464,7 +403,7 @@ class GroceryRecommended extends Component {
                   />
                   <AppText
                     fontType={SF_PRO_DISPLAY_BOLD}
-                    style={[styles.btnText, styles.cartQty]}>
+                    style={[styles.btnText, styles.qty]}>
                     {cartItem.count}
                   </AppText>
                   <AppButton
@@ -480,11 +419,88 @@ class GroceryRecommended extends Component {
                     removeDisableStyle={true}
                   />
                 </View>
-              )}
+              </>
+            )}
+
+            <View style={styles.addBorder}>
+              <Image
+                style={styles.productImg}
+                resizeMode="center"
+                source={{
+                  uri: item.image,
+                }}
+              />
             </View>
           </View>
-        </View>
-      </CardView>
+
+          <View>
+            <View
+              style={{
+                marginHorizontal: HORIZONTALMARGIN,
+                marginTop: 4,
+              }}>
+              <AppText
+                numberOfLines={1}
+                adjustSpacing={true}
+                fontType={SF_PRO_DISPLAY_MEDIUM}
+                style={[styles.productName]}>
+                {item.brand}
+              </AppText>
+              <AppText
+                adjustSpacing={true}
+                fontType={SF_PRO_DISPLAY_MEDIUM}
+                style={[styles.productDec, {textTransform: 'capitalize'}]}
+                numberOfLines={2}>
+                {item.name}
+              </AppText>
+              <AppText
+                adjustSpacing={true}
+                fontType={SF_PRO_DISPLAY_MEDIUM}
+                style={styles.productName}
+                numberOfLines={2}>
+                {item.unit}
+              </AppText>
+
+              {item.priceDiscount > 0 ? (
+                <AppText
+                  fontType={SF_PRO_DISPLAY_MEDIUM}
+                  style={[styles.offerText, styles.itemOffer]}>
+                  {fromatDiscount((item.priceDiscount / item.price) * 100)}% OFF
+                </AppText>
+              ) : null}
+              <View style={styles.addContainer}>
+                <AppText
+                  fontType={SF_PRO_DISPLAY_MEDIUM}
+                  style={styles.offerPriceRec}>
+                  ₹
+                  {!item.isFraction
+                    ? item.priceDiscounted
+                    : isArray
+                    ? priceFormat(
+                        item.unitSellQuantity[selectedQty] *
+                          item.priceDiscounted,
+                      )
+                    : priceFormat(item.unitSellQuantity * item.priceDiscounted)}
+                </AppText>
+                {item.priceDiscount > 0 ? (
+                  <AppText
+                    fontType={SF_PRO_DISPLAY_MEDIUM}
+                    style={styles.price}>
+                    ₹
+                    {!item.isFraction
+                      ? item.price
+                      : isArray
+                      ? priceFormat(
+                          item.unitSellQuantity[selectedQty] * item.price,
+                        )
+                      : priceFormat(item.unitSellQuantity * item.price)}
+                  </AppText>
+                ) : null}
+              </View>
+            </View>
+          </View>
+        </CardView>
+      </View>
     );
   }
 

@@ -519,9 +519,10 @@ export default StyleSheet.create({
     marginBottom: 1,
   },
   price: {
-    color: '#fa9940',
+    color: '#DB6027',
     fontSize: 15,
-    lineHeight: 20,
+    // lineHeight: 14,
+    letterSpacing: 0.07,
   },
   offerPrice: {
     fontSize: 12,

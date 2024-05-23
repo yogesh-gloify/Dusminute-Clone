@@ -1,9 +1,9 @@
 import {StyleSheet} from 'react-native';
 import {
-  PRIMARY_COLOR,
-  SF_PRO_DISPLAY_SEMIBOLD,
   HORIZONTALMARGIN,
+  PRIMARY_COLOR,
   SF_PRO_DISPLAY_MEDIUM,
+  SF_PRO_DISPLAY_SEMIBOLD,
 } from '../../AppTheme';
 
 export default StyleSheet.create({
@@ -16,17 +16,34 @@ export default StyleSheet.create({
     marginTop: HORIZONTALMARGIN,
   },
   recomandListContainer: {
-    marginTop: 12,
+    marginTop: 0,
     flex: 1,
   },
+  addIcon: {
+    width: 10,
+    height: 10,
+  },
   cardView: {
-    marginTop: 0,
-    paddingBottom: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    marginRight: 12,
-    borderRadius: 8,
-    width: 315,
+    width: 130,
+    height: 230,
+    maxHeight: 350,
+    marginTop: 18,
+    borderTopRightRadius: 0,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 4.65,
+
+    elevation: 6,
+    marginBottom: 10,
   },
   itemRecContainer: {
     flexDirection: 'row',
@@ -62,8 +79,8 @@ export default StyleSheet.create({
   },
   itemOffer: {
     position: 'absolute',
-    top: 0,
-    left: -10,
+    bottom: 0,
+    right: -10,
   },
   prdName: {
     color: PRIMARY_COLOR,
@@ -81,9 +98,16 @@ export default StyleSheet.create({
     color: '#868686',
   },
   qty: {
-    fontSize: 14,
-    color: '#868686',
-    marginTop: 2,
+    lineHeight: 24,
+    letterSpacing: -0.41,
+    color: '#4CAD91',
+    backgroundColor: '#E6F9F3',
+    borderRadius: 0,
+    fontSize: 17,
+    paddingHorizontal: 0,
+    minWidth: 25,
+    textAlign: 'center',
+    paddingTop: 4,
   },
   addContainer: {
     marginTop: 8,
@@ -93,7 +117,7 @@ export default StyleSheet.create({
   offerPriceRec: {
     color: '#DB6027',
     fontSize: 15,
-    lineHeight: 14,
+    // lineHeight: 14,
     letterSpacing: 0.07,
   },
   price: {
@@ -150,17 +174,22 @@ export default StyleSheet.create({
     letterSpacing: -0.41,
     paddingRight: 6,
   },
-
+  // added cart button
   addButtonContainer: {
     borderRadius: 6,
     overflow: 'hidden',
-    position: 'absolute',
+    // position: 'absolute',
     flexDirection: 'row',
-    bottom: 8,
+    // width:80,
+    height: 32,
+    // bottom: 8,
     // left: 8,
-    right: 8,
-    // top:1,
+    // right: 8,
     // justifyContent: 'center',
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    zIndex: 10,
   },
   leftButton: {
     borderRadius: 8,
@@ -195,5 +224,103 @@ export default StyleSheet.create({
     minWidth: 30,
     textAlign: 'center',
     paddingTop: 4,
+  },
+
+  productDec: {
+    fontSize: 15,
+    color: PRIMARY_COLOR,
+    marginTop: Platform.OS == 'ios' ? 1 : 0,
+    letterSpacing: 0.34,
+    marginBottom: 0,
+  },
+  productName: {
+    marginTop: HORIZONTALMARGIN,
+    fontSize: 15,
+    color: '#868686',
+    marginTop: Platform.OS == 'ios' ? 1 : 0,
+    lineHeight: 20,
+    letterSpacing: 0.34,
+    marginBottom: 0,
+  },
+  prdImgContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  productImg: {
+    height: 70,
+    width: 70,
+  },
+  prodImgContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignContent: 'center',
+  },
+  addBorder: {
+    marginTop: 20,
+    borderWidth: 1,
+    borderRadius: 10,
+    borderColor: '#D2D2D2',
+    padding: 10,
+  },
+  btnAdded: {
+    // height:40,
+    width: 150,
+    marginHorizontal: 20,
+    padding: 5,
+    borderRadius: 6,
+    marginTop: 25,
+    bottom: 8,
+    left: 12,
+    right: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 1,
+    backgroundColor: '#7FDFC073',
+    borderColor: '#4CAD90',
+    borderWidth: 1,
+
+    position: 'absolute',
+    marginBottom: 5,
+  },
+  productImgMain: {top: 10, position: 'absolute'},
+
+  recItemCon: {
+    width: 130,
+    height: 230,
+    maxHeight: 350,
+    marginTop: 18,
+    borderTopRightRadius: 0,
+    borderBottomLeftRadius: 15,
+    borderBottomRightRadius: 15,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 4.65,
+
+    elevation: 6,
+    marginBottom: 10,
+
+    // paddingBottom: 46
+  },
+  addWrapper: {
+    right: 10,
+    position: 'absolute',
+    top: 10,
+    zIndex: 1,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    borderColor: '#D2D2D2',
+    borderWidth: 1,
+    padding: 3,
+    width: 22,
+    height: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

@@ -1,62 +1,57 @@
 import React, {Component, createRef} from 'react';
 import {
-  View,
-  ScrollView,
-  FlatList,
-  TouchableOpacity,
-  Image,
-  DeviceEventEmitter,
   AppState,
-  Text,
+  DeviceEventEmitter,
+  FlatList,
+  Image,
   Platform,
-  Alert,
+  ScrollView,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import {
-  MasterView,
-  Header,
-  AppText,
-  LeftActionType,
-  RightActionType,
-  AppSlider,
-  IconType,
-  AppIcon,
-  AppButton,
-  CardView,
-  ServicePopularInSocity,
-  AppActionSheet,
-  logEvent,
-  ANALYTICS,
-  Progressbar,
-  calculateDicount,
-  CustomAlert,
-  CART_CHANGE,
-  bannerType,
-  CustomInfoPopup,
-} from '../shared';
-import styles from './style';
 import Collapsible from 'react-native-collapsible';
+import Toast from 'react-native-easy-toast';
 import {
-  TOUCHABLE_ACTIVE_OPACITY,
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  SF_PRO_DISPLAY_MEDIUM,
-  PRIMARY_COLOR,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  HORIZONTALMARGIN,
-  PRODUC_COLOR,
-} from '../shared/AppTheme';
+  clearCart,
+  getCart,
+  getDeliverable,
+  getUser,
+  setBanner,
+  setCart,
+} from '../../utilities/AppStorage';
 import Service from '../../utilities/Service';
 import {
-  setBanner,
-  getCart,
-  setCart,
-  clearCart,
-  getUser,
-  getDeliverable,
-} from '../../utilities/AppStorage';
+  ANALYTICS,
+  AppActionSheet,
+  AppButton,
+  AppIcon,
+  AppSlider,
+  AppText,
+  CART_CHANGE,
+  CardView,
+  CustomAlert,
+  CustomInfoPopup,
+  Header,
+  IconType,
+  LeftActionType,
+  MasterView,
+  Progressbar,
+  RightActionType,
+  ServicePopularInSocity,
+  calculateDicount,
+  logEvent,
+} from '../shared';
+import {
+  HORIZONTALMARGIN,
+  PRIMARY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  TOUCHABLE_ACTIVE_OPACITY,
+} from '../shared/AppTheme';
 import CardSnakbar from '../shared/components/cardSnakbar';
-import Toast, {DURATION} from 'react-native-easy-toast';
-import normalize from '../shared/Normalize';
+import styles from './style';
 const serviceItem = [
   {
     id: 1,
@@ -418,12 +413,22 @@ export default class ServiceList extends Component {
     var cartItem = this.state.cartItem;
     if (cartItem.items && Object.keys(cartItem.items).length > 0) {
       var cartEntries = Object.entries(cartItem.items);
+      console.log('====================================');
+      console.log('cartEntriesWWW', cartEntries[0]);
+      console.log('====================================');
       if (cartEntries[0][1].product) {
+        //replace product to cart // check cart value [isProduct/isSevices]
+        this.setState({alertVisible: true, replaceItem: item});
+      }
+      if (
+        cartEntries[0][1].product?.vendorId !== item?.vendorId &&
+        this.props.pageProps !== undefined
+      ) {
         //replace product to cart // check cart value [isProduct/isSevices]
         this.setState({alertVisible: true, replaceItem: item});
       } else {
         cartItem.items[item.service._id] = newCartItem;
-        console.log('CARTTTTTTT1111', cartItem);
+        console.log('CARTTTTTTT1111www', cartItem);
         setCart(cartItem);
         this.setState({cartItem}, () => {
           this.cartChange();

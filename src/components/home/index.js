@@ -1,86 +1,71 @@
-import React, {Component, useContext} from 'react';
+import messaging from '@react-native-firebase/messaging';
+import React, {Component} from 'react';
 import {
-  View,
-  Image,
-  FlatList,
+  Alert,
+  AppState,
   BackHandler,
+  DeviceEventEmitter,
+  FlatList,
+  Image,
+  Modal,
+  Platform,
   ScrollView,
   TouchableOpacity,
-  DeviceEventEmitter,
-  Alert,
-  Platform,
-  AppState,
-  Modal,
-  Linking,
-  TouchableWithoutFeedback,
-  Text,
+  View,
 } from 'react-native';
+import Service, {enums} from '../../utilities/Service';
 import {
-  MasterView,
-  AppText,
-  Header,
-  CardView,
-  AppAlert,
-  AppButton,
+  ANALYTICS,
   AppIcon,
+  AppProgressModal,
   AppSlider,
-  ServicePopularInSocity,
+  AppText,
+  CardView,
+  FrequentlyBought,
+  Header,
+  MasterView,
   PopuplarInSocity,
   Progressbar,
-  sectionLocation,
-  sectionTitle,
   Recommendations,
   Subscriptions,
-  ANALYTICS,
   logEvent,
-  AppProgressModal,
-  FrequentlyBought,
+  sectionLocation,
+  sectionTitle,
 } from '../shared';
-import TimeIcon from './../../images/icons/time.svg';
 import {
-  LeftActionType,
-  RightActionType,
-  IconType,
-  RECOMMENDATIONS,
-  COMMUNITY_CHANGE,
-  bannerType,
-} from '../shared/SharedType';
-import styles from './style';
-import {
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  TOUCHABLE_ACTIVE_OPACITY,
-  SF_PRO_DISPLAY_MEDIUM,
-  SECONDRY_COLOR,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  PRIMARY_COLOR,
   HORIZONTALMARGIN,
-  DIVIDER_COLOR,
+  PRIMARY_COLOR,
+  SECONDRY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  SF_PRO_DISPLAY_SEMIBOLD,
+  TOUCHABLE_ACTIVE_OPACITY,
   YELLOW_COLOR,
 } from '../shared/AppTheme';
-import AppIntroSlider from 'react-native-app-intro-slider';
-import Service, {enums} from '../../utilities/Service';
-import messaging from '@react-native-firebase/messaging';
-
 import {
+  COMMUNITY_CHANGE,
+  IconType,
+  LeftActionType,
+  RightActionType,
+} from '../shared/SharedType';
+import TimeIcon from './../../images/icons/time.svg';
+import styles from './style';
+
+import moment from 'moment';
+import Slider from 'react-native-slider';
+import {
+  getFCM,
+  getFCMRefrehCount,
   getUser,
   setBanner,
-  setCart,
-  getFCM,
   setDeliverable,
-  setFCMRefreshCount,
-  getFCMRefrehCount,
-  clearFCMRefresh,
   setFCM,
+  setFCMRefreshCount,
 } from '../../utilities/AppStorage';
 import CardSnakbar from '../shared/components/cardSnakbar';
-import Slider from 'react-native-slider';
-import moment from 'moment';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import AppContext from '../contexts/AppContext';
 import {fcmListner} from '../../utilities/fcm';
-import {TextInput} from 'react-native-gesture-handler';
 import {SuggestProduct} from '../shared/components/suggestProduct';
 
 const gridData = [{key: 'One'}, {key: 'Two'}, {key: 'Three'}, {key: 'Four'}];
@@ -463,6 +448,7 @@ class Home extends Component {
     console.log('WWWWWWW', this.state.homeDeatil);
     this.state.homeDeatil.map((list, index) => {
       console.log('list.sectionTitle', list.sectionTitle);
+      console.log('listLISTTT', list);
       if (list.sectionLocation == sectionLocation.retailHomepage) {
         if (
           (list.tile != null && list.tilePerRow == 1) ||
@@ -473,7 +459,7 @@ class Home extends Component {
         } else if (list.sort == 3) {
           pageItems.push(this.subRenderItemView(index));
           pageRenderIndex++;
-        } else if (list.sectionTitle == sectionTitle.popularInYourSociety) {
+        } else if (list.sectionTitle == sectionTitle.gotoProducts) {
           //frequently bought products
           pageItems.push(this.subFrequentBoughtProductsView(index));
           pageRenderIndex++;

@@ -1,80 +1,78 @@
-import React, {useEffect, useState, useContext} from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
+import React, {useEffect, useState} from 'react';
+import {Alert, DeviceEventEmitter, Linking, Platform} from 'react-native';
 import SplashScreen from 'react-native-splash-screen';
-import {DeviceEventEmitter, Alert, Linking, Platform} from 'react-native';
 
-import MainTabs from '../navigations/MainTabs';
 import LaunchScreen from '../LaunchScreen/LaunchScreen';
 import Walkthrough1 from '../intro/Walkthrough1';
+import MainTabs from '../navigations/MainTabs';
+import SelectSociety from '../selectSociety';
 import SignIn from '../signin';
 import VerifyOTP from '../verifyOtp';
-import SelectSociety from '../selectSociety';
 
-import SelectLocation from '../selectLocation';
-import SelectCommunity from '../selectCommunity';
-import SignUp from '../signup/signupView/signUp';
-import SignUpLogin from '../signup';
-import Qr from '../qr';
-import Grocery from '../grocery';
-import Search from '../search';
-import SearchProductList from '../productList/searchProductList';
-import ViewAll from '../productList/viewAll';
-import FruitsVegetables from '../essentials/fruitsVegetable';
-import ProductList from '../productList';
-import ServiceList from '../servicesList';
-import ServiceDetail from '../serviceDetail';
-import MedicineDeLivery from '../medicineDelivery';
+import Faq from '../FAQ';
+import AboutUs from '../aboutUs';
 import Cart from '../cart';
 import CouponCode from '../couponCode';
-import OrderSuccess from '../orderSuccess';
-import PaymentFail from '../paymentFail';
 import EditUser from '../editUser';
 import ClaimLoyalty from '../editUser/ClaimLoyalty';
-import OldServiceOrders from '../services/OldServices';
-import Orders from '../orders';
-import ReferScreen from '../refer';
-import HelpCenter from '../helpCenter';
-import NeedHelp from '../needHelp';
-import Faq from '../FAQ';
-import Events from '../events';
+import FruitsVegetables from '../essentials/fruitsVegetable';
 import EventDetails from '../eventDetail';
-import TowerFlatSelection from '../shared/components/towerFlat';
-import SectionScreen from '../sectionScreen';
-import Payment from '../paymnet';
-import EventSlotSelection from '../eventSlotSelection';
 import EventPayment from '../eventPayment';
-import MoveInOut from '../moveInOut';
+import EventSlotSelection from '../eventSlotSelection';
 import ForgotPassword from '../forgotPass';
-import ServiceSection from '../serviceSection';
+import Grocery from '../grocery';
+import HelpCenter from '../helpCenter';
+import LiveCart from '../livecart';
 import MarketPlace from '../marketPlace';
+import MedicineDeLivery from '../medicineDelivery';
+import MoveInOut from '../moveInOut';
+import NeedHelp from '../needHelp';
+import OrderHistory from '../orderHistory/OrderHistory';
+import SetVacation from '../orderHistory/SetVacation';
+import OrderSuccess from '../orderSuccess';
+import Orders from '../orders';
+import PaymentFail from '../paymentFail';
+import Payment from '../paymnet';
+import ProductList from '../productList';
+import SearchProductList from '../productList/searchProductList';
+import ViewAll from '../productList/viewAll';
+import Qr from '../qr';
+import Ratings from '../ratings';
+import ReferScreen from '../refer';
+import Search from '../search';
+import SectionScreen from '../sectionScreen';
+import SelectCommunity from '../selectCommunity';
+import SelectLocation from '../selectLocation';
+import ServiceDetail from '../serviceDetail';
 import ServiceSearch from '../serviceSearch';
-import AboutUs from '../aboutUs';
+import ServiceSection from '../serviceSection';
+import OldServiceOrders from '../services/OldServices';
+import ServiceList from '../servicesList';
+import TowerFlatSelection from '../shared/components/towerFlat';
+import SignUpLogin from '../signup';
+import SignUp from '../signup/signupView/signUp';
 import Wallet from '../wallet';
 import LoyaltyClaimSubmit from '../wallet/LoyaltyClaimSubmit';
-import LiveCart from '../livecart';
 import Rewards from './../rewards';
 import RewardDetails from './../rewards/rewardDetails';
 import Subscription from './../subscription';
 import CreateSubscription from './../subscription/CreateSubscription';
 import EditSubscription from './../subscription/EditSubscription';
-import SubribeOrderSuccess from './../subscription/SubribeOrderSuccess';
 import ManageSubscription from './../subscription/ManageSubscription';
-import OrderHistory from '../orderHistory/OrderHistory';
-import SetVacation from '../orderHistory/SetVacation';
-import Ratings from '../ratings';
+import SubribeOrderSuccess from './../subscription/SubribeOrderSuccess';
 
 import Service from '../../utilities/Service';
 
-import {OtherCommumity, isNonRetail, COMMUNITY_CHANGE} from '../shared';
 import {getUser} from '../../utilities/AppStorage';
+import {COMMUNITY_CHANGE} from '../shared';
 
 // Screens
-import ScanQRScreen from '../screens/ScanQRScreen';
 import DMOrderHistoryScreen from '../screens/DmOrderHistoryScreen';
+import ScanQRScreen from '../screens/ScanQRScreen';
 
 // AppContext
 import AppContext from '../contexts/AppContext';
-import MySubscriptions from '../subscription/MySubscriptions';
 
 // const AuthStack = createStackNavigator()
 
@@ -130,6 +128,17 @@ function AppContainer() {
         global.community = user.communityId.name;
         global.isNonRetail = user.communityId.nonRetail;
         global.isNiflr = user.communityId.niflr;
+
+        await getUserDetailsAndStore(user?._id);
+      }
+    });
+  };
+
+  const getUserDetailsAndStore = async (userId) => {
+    Service.getUserDetail({userId}).then((response) => {
+      if (response.success) {
+        var user = response.data.user;
+        setCurrentUser(user);
       }
     });
   };

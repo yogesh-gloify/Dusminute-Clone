@@ -1,61 +1,33 @@
-import React, {Component, createRef, useState} from 'react';
+import React, {useState} from 'react';
 import {
-  View,
-  TouchableOpacity,
   FlatList,
   Image,
   ScrollView,
-  DeviceEventEmitter,
-  Dimensions,
-  AppState,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import {
-  MasterView,
-  AppText,
-  Header,
-  LeftActionType,
-  RightActionType,
   AppButton,
-  AppSlider,
-  fromatDiscount,
-  CART_CHANGE,
-  Progressbar,
-  convertKg,
-  logEvent,
-  ANALYTICS,
-  CustomAlert,
   AppIcon,
-  convertGKG,
+  AppText,
+  CardView,
   IconType,
   priceFormat,
-  AppActionSheet,
-  OutOfStockAlert,
-  bannerType,
-  CardView,
 } from '../..';
 import styles from './style';
 
-import {
-  setCart,
-  getCart,
-  clearCart,
-  getUser,
-  getDeliverable,
-} from '../../../../utilities/AppStorage';
+import * as Progress from 'react-native-progress';
 import ViewOverflow from 'react-native-view-overflow';
+import {getUser} from '../../../../utilities/AppStorage';
+import Service from '../../../../utilities/Service';
 import {
   HORIZONTALMARGIN,
   SF_PRO_DISPLAY,
-  TOUCHABLE_ACTIVE_OPACITY,
   SF_PRO_DISPLAY_BOLD,
   SF_PRO_DISPLAY_MEDIUM,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  PRIMARY_COLOR,
 } from '../../AppTheme';
 import {calculateDicount} from '../../SharedType';
 import style from './style';
-import * as Progress from 'react-native-progress';
-import Service from '../../../../utilities/Service';
 
 const fruitsVeg = [
   {id: 1, name: 'Fruits'},

@@ -1,11 +1,9 @@
-import React, {Component, createRef} from 'react';
-import {View, Image} from 'react-native';
+import React, {Component} from 'react';
+import {Image, View} from 'react-native';
 import {AppText, CardView} from '../../../shared';
-import styles from './style';
-import {SF_PRO_DISPLAY_MEDIUM, SF_PRO_DISPLAY_SEMIBOLD} from '../../AppTheme';
-import {AppIcon} from '../../AppIcon';
-import {IconType, PopularServices} from '../../SharedType';
+import {SF_PRO_DISPLAY_MEDIUM} from '../../AppTheme';
 import {AppButton} from '../../buttons/AppButton';
+import styles from './style';
 
 var pageProps = {};
 class ServicePopularInSocity extends Component {
@@ -16,9 +14,9 @@ class ServicePopularInSocity extends Component {
   }
 
   bookNow(serviceId) {
-    this.props.navigation.push('ServiceSearch',{
-      serviceId : serviceId
-    })
+    this.props.navigation.push('ServiceSearch', {
+      serviceId: serviceId,
+    });
     // this.props.navigation.push('ServiceDetail', {
     //   service: item,
     //   user: pageProps.user,
@@ -32,12 +30,10 @@ class ServicePopularInSocity extends Component {
           Popular in your society
         </AppText>
         {pageProps.data.map((tile, index) => (
-          
           <View key={index} style={styles.popItem}>
-        
-            <Image 
-            source={{uri:tile.serviceIcon}}
-              style={{height:30,width:30}}
+            <Image
+              source={{uri: tile.serviceIcon}}
+              style={{height: 30, width: 30}}
             />
             <AppText fontType={SF_PRO_DISPLAY_MEDIUM} style={styles.itemText}>
               {tile.serviceName}
@@ -51,7 +47,7 @@ class ServicePopularInSocity extends Component {
           </View>
         ))}
       </CardView>
-    ) 
+    );
   }
 }
 

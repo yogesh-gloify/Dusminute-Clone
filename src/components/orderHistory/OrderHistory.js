@@ -1,79 +1,66 @@
+import moment from 'moment';
 import React, {Component} from 'react';
 import {
-  View,
+  AppState,
+  DeviceEventEmitter,
+  FlatList,
+  Image,
+  Modal,
   ScrollView,
   TouchableOpacity,
-  FlatList,
-  Modal,
-  DeviceEventEmitter,
-  AppState,
-  Image,
-  Text,
-  Platform,
-  RefreshControl,
-  ActivityIndicator,
+  View,
 } from 'react-native';
 import Popover from 'react-native-popover-view';
+import Slider from 'react-native-slider';
+import SubTime from '../../images/icons/subTime.svg';
 import {
-  MasterView,
-  Header,
-  AppText,
-  AppButton,
-  AppIcon,
-  IconType,
-  Progressbar,
-  logEvent,
-  ANALYTICS,
-  COMMUNITY_CHANGE,
-  CustomAlert,
-  CART_CHANGE,
-  LeftActionType,
-  RightActionType,
-} from '../shared';
-import styles from './../profile/style';
-import {
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  SF_PRO_DISPLAY_SEMIBOLD,
-  HORIZONTALMARGIN,
-  SF_PRO_DISPLAY_MEDIUM,
-  SECONDRY_COLOR,
-  PRODUC_COLOR,
-  PRIMARY_COLOR,
-  TOUCHABLE_ACTIVE_OPACITY,
-  YELLOW_COLOR,
-} from '../shared/AppTheme';
-import {
-  getUser,
-  setUser,
   clearAsync,
+  getUser,
   setCart,
-  getCart,
+  setUser,
 } from '../../utilities/AppStorage';
 import Service, {enums} from '../../utilities/Service';
-import Slider from 'react-native-slider';
-import moment from 'moment';
-import HelpCenter from '../../images/helpcenter.svg';
-import SubIcon from '../../images/icons/sub.svg';
-import WalletIcon from '../../images/icons/wallet.svg';
-import SubTime from '../../images/icons/subTime.svg';
+import {
+  ANALYTICS,
+  AppIcon,
+  AppText,
+  CART_CHANGE,
+  COMMUNITY_CHANGE,
+  CustomAlert,
+  Header,
+  IconType,
+  LeftActionType,
+  MasterView,
+  Progressbar,
+  RightActionType,
+  logEvent,
+} from '../shared';
+import {
+  HORIZONTALMARGIN,
+  PRIMARY_COLOR,
+  PRODUC_COLOR,
+  SECONDRY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  SF_PRO_DISPLAY_SEMIBOLD,
+} from '../shared/AppTheme';
+import styles from './../profile/style';
 
-import Refer from '../../images/refer.svg';
+import {Rating} from '@kolking/react-native-rating';
 import Collapsible from 'react-native-collapsible';
-import style from '../shared/header/style';
-import normalize from '../shared/Normalize';
 import withContext from '../hocs/withContext';
+import style from '../shared/header/style';
 import {
   DateTitle,
   GroceryBadge,
+  ModifiedOrderStmt,
   NoOrderCard,
-  VacationCard,
   ServiceBadge,
   SortTitles,
   SubBadge,
-  ModifiedOrderStmt,
+  VacationCard,
 } from './HistoryComponent';
-import {Rating} from '@kolking/react-native-rating';
 
 var displayProduct = 2;
 var pageProps = {};
@@ -1496,6 +1483,27 @@ class Profile extends Component {
                               </View>
                             )}
 
+                          {Math.round(
+                            order.cartrequest?.handlingCharges,
+                          ).toFixed() > 0 && (
+                            <View style={styles.orderItemInnerList}>
+                              <AppText
+                                fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                                style={[styles.prdName, styles.discount]}>
+                                Handling Charges
+                              </AppText>
+                              <AppText
+                                fontType={SF_PRO_DISPLAY}
+                                style={[styles.prdName, styles.discount]}>
+                                {' '}
+                                ₹{' '}
+                                {Math.round(
+                                  order.cartrequest.handlingCharges,
+                                ).toFixed()}
+                              </AppText>
+                            </View>
+                          )}
+
                           <View style={styles.orderItemInnerList}>
                             <AppText
                               fontType={SF_PRO_DISPLAY_SEMIBOLD}
@@ -2159,6 +2167,27 @@ class Profile extends Component {
                                 </AppText>
                               </View>
                             )}
+
+                          {Math.round(
+                            order.cartrequest?.handlingCharges,
+                          ).toFixed() > 0 && (
+                            <View style={styles.orderItemInnerList}>
+                              <AppText
+                                fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                                style={[styles.prdName, styles.discount]}>
+                                Handling Charges
+                              </AppText>
+                              <AppText
+                                fontType={SF_PRO_DISPLAY}
+                                style={[styles.prdName, styles.discount]}>
+                                {' '}
+                                ₹{' '}
+                                {Math.round(
+                                  order.cartrequest.handlingCharges,
+                                ).toFixed()}
+                              </AppText>
+                            </View>
+                          )}
 
                           <View style={styles.orderItemInnerList}>
                             <AppText
@@ -3072,6 +3101,26 @@ class Profile extends Component {
                               </View>
                             )}
 
+                          {Math.round(
+                            order.cartrequest?.handlingCharges,
+                          ).toFixed() > 0 && (
+                            <View style={styles.orderItemInnerList}>
+                              <AppText
+                                fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                                style={[styles.prdName, styles.discount]}>
+                                Handling Charges
+                              </AppText>
+                              <AppText
+                                fontType={SF_PRO_DISPLAY}
+                                style={[styles.prdName, styles.discount]}>
+                                {' '}
+                                ₹{' '}
+                                {Math.round(
+                                  order.cartrequest.handlingCharges,
+                                ).toFixed()}
+                              </AppText>
+                            </View>
+                          )}
                           <View style={styles.orderItemInnerList}>
                             <AppText
                               fontType={SF_PRO_DISPLAY_SEMIBOLD}
@@ -3743,6 +3792,27 @@ class Profile extends Component {
                                 </AppText>
                               </View>
                             )}
+
+                          {Math.round(
+                            order.cartrequest?.handlingCharges,
+                          ).toFixed() > 0 && (
+                            <View style={styles.orderItemInnerList}>
+                              <AppText
+                                fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                                style={[styles.prdName, styles.discount]}>
+                                Handling Charges
+                              </AppText>
+                              <AppText
+                                fontType={SF_PRO_DISPLAY}
+                                style={[styles.prdName, styles.discount]}>
+                                {' '}
+                                ₹{' '}
+                                {Math.round(
+                                  order.cartrequest.handlingCharges,
+                                ).toFixed()}
+                              </AppText>
+                            </View>
+                          )}
 
                           <View style={styles.orderItemInnerList}>
                             <AppText
@@ -5249,6 +5319,27 @@ class Profile extends Component {
                             </View>
                           )}
 
+                        {Math.round(
+                          order.cartrequest?.handlingCharges,
+                        ).toFixed() > 0 && (
+                          <View style={styles.orderItemInnerList}>
+                            <AppText
+                              fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                              style={[styles.prdName, styles.discount]}>
+                              Handling Charges
+                            </AppText>
+                            <AppText
+                              fontType={SF_PRO_DISPLAY}
+                              style={[styles.prdName, styles.discount]}>
+                              {' '}
+                              ₹{' '}
+                              {Math.round(
+                                order.cartrequest.handlingCharges,
+                              ).toFixed()}
+                            </AppText>
+                          </View>
+                        )}
+
                         <View style={styles.orderItemInnerList}>
                           <AppText
                             fontType={SF_PRO_DISPLAY_SEMIBOLD}
@@ -5908,6 +5999,27 @@ class Profile extends Component {
                               </AppText>
                             </View>
                           )}
+
+                        {Math.round(
+                          order.cartrequest?.handlingCharges,
+                        ).toFixed() > 0 && (
+                          <View style={styles.orderItemInnerList}>
+                            <AppText
+                              fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                              style={[styles.prdName, styles.discount]}>
+                              Handling Charges
+                            </AppText>
+                            <AppText
+                              fontType={SF_PRO_DISPLAY}
+                              style={[styles.prdName, styles.discount]}>
+                              {' '}
+                              ₹{' '}
+                              {Math.round(
+                                order.cartrequest.handlingCharges,
+                              ).toFixed()}
+                            </AppText>
+                          </View>
+                        )}
 
                         <View style={styles.orderItemInnerList}>
                           <AppText
@@ -6777,6 +6889,26 @@ class Profile extends Component {
                         </View>
                       )}
 
+                    {Math.round(order.cartrequest?.handlingCharges).toFixed() >
+                      0 && (
+                      <View style={styles.orderItemInnerList}>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                          style={[styles.prdName, styles.discount]}>
+                          Handling Charges
+                        </AppText>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY}
+                          style={[styles.prdName, styles.discount]}>
+                          {' '}
+                          ₹{' '}
+                          {Math.round(
+                            order.cartrequest.handlingCharges,
+                          ).toFixed()}
+                        </AppText>
+                      </View>
+                    )}
+
                     <View style={styles.orderItemInnerList}>
                       <AppText
                         fontType={SF_PRO_DISPLAY_SEMIBOLD}
@@ -7397,6 +7529,26 @@ class Profile extends Component {
                           </AppText>
                         </View>
                       )}
+
+                    {Math.round(order.cartrequest?.handlingCharges).toFixed() >
+                      0 && (
+                      <View style={styles.orderItemInnerList}>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY_SEMIBOLD}
+                          style={[styles.prdName, styles.discount]}>
+                          Handling Charges
+                        </AppText>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY}
+                          style={[styles.prdName, styles.discount]}>
+                          {' '}
+                          ₹{' '}
+                          {Math.round(
+                            order.cartrequest.handlingCharges,
+                          ).toFixed()}
+                        </AppText>
+                      </View>
+                    )}
 
                     <View style={styles.orderItemInnerList}>
                       <AppText

@@ -1,40 +1,38 @@
 import React, {Component, createRef} from 'react';
 import {
-  View,
+  Animated,
+  Dimensions,
   FlatList,
   Image,
-  TouchableOpacity,
-  Animated,
   ScrollView,
-  Dimensions,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import defaultImage from '../../images/launchlogo.png';
+import {getUser} from '../../utilities/AppStorage';
+import Service from '../../utilities/Service';
 import {
-  MasterView,
-  Header,
+  ANALYTICS,
   AppText,
+  Header,
   LeftActionType,
-  RightActionType,
+  MasterView,
+  POPULARINYOURSOCIETY,
   ProductListView,
   Progressbar,
-  ANALYTICS,
-  logEvent,
   RECOMMENDATIONS,
-  VENDORPRODUCTS,
-  POPULARINYOURSOCIETY,
+  RightActionType,
+  logEvent,
 } from '../shared';
-import styles from './style';
 import {
   HORIZONTALMARGIN,
-  SF_PRO_DISPLAY,
-  TOUCHABLE_ACTIVE_OPACITY,
-  SF_PRO_DISPLAY_MEDIUM,
   PRIMARY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_MEDIUM,
+  TOUCHABLE_ACTIVE_OPACITY,
 } from '../shared/AppTheme';
-import Service from '../../utilities/Service';
-import analytics from '@react-native-firebase/analytics';
 import CardSnakbar from '../shared/components/cardSnakbar';
-import {getUser} from '../../utilities/AppStorage';
-import defaultImage from '../../images/launchlogo.png';
+import styles from './style';
 const dafaultImageUri = Image.resolveAssetSource(defaultImage).uri;
 const {width} = Dimensions.get('window');
 var pageProps = {};
@@ -247,7 +245,7 @@ export default class ProductList extends Component {
     this.flatListRef.scrollToIndex({animated: true, index: index});
     this.setState(
       {
-        activeCateName: item.name,
+        activeCateName: item?.name,
         isLoading: true,
       },
       () => {
@@ -270,17 +268,17 @@ export default class ProductList extends Component {
         <View
           style={[
             styles.catItemView,
-            item.name == this.state.activeCateName ? styles.activeCat : null,
+            item?.name == this.state.activeCateName ? styles.activeCat : null,
           ]}>
           <AppText
             style={[
               styles.cartName,
-              item.name == this.state.activeCateName
+              item?.name == this.state.activeCateName
                 ? {color: '#0C7D63'}
                 : null,
             ]}
             fontType={SF_PRO_DISPLAY_MEDIUM}>
-            {item.name}
+            {item?.name}
           </AppText>
         </View>
       </TouchableOpacity>
@@ -331,7 +329,7 @@ export default class ProductList extends Component {
                     renderItem={({item, index}) =>
                       this.saleCategoryRenderItem(item, index)
                     }
-                    keyExtractor={(item) => item._id.toString()}
+                    keyExtractor={(item) => item?._id?.toString()}
                     initialScrollIndex={this.state.activeindex}
                     onScrollToIndexFailed={(info) => {
                       const wait = new Promise((resolve) =>

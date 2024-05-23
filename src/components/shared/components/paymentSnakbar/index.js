@@ -1,15 +1,11 @@
 import React, {Component} from 'react';
-import {View, TouchableOpacity, DeviceEventEmitter, Alert} from 'react-native';
-import styles from './style';
-import {AppIcon, AppText, IconType, priceFormat} from '../../../shared';
-import {
-  SF_PRO_DISPLAY_MEDIUM,
-  SF_PRO_DISPLAY,
-  TOUCHABLE_ACTIVE_OPACITY,
-} from '../../AppTheme';
+import {DeviceEventEmitter, TouchableOpacity, View} from 'react-native';
+import Toast from 'react-native-easy-toast';
 import {getCart} from '../../../../utilities/AppStorage';
+import {AppIcon, AppText, IconType, priceFormat} from '../../../shared';
+import {SF_PRO_DISPLAY, SF_PRO_DISPLAY_MEDIUM} from '../../AppTheme';
 import {CART_CHANGE} from '../../SharedType';
-import Toast, {DURATION} from 'react-native-easy-toast';
+import styles from './style';
 
 var pageProps = {};
 var disableOpacity = 0.5;
@@ -126,13 +122,13 @@ export default class PaymentSnakbar extends Component {
   // }
 
   onPayPress() {
-    // var cartTotal = Math.round(
-    //   this.state.amountTotal +
-    //     this.state.deliveryCharges -
-    //     this.state.discountTotal -
-    //     this.state.outOfStockProductTotal,
-    // );
-    var cartTotal = Math.round(this.state.amountTotal);
+    var cartTotal = Math.round(
+      this.state.amountTotal +
+        this.state.deliveryCharges -
+        this.state.discountTotal -
+        this.state.outOfStockProductTotal,
+    );
+    // var cartTotal = Math.round(this.state.amountTotal);
     var isPaying;
     if (this.state.isService) {
       isPaying = false;

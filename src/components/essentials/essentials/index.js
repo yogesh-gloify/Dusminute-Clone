@@ -1,58 +1,47 @@
 import React, {Component, createRef} from 'react';
 import {
-  View,
+  Animated,
+  AppState,
+  DeviceEventEmitter,
   FlatList,
   Image,
-  Animated,
   ScrollView,
   TouchableOpacity,
-  DeviceEventEmitter,
-  AppState,
+  View,
 } from 'react-native';
 import {
-  MasterView,
-  Header,
-  AppText,
-  CardView,
-  AppIcon,
   AppSlider,
+  AppText,
+  Header,
+  MasterView,
   Progressbar,
 } from '../../shared';
 import {
-  LeftActionType,
-  RightActionType,
-  IconType,
-  logEvent,
-  ANALYTICS,
-  COMMUNITY_CHANGE,
-  bannerType,
-} from '../../shared/SharedType';
-import styles from './style';
-import {
-  YELLOW_COLOR,
-  SECONDRY_COLOR,
-  HORIZONTALMARGIN,
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  TOUCHABLE_ACTIVE_OPACITY,
-  PRIMARY_COLOR,
-  SF_PRO_DISPLAY_MEDIUM,
   GRADIENT_PRIMARY,
   GRADIENT_TRANS,
+  PRIMARY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  TOUCHABLE_ACTIVE_OPACITY,
+  YELLOW_COLOR,
 } from '../../shared/AppTheme';
-import {SliderBox} from 'react-native-image-slider-box';
-// import LinearGradient from 'react-native-linear-gradient';
-import Collapsible from 'react-native-collapsible';
-import Service from '../../../utilities/Service';
-import defaultImage from '../../../images/launchlogo.png';
-import {getUser, getBanner, setBanner} from '../../../utilities/AppStorage';
-import CardSnakbar from '../../shared/components/cardSnakbar';
-import LinearGradient from 'react-native-linear-gradient';
-
 import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+  ANALYTICS,
+  COMMUNITY_CHANGE,
+  LeftActionType,
+  RightActionType,
+  logEvent,
+} from '../../shared/SharedType';
+import styles from './style';
+// import LinearGradient from 'react-native-linear-gradient';
+import LinearGradient from 'react-native-linear-gradient';
+import defaultImage from '../../../images/launchlogo.png';
+import {getUser} from '../../../utilities/AppStorage';
+import Service from '../../../utilities/Service';
+import CardSnakbar from '../../shared/components/cardSnakbar';
+
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 const dafaultImageUri = Image.resolveAssetSource(defaultImage).uri;
 const scrollY = new Animated.Value(0);
 export default class Essentials extends Component {
@@ -67,6 +56,8 @@ export default class Essentials extends Component {
       user: {},
       isLoading: true,
       activeindex: 0,
+      specialCats: [],
+      regularCats: [],
     };
     this.fruitsOrVegRenderItem = this.fruitsOrVegRenderItem.bind(this);
     this.expandList = this.expandList.bind(this);
@@ -79,6 +70,7 @@ export default class Essentials extends Component {
   componentDidMount() {
     logEvent(ANALYTICS.Essentials, ANALYTICS.Essentials);
     this.initPage();
+
     this.changeCommunity = DeviceEventEmitter.addListener(
       COMMUNITY_CHANGE,
       this.onChangeCommunity.bind(this),
@@ -110,7 +102,7 @@ export default class Essentials extends Component {
     });
     //TOP banner
     let params = {
-      screenType: 'services',
+      screenType: 'essentials',
     };
 
     Service.publishBannerList(params).then((response) => {
@@ -148,11 +140,35 @@ export default class Essentials extends Component {
     this.initPage();
   }
 
+  extractAndRemove(array, count) {
+    if (count >= array.length) {
+      return array;
+    }
+
+    const extracted = array.slice(0, count);
+    array.splice(0, count);
+    return extracted;
+  }
+
   getCategory() {
     var search = this.state.search;
     Service.getCatgories({search}).then((response) => {
       if (response.success) {
-        this.setState({grocery: response.data, isLoading: false});
+        const normalCategories = [...response.data];
+        normalCategories.splice(0, 2);
+
+        const specialCategories = this.extractAndRemove(response.data, 2);
+
+        console.log('====================================');
+        console.log('specialCategoriesww', specialCategories);
+        console.log('====================================');
+
+        this.setState({
+          grocery: response.data,
+          isLoading: false,
+          regularCats: normalCategories,
+          specialCats: specialCategories,
+        });
       }
     });
   }
@@ -231,7 +247,7 @@ export default class Essentials extends Component {
         <LinearGradient
           style={{
             width: isSpecial ? wp('42%') : wp('21%'),
-            height: isSpecial ? wp('26%') : wp('28%'),
+            height: isSpecial ? wp('40%') : wp('35%'),
             borderRadius: 10,
             alignItems: 'center',
             marginVertical: 5,
@@ -239,7 +255,11 @@ export default class Essentials extends Component {
           colors={[GRADIENT_PRIMARY, GRADIENT_TRANS]}>
           <Image
             source={{uri: catItem?.category?.image}}
-            style={{width: 50, height: 50, marginVertical: 10}}
+            style={{
+              width: isSpecial ? 80 : 70,
+              height: isSpecial ? 80 : 70,
+              marginVertical: 10,
+            }}
           />
           <AppText style={styles.groceryName} fontType={SF_PRO_DISPLAY_BOLD}>
             {catItem.category.name}
@@ -350,20 +370,6 @@ export default class Essentials extends Component {
       },
     ];
 
-    function extractAndRemove(array, count) {
-      if (count >= array.length) {
-        return array;
-      }
-
-      const extracted = array.slice(0, count);
-      array.splice(0, count);
-      return extracted;
-    }
-
-    const normalCategories = [...this.state.grocery];
-    normalCategories.splice(0, 2);
-    const specialCategories = extractAndRemove(this.state.grocery, 2);
-
     return (
       <MasterView>
         <Header
@@ -401,50 +407,52 @@ export default class Essentials extends Component {
                   Shop by category
                 </AppText>
 
-                <View style={styles.groceryListContainer}>
-                  <FlatList
-                    ref={(ref) => (this.flatListRef = ref)}
-                    data={specialCategories}
-                    renderItem={({item, index}) =>
-                      this.groceryRenderItem(item, index, true)
-                    }
-                    numColumns={2}
-                    initialScrollIndex={this.state.activeindex}
-                    keyExtractor={(item) => item.category._id.toString()}
-                  />
+                {!this.state.isLoading && (
+                  <View style={styles.groceryListContainer}>
+                    <FlatList
+                      ref={(ref) => (this.flatListRef = ref)}
+                      data={this.state.specialCats}
+                      renderItem={({item, index}) =>
+                        this.groceryRenderItem(item, index, true)
+                      }
+                      numColumns={2}
+                      initialScrollIndex={this.state.activeindex}
+                      keyExtractor={(item) => item.category._id.toString()}
+                    />
 
-                  <FlatList
-                    ref={(ref) => (this.flatListRef = ref)}
-                    data={normalCategories}
-                    renderItem={({item, index}) =>
-                      this.groceryRenderItem(item, index)
-                    }
-                    numColumns={4}
-                    initialScrollIndex={this.state.activeindex}
-                    keyExtractor={(item) => item.category._id.toString()}
-                    onScrollToIndexFailed={(info) => {
-                      const wait = new Promise((resolve) =>
-                        setTimeout(resolve, 500),
-                      );
-                      wait.then(() => {
-                        this.flatListRef.current?.scrollToIndex({
-                          index: info.index,
-                          animated: true,
+                    <FlatList
+                      ref={(ref) => (this.flatListRef = ref)}
+                      data={this.state.regularCats}
+                      renderItem={({item, index}) =>
+                        this.groceryRenderItem(item, index)
+                      }
+                      numColumns={4}
+                      initialScrollIndex={this.state.activeindex}
+                      keyExtractor={(item) => item.category._id.toString()}
+                      onScrollToIndexFailed={(info) => {
+                        const wait = new Promise((resolve) =>
+                          setTimeout(resolve, 500),
+                        );
+                        wait.then(() => {
+                          this.flatListRef.current?.scrollToIndex({
+                            index: info.index,
+                            animated: true,
+                          });
                         });
-                      });
-                    }}
-                  />
-                </View>
+                      }}
+                    />
+                  </View>
+                )}
               </View>
 
-              {this.state.sliderImagesBottom1.length > 0 ||
-                (this.state.sliderImagesBottom2.length > 0 && (
-                  <AppText
-                    fontType={SF_PRO_DISPLAY_BOLD}
-                    style={[styles.title, styles.grocery]}>
-                    Explore by brands
-                  </AppText>
-                ))}
+              {(this.state.sliderImagesBottom1.length > 0 ||
+                this.state.sliderImagesBottom2.length > 0) && (
+                <AppText
+                  fontType={SF_PRO_DISPLAY_BOLD}
+                  style={[styles.title, styles.grocery]}>
+                  Explore by brands
+                </AppText>
+              )}
 
               <View
                 style={[

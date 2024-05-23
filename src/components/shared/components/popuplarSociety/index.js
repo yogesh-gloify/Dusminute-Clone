@@ -1,49 +1,48 @@
+import moment from 'moment';
 import React, {Component, createRef} from 'react';
 import {
-  View,
+  DeviceEventEmitter,
   FlatList,
   Image,
   Modal,
-  DeviceEventEmitter,
   TouchableOpacity,
+  View,
 } from 'react-native';
 import {
-  MasterView,
-  AppText,
-  CardView,
+  clearCart,
+  getCart,
+  getDeliverable,
+  getUser,
+  setCart,
+} from '../../../../utilities/AppStorage';
+import Service from '../../../../utilities/Service';
+import {
   AppButton,
   AppIcon,
+  AppText,
+  CardView,
   IconType,
-  convertKg,
   convertGKG,
+  convertKg,
   priceFormat,
 } from '../../../shared';
-import styles from './style';
+import {AppActionSheet} from '../../AppActionSheet';
 import {
+  HORIZONTALMARGIN,
+  PRIMARY_COLOR,
+  SF_PRO_DISPLAY,
   SF_PRO_DISPLAY_BOLD,
   SF_PRO_DISPLAY_MEDIUM,
   SF_PRO_DISPLAY_SEMIBOLD,
-  SF_PRO_DISPLAY,
-  PRIMARY_COLOR,
-  HORIZONTALMARGIN,
 } from '../../AppTheme';
-import Service from '../../../../utilities/Service';
+import {CustomAlert} from '../../CustomAlert';
+import {OutOfStockAlert} from '../../OutOfStockAlert';
 import {
-  setCart,
-  getCart,
-  clearCart,
-  getUser,
-  getDeliverable,
-} from '../../../../utilities/AppStorage';
-import moment from 'moment';
-import {
-  calculateDicount,
   CART_CHANGE,
   POPULARINYOURSOCIETY,
+  calculateDicount,
 } from '../../SharedType';
-import {CustomAlert} from '../../CustomAlert';
-import {AppActionSheet} from '../../AppActionSheet';
-import {OutOfStockAlert} from '../../OutOfStockAlert';
+import styles from './style';
 
 var pageProps = {};
 class PopuplarInSocity extends Component {
@@ -149,7 +148,7 @@ class PopuplarInSocity extends Component {
     } else {
       Service.popularProdcutList(param).then((response) => {
         if (response.success) {
-          console.log('respoppppp', response.data);
+          console.log('respopppppwwwwwwss', response.data);
           this.setState({data: response.data});
         }
       });

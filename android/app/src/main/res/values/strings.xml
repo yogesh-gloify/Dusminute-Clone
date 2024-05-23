@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">DusMinute</string>
+    <!-- PRODUCTION -->
     <string moduleConfig="true" name="CodePushDeploymentKey">o3sErW9P7G_u5GzUX7ljKYWaVHhfOBBjoowNI</string>
+    <!-- STAGING -->
+    <!-- <string moduleConfig="true" name="CodePushDeploymentKey">o3sErW9P7G_u5GzUX7ljKYWaVHhfOBBjoowNI</string> -->
 </resources>

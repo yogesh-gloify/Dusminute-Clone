@@ -16,6 +16,11 @@ import CheckBox from 'react-native-check-box';
 import Collapsible from 'react-native-collapsible';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import Toast from 'react-native-easy-toast';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+
+import IIcon from '../../images/icons/ibutton.svg';
+
+import Popover from 'react-native-popover-view';
 import {
   clearCart,
   getCart,
@@ -24,6 +29,7 @@ import {
   setCart,
   setDeliverable,
   setSettings,
+  setUser,
 } from '../../utilities/AppStorage';
 import Service from '../../utilities/Service';
 import {
@@ -34,6 +40,7 @@ import {
   AppProgressModal,
   AppText,
   CART_CHANGE,
+  COMMUNITY_CHANGE,
   CardView,
   CustomAlert,
   DD_MMM_YYYY,
@@ -75,6 +82,9 @@ var pageProps = {};
 export default class Cart extends Component {
   constructor(props) {
     super(props);
+
+    this.scrollViewRef = React.createRef();
+    this.targetComponentRef = React.createRef();
     pageProps = props.route.params;
     this.state = {
       selectedSuggestedProductType: 1,
@@ -113,6 +123,7 @@ export default class Cart extends Component {
       cartItem: {},
       discountTotal: 0,
       deliveries: 0,
+      handlingCharges: 0,
       countTotal: 0,
       amountTotal: 0,
       grandTotal: 0,
@@ -287,12 +298,25 @@ export default class Cart extends Component {
     this.getCartItems();
   }
 
-  getUserData() {
-    getUser().then((dbUser) => {
+  async getUserData() {
+    getUser().then(async (dbUser) => {
       if (dbUser != null) {
         var user = JSON.parse(dbUser);
         this.setState({user, currentStoreId: user.communityId._id});
         this.getCommunityDeliverable(user.communityId._id);
+
+        var userId = user._id;
+        await Service.getUserDetail({userId}).then((response) => {
+          if (response.success) {
+            this.setState({
+              user: response?.data?.user,
+              currentStoreId: response.data.user._id,
+            });
+            this.getCommunityDeliverable(response.data.user._id);
+            setUser(response?.data?.user);
+            DeviceEventEmitter.emit(COMMUNITY_CHANGE);
+          }
+        });
       }
     });
   }
@@ -360,7 +384,7 @@ export default class Cart extends Component {
           var outOfStockProduct = this.state.outOfStockProduct;
           var isMarketPlace;
 
-          console.log('SSCARTTYPE', cartItemLIst[0][1]);
+          console.log('SSCARTTYPESUBB', cartItemLIst[0][1]?.subProduct);
           if (cartItemLIst[0][1].product) {
             isMarketPlace =
               cartItemLIst[0][1].product.isMarketPlace === undefined
@@ -598,12 +622,25 @@ export default class Cart extends Component {
 
   getRecommandation() {
     var storeId = this.state.user.communityId._id;
-    Service.getCartRecommendedProducts({storeId}).then((response) => {
+
+    let param = {
+      storeId,
+      tag: ['sale'],
+    };
+
+    Service.popularProdcutList(param).then((response) => {
       if (response.success) {
-        var recommandItem = response.data;
-        this.setState({recommandItem});
+        console.log('respopppppCARTTTWW', response.data);
+        this.setState({recommandItem: response.data?.data});
       }
     });
+
+    // Service.getCartRecommendedProducts({storeId}).then((response) => {
+    //   if (response.success) {
+    //     var recommandItem = response.data;
+    //     this.setState({recommandItem});
+    //   }
+    // });
   }
 
   checkAvailability() {
@@ -796,12 +833,16 @@ export default class Cart extends Component {
   }
 
   orderCalculation() {
+    console.log('====================================');
+    console.log('ORDERCALLLLLLL');
+    console.log('====================================');
+
     this.setState({
       isPay: true,
     });
 
     // var cartItem = this.state.cartItem;
-    var cartItem = this.state.cartItem; // remove item from order calculation
+    var cartItem = this.state?.cartItem; // remove item from order calculation
     var cartItemList = Object.entries(cartItem.items);
 
     if (this.state.outOfStock.length > 0) {
@@ -840,9 +881,6 @@ export default class Cart extends Component {
         if (response.success) {
           console.log('orderCheckoutCALLL', response);
           var apiCart = response.data;
-          console.log('====================================');
-          console.log('apiCartapiCart', apiCart);
-          console.log('====================================');
           console.log(
             'LOYALLLCASHBEFORE',
             apiCart.loyaltyCash,
@@ -872,6 +910,7 @@ export default class Cart extends Component {
           var loyaltyDiscount = apiCart.loyaltyDiscount;
 
           var deliveries = apiCart.deliveryCharges;
+          var handlingCharges = apiCart.handlingCharges;
           var discountTotal = apiCart.couponDiscount;
           var grocerList = this.state.grocerList;
           var amountTotal = apiCart.amountTotal;
@@ -936,6 +975,7 @@ export default class Cart extends Component {
             outOfStockProduct,
             deliveryCharges: deliveries,
             deliveries,
+            handlingCharges,
             discountTotal,
             currentTime,
             today,
@@ -1293,7 +1333,7 @@ export default class Cart extends Component {
                 });
               }
             } else {
-              this.setState({isLoading: false, alertReferesh: true});
+              this.setState({isLoading: false});
             }
           })
           .catch((err) => console.log('ERRRR', err));
@@ -2023,6 +2063,20 @@ export default class Cart extends Component {
 
   afterSave() {
     this.getUserData();
+  }
+
+  getToPayAmount() {
+    return this.state.isService
+      ? Math.round(this.state.serviceAmountToPay)
+      : this.state.isMarketPlace
+      ? Math.round(this.state.marketAmountTotal)
+      : Math.round(
+          this.state.amountTotal +
+            this.state.deliveries +
+            this.state.handlingCharges -
+            this.state.discountTotal -
+            Math.round(this.state.loyaltyDiscount),
+        );
   }
 
   navigteToCreateSub(item) {
@@ -2817,6 +2871,17 @@ export default class Cart extends Component {
       });
   }
 
+  scrollToTarget = () => {
+    setTimeout(() => {
+      if (this.scrollViewRef.current && this.state.cartItem.items) {
+        this.scrollViewRef.current.scrollTo({
+          y: wp(35) * Object.keys(this.state.cartItem.items).length,
+          animated: true,
+        });
+      }
+    }, 2000);
+  };
+
   render() {
     let rightActions = [
       {
@@ -2841,7 +2906,7 @@ export default class Cart extends Component {
           rightActions={rightActions}
           navigation={this.props.navigation}
         />
-        <ScrollView>
+        <ScrollView ref={this.scrollViewRef}>
           <View style={styles.mainContainer}>
             {this.state?.serviceList &&
             this.state?.serviceList?.length == 0 &&
@@ -3021,55 +3086,62 @@ export default class Cart extends Component {
                   </>
                 )}
 
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    marginHorizontal: HORIZONTALMARGIN,
-                  }}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      this.setState({selectedSuggestedProductType: 1});
-                    }}
-                    style={{
-                      borderBottomWidth:
-                        this.state.selectedSuggestedProductType === 1 ? 2.5 : 0,
-                      borderBottomColor: SECONDRY_COLOR,
-                    }}>
-                    <AppText
-                      fontType={SF_PRO_DISPLAY_BOLD}
-                      style={styles.tagText}>
-                      Your Go-To Items
-                    </AppText>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      this.setState({selectedSuggestedProductType: 2});
-                    }}
-                    style={{
-                      borderBottomWidth:
-                        this.state.selectedSuggestedProductType === 2 ? 2.5 : 0,
-                      borderBottomColor: SECONDRY_COLOR,
-                      marginLeft: 10,
-                    }}>
-                    <AppText
-                      fontType={SF_PRO_DISPLAY_BOLD}
-                      style={styles.tagText}>
-                      Sale
-                    </AppText>
-                  </TouchableOpacity>
-                </View>
-
-                <View
-                  style={{
-                    display:
-                      this.state.selectedSuggestedProductType == 2
-                        ? 'flex'
-                        : 'none',
-                  }}>
+                {this.state.cartItem?.orderType === 'oneTime' && (
                   <>
-                    {this.state.isService ? (
+                    <View
+                      ref={this.targetComponentRef}
+                      style={{
+                        flexDirection: 'row',
+                        marginHorizontal: HORIZONTALMARGIN,
+                      }}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          this.setState({selectedSuggestedProductType: 1});
+                        }}
+                        style={{
+                          borderBottomWidth:
+                            this.state.selectedSuggestedProductType === 1
+                              ? 2.5
+                              : 0,
+                          borderBottomColor: SECONDRY_COLOR,
+                        }}>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY_BOLD}
+                          style={styles.tagText}>
+                          Your Go-To Items
+                        </AppText>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          this.setState({selectedSuggestedProductType: 2});
+                        }}
+                        style={{
+                          borderBottomWidth:
+                            this.state.selectedSuggestedProductType === 2
+                              ? 2.5
+                              : 0,
+                          borderBottomColor: SECONDRY_COLOR,
+                          marginLeft: 10,
+                        }}>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY_BOLD}
+                          style={styles.tagText}>
+                          Sale
+                        </AppText>
+                      </TouchableOpacity>
+                    </View>
+
+                    <View
+                      style={{
+                        display:
+                          this.state.selectedSuggestedProductType == 2
+                            ? 'flex'
+                            : 'none',
+                      }}>
                       <>
-                        {/* <AppText
+                        {this.state.isService ? (
+                          <>
+                            {/* <AppText
                   fontType={SF_PRO_DISPLAY_BOLD}
                   style={styles.recommanText}>
                   Recommended for you
@@ -3084,43 +3156,47 @@ export default class Cart extends Component {
                     keyExtractor={(item) => item._id.toString()}
                   />
                 </View> */}
-                      </>
-                    ) : (
-                      <>
-                        {this.state.isMarketPlace ? (
-                          <></>
+                          </>
                         ) : (
                           <>
-                            {!this.state.isSubProduct && (
-                              <GroceryRecommended
-                                data={this.state.recommandItem}
-                                cartItem={this.state.cartItem}
-                                handleReRender={this.handleReRender}
-                                hideTitle
-                              />
+                            {this.state.isMarketPlace ? (
+                              <></>
+                            ) : (
+                              <>
+                                {!this.state.isSubProduct && (
+                                  <GroceryRecommended
+                                    data={this.state.recommandItem}
+                                    cartItem={this.state.cartItem}
+                                    handleReRender={this.handleReRender}
+                                    hideTitle
+                                    onPressTargetScroll={this.scrollToTarget}
+                                  />
+                                )}
+                              </>
                             )}
                           </>
                         )}
                       </>
-                    )}
+                    </View>
+
+                    <View
+                      style={{
+                        display:
+                          this.state.selectedSuggestedProductType == 1
+                            ? 'flex'
+                            : 'none',
+                      }}>
+                      <FrequentlyBoughtStd
+                        style={{paddingTop: -30, paddingBottom: -30}}
+                        hideTitle
+                        navigation={this.props.navigation}
+                        onPressTargetScroll={this.scrollToTarget}
+                      />
+                    </View>
+
+                    <View style={{marginBottom: 10}} />
                   </>
-                </View>
-
-                <View
-                  style={{
-                    display:
-                      this.state.selectedSuggestedProductType == 1
-                        ? 'flex'
-                        : 'none',
-                  }}>
-                  <FrequentlyBoughtStd
-                    style={{paddingTop: -30, paddingBottom: -30}}
-                    hideTitle
-                    navigation={this.props.navigation}
-                  />
-                </View>
-
-                <View style={{marginBottom: 10}} />
+                )}
 
                 <>
                   <>
@@ -3134,7 +3210,7 @@ export default class Cart extends Component {
                       style={[
                         styles.dateContainer,
                         styles.couponContainer,
-                        {marginBottom: 0},
+                        {marginBottom: 0, alignItems: 'center'},
                       ]}>
                       <CheckBox
                         isChecked={this.state.isLoyaltyAppplied}
@@ -3159,15 +3235,37 @@ export default class Cart extends Component {
                       />
                       <AppText
                         fontType={SF_PRO_DISPLAY_BOLD}
-                        style={[styles.selectDate, {fontSize: 15}]}>
+                        style={[
+                          {
+                            fontSize: 15,
+                            color: PRIMARY_COLOR,
+                            marginHorizontal: 12,
+                          },
+                        ]}>
                         Use Loyalty Cash of Rs.{this.state.loyaltyCash}
                       </AppText>
-                      {/* <AppIcon
-                        iconType={IconType.materialIcons}
-                        name="keyboard-arrow-right"
-                        size={20}
-                        color={PRIMARY_COLOR}
-                      /> */}
+                      <Popover
+                        backgroundStyle={{opacity: 0}}
+                        popoverStyle={{
+                          backgroundColor: '#4b5c6b',
+                          padding: 10,
+                          borderRadius: 10,
+                        }}
+                        from={
+                          <TouchableOpacity>
+                            <IIcon
+                              width={18}
+                              style={{
+                                marginTop: -3,
+                                marginLeft: 2,
+                              }}
+                            />
+                          </TouchableOpacity>
+                        }>
+                        <AppText style={{color: 'white', fontSize: 15}}>
+                          Enjoy upto 15% loyalty back on every purchase
+                        </AppText>
+                      </Popover>
                     </TouchableOpacity>
                   )}
                 </>
@@ -3370,11 +3468,33 @@ export default class Cart extends Component {
                     )}
                     {this.state.isService ? null : (
                       <View style={[styles.items, styles.marginTop8]}>
-                        <AppText
-                          fontType={SF_PRO_DISPLAY}
-                          style={styles.prdText}>
-                          Delivery Fee
-                        </AppText>
+                        <View>
+                          <AppText
+                            fontType={SF_PRO_DISPLAY}
+                            style={styles.prdText}>
+                            Delivery Fee
+                          </AppText>
+                          {console.log(
+                            'WWWWSSWWW',
+                            this.state.user?.communityId?.minimumOrder,
+                            this.state.deliveries,
+                          )}
+                          {!this.state.deliveries == 0 && (
+                            <>
+                              {this.state.amountTotal <
+                                this.state.user?.communityId?.minimumOrder && (
+                                <View style={styles.container}>
+                                  <AppText
+                                    fontType={SF_PRO_DISPLAY}
+                                    style={[styles.prdTextFreeDel]}>
+                                    {`Add item worth Rs ${this.state.user?.communityId?.minimumOrder} to avail Free Delivery`}
+                                  </AppText>
+                                  {/* <View style={styles.border} /> */}
+                                </View>
+                              )}
+                            </>
+                          )}
+                        </View>
                         <AppText
                           fontType={SF_PRO_DISPLAY}
                           style={[styles.prdText]}>
@@ -3384,6 +3504,24 @@ export default class Cart extends Component {
                         </AppText>
                       </View>
                     )}
+
+                    {this.state.isService ? null : (
+                      <View style={[styles.items, styles.marginTop8]}>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY}
+                          style={styles.prdText}>
+                          Handling charges
+                        </AppText>
+                        <AppText
+                          fontType={SF_PRO_DISPLAY}
+                          style={[styles.prdText]}>
+                          {this.state.handlingCharges <= 0
+                            ? 'FREE'
+                            : '₹ ' + this.state.handlingCharges}
+                        </AppText>
+                      </View>
+                    )}
+
                     {/* <View style={styles.dividerT}/>
                                 <View style={[styles.items, styles.marginTop8]}>
                                     <AppText fontType={SF_PRO_DISPLAY} style={styles.prdText}>Taxes and Charges</AppText>
@@ -3406,7 +3544,8 @@ export default class Cart extends Component {
                           ? Math.round(this.state.marketAmountTotal)
                           : Math.round(
                               this.state.amountTotal +
-                                this.state.deliveries -
+                                this.state.deliveries +
+                                this.state.handlingCharges -
                                 this.state.discountTotal -
                                 Math.round(this.state.loyaltyDiscount),
                             )}
@@ -3460,7 +3599,7 @@ export default class Cart extends Component {
             onPress={() => {}}
             isPayment={true}
             outNo={this.state.outOfStockProduct || []}
-            deliveryCharges={this.state.deliveries}
+            deliveryCharges={this.state.deliveries + this.state.handlingCharges}
             discountTotal={this.state.discountTotal}
             amountTotal={
               this.state.isService
@@ -3489,7 +3628,9 @@ export default class Cart extends Component {
                 this.goPayment();
               }}
               isPayment={true}
-              deliveryCharges={this.state.deliveries}
+              deliveryCharges={
+                this.state.deliveries + this.state.handlingCharges
+              }
               amountTotal={
                 this.state.isService
                   ? this.state.serviceAmountToPay

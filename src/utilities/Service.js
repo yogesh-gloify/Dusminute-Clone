@@ -1,6 +1,6 @@
-import HttpUtility, {apiBaseUri} from './HttpUtility';
 import {Platform} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
+import HttpUtility, {apiBaseUri} from './HttpUtility';
 
 export default class Service {
   static postData = async (param, isCookie = false) => {
@@ -256,6 +256,20 @@ export default class Service {
   };
 
   static recommendProdcutList = async (item) => {
+    let response = {};
+    let param = {
+      operation: 'listAllProductByTags',
+      params: item,
+    };
+    await HttpUtility.postRequest(apiBaseUri, param, true).then(
+      (responseData) => {
+        response = responseData;
+      },
+    );
+    return response;
+  };
+
+  static recommendProdcutListLimited = async (item) => {
     let response = {};
     let param = {
       operation: 'listProductByTags',

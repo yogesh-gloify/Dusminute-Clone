@@ -1,0 +1,1 @@
+java -jar bundletool.jar build-apks --bundle=app-release-5080.aab --output=my_app.apks --ks=dusminute-release.keystore --ks-pass=pass:Attack2019! --ks-key-alias=dusminute-andriod --key-pass=pass:Attack2019! --mode=universal

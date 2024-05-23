@@ -1,51 +1,40 @@
 import React, {Component} from 'react';
 import {
-  View,
   DeviceEventEmitter,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Text,
   Dimensions,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import {
-  MasterView,
-  Header,
-  AppText,
-  LeftActionType,
-  AppButton,
-  orderType,
-  RAZORPAY_KEY,
-  PaymentType,
-  SIMEPL_MERCHANT_ID,
-  CustomAlert,
-  CART_CHANGE,
-  DIRECT_CHECKOUT,
-  logEvent,
-  ANALYTICS,
-  AppProgressModal,
-  Progressbar,
-  AppIcon,
-  IconType,
-} from '../shared';
-import styles from './style';
-import {
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  PRIMARY_COLOR,
-  PRODUC_COLOR,
-} from '../shared/AppTheme';
 import RazorpayCheckout from 'react-native-razorpay';
+import {
+  ANALYTICS,
+  AppIcon,
+  AppText,
+  CART_CHANGE,
+  CustomAlert,
+  Header,
+  IconType,
+  LeftActionType,
+  MasterView,
+  PaymentType,
+  Progressbar,
+  RAZORPAY_KEY,
+  logEvent,
+} from '../shared';
+import {
+  PRIMARY_COLOR,
+  SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+} from '../shared/AppTheme';
+import styles from './style';
 
+import Toast from 'react-native-easy-toast';
+import {clearCart, setUser} from '../../utilities/AppStorage';
 import {apiBaseUri} from '../../utilities/HttpUtility';
 import Service from '../../utilities/Service';
-import {
-  clearCart,
-  getUser,
-  setUser,
-  getAccessToken,
-} from '../../utilities/AppStorage';
-import Toast, {DURATION} from 'react-native-easy-toast';
 
 var pageProps = {};
 export default class Payment extends Component {

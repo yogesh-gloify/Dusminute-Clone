@@ -1,23 +1,19 @@
 import React, {Component} from 'react';
-import {Image, TouchableOpacity} from 'react-native';
+import {Image} from 'react-native';
 import {
-  MasterView,
+  ANALYTICS,
+  AppAlertDialog,
+  AppButton,
+  AppProgressModal,
   AppText,
   AppTextInput,
-  AppButton,
-  AppAlertDialog,
+  MasterView,
   logEvent,
-  ANALYTICS,
-  AppProgressModal,
 } from '../../components/shared';
-import styles from './style';
-import {
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY,
-  SF_PRO_DISPLAY_SEMIBOLD,
-} from '../shared/AppTheme';
-import Service from '../../utilities/Service';
 import Phone from '../../images/icons/phone.svg';
+import Service from '../../utilities/Service';
+import {SF_PRO_DISPLAY, SF_PRO_DISPLAY_SEMIBOLD} from '../shared/AppTheme';
+import styles from './style';
 
 export default class SignIn extends Component {
   constructor(props) {

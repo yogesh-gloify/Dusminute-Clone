@@ -1,12 +1,9 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  Image,
-  TextInput,
-  KeyboardAvoidingView,
-} from 'react-native';
+import {Rating} from '@kolking/react-native-rating';
+import LottieView from 'lottie-react-native';
 import React, {useCallback, useState} from 'react';
+import {Image, ScrollView, TextInput, View} from 'react-native';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import Service from '../../utilities/Service';
 import {
   AppButton,
   AppText,
@@ -14,17 +11,12 @@ import {
   LeftActionType,
   MasterView,
 } from '../shared';
-import styles from './style';
-import {Rating} from '@kolking/react-native-rating';
 import {
   SECONDRY_COLOR,
   SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY_MEDIUM,
   SF_PRO_DISPLAY_SEMIBOLD,
 } from '../shared/AppTheme';
-import Service from '../../utilities/Service';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import LottieView from 'lottie-react-native';
+import styles from './style';
 
 const index = ({navigation, route}) => {
   const orderId = route.params?.orderId || null;
@@ -99,6 +91,7 @@ const index = ({navigation, route}) => {
         leftAction={LeftActionType.back}
         navigation={navigation}
       />
+
       {!isSuccess ? (
         <KeyboardAwareScrollView
           keyboardShouldPersistTaps="always"
@@ -108,7 +101,7 @@ const index = ({navigation, route}) => {
             <View style={{alignItems: 'center'}}>
               <>
                 <Image
-                  style={{width: 280, width: 280, marginTop: 40}}
+                  style={{width: 280, height: 280, marginTop: 40}}
                   resizeMode="contain"
                   source={require('./../../images/feedback.png')}
                 />

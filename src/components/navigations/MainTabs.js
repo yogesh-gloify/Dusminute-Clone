@@ -1,32 +1,29 @@
-import React, {useContext, useEffect, useState} from 'react';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createStackNavigator} from '@react-navigation/stack';
-import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
+import React, {useContext, useEffect} from 'react';
+import Service from '../../utilities/Service';
 import BottomTabBar from '../bars/BottomTabBar';
 import {
-  SERVIES_TAB,
-  HOME_TAB,
-  ESSENTIALS_TAB,
   DM_TAB,
+  ESSENTIALS_TAB,
+  HOME_TAB,
   PROFILE_TAB,
+  SERVIES_TAB,
   SUBSCRIPTION_TAB,
 } from './constants';
-import Service from '../../utilities/Service';
 
 import AppContext from '../contexts/AppContext';
+import Essentials from '../essentials/essentials';
 import FruitsVegetables from '../essentials/fruitsVegetable';
 import Grocery from '../grocery';
 import Home from '../home';
 import MarketPlace from '../marketPlace';
-import Essentials from '../essentials/essentials';
-import ServiceList from '../servicesList';
-import Services from '../services';
 import ProductList from '../productList';
-import ScanQRScreen from '../screens/ScanQRScreen';
-import Subscriptions from '../subscription/index';
-import Wallet from '../wallet';
 import Profile from '../profile';
-import EditUser from '../editUser';
+import ScanQRScreen from '../screens/ScanQRScreen';
+import Services from '../services';
+import ServiceList from '../servicesList';
+import Subscriptions from '../subscription/index';
 
 const resetStackOnTabPress = ({navigation, route}) => {};
 //   tabPress: (e) => {
@@ -141,6 +138,10 @@ const MainTabs = ({route}) => {
   const isServiceAvailable = currentUser?.isService;
   const isSubscribeable = currentUser?.isSubscribeable;
   const isNiflrUser = currentUser?.communityId?.niflr;
+  console.log('====================================');
+  console.log('currentUsercurrentUser', currentUser);
+  console.log('====================================');
+  // getUser(currentUser?._id);
   // const [isSubscribeable, setIsSubscribeable] = useState(
   //   currentUser?.isSubscribeable,
   // );

@@ -417,6 +417,27 @@ export default StyleSheet.create({
     color: '#5F5F5F',
     letterSpacing: 0.34,
   },
+
+  container: {
+    // borderStyle: 'dotted',
+    // borderBottomWidth: 2,
+    // borderRadius: 1,
+  },
+  prdTextFreeDel: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: SECONDRY_COLOR,
+    letterSpacing: 0.34,
+  },
+  border: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderBottomWidth: 1, // You can adjust the border width
+    borderBottomColor: 'black', // You can adjust the border color
+    borderStyle: 'dotted',
+  },
   marginTop8: {
     marginTop: 8,
   },

@@ -42,6 +42,8 @@ import {CART_CHANGE, RECOMMENDATIONS} from '../../SharedType';
 import {default as style, default as styles} from './style';
 
 var pageProps = {};
+
+var propss;
 class FrequentlyBoughtStd extends Component {
   constructor(props) {
     super(props);
@@ -61,6 +63,7 @@ class FrequentlyBoughtStd extends Component {
       quantityCheckModal: false,
     };
     pageProps = this.props;
+    propss = props;
     this.productCard = this.productCard.bind(this);
     this.actionSheetRef = createRef();
     this.closeSheet = this.closeSheet.bind(this);
@@ -407,6 +410,10 @@ class FrequentlyBoughtStd extends Component {
                 <>
                   <TouchableOpacity
                     onPress={() => {
+                      propss?.onPressTargetScroll
+                        ? propss?.onPressTargetScroll()
+                        : null;
+
                       this.addToCart(item);
                     }}
                     style={styles.addWrapper}>
@@ -503,6 +510,20 @@ class FrequentlyBoughtStd extends Component {
                     )
                   : priceFormat(item?.unitSellQuantity * item?.priceDiscounted)}
               </AppText>
+              {item.priceDiscount > 0 ? (
+                <AppText
+                  fontType={SF_PRO_DISPLAY_MEDIUM}
+                  style={styles.offerPrice}>
+                  ₹
+                  {!item.isFraction
+                    ? item.price
+                    : isArray
+                    ? priceFormat(
+                        item.unitSellQuantity[selectedQty] * item.price,
+                      )
+                    : priceFormat(item.unitSellQuantity * item.price)}
+                </AppText>
+              ) : null}
             </View>
           </View>
         </CardView>
@@ -528,8 +549,8 @@ class FrequentlyBoughtStd extends Component {
                     fontSize: 19,
                     marginHorizontal: HORIZONTALMARGIN,
                   }}
-                  fontType={SF_PRO_DISPLAY_SEMIBOLD}>
-                  Your Go-To Items
+                  fontType={SF_PRO_DISPLAY_BOLD}>
+                  {pageProps?.title || 'Your Go-To Items'}
                 </AppText>
               )}
               <FlatList
@@ -538,6 +559,7 @@ class FrequentlyBoughtStd extends Component {
                 contentContainerStyle={[
                   {
                     alignContent: 'flex-start',
+                    marginLeft: 10,
                   },
                 ]}
                 data={this.state.data}

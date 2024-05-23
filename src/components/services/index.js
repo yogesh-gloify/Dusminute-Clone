@@ -1,47 +1,41 @@
 import React, {Component, createRef} from 'react';
 import {
-  View,
+  AppState,
+  DeviceEventEmitter,
   FlatList,
-  TouchableOpacity,
   Image,
   ScrollView,
-  DeviceEventEmitter,
-  AppState,
-  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import {getUser, setBanner} from '../../utilities/AppStorage';
+import Service from '../../utilities/Service';
 import {
-  MasterView,
+  ANALYTICS,
+  AppSlider,
+  AppText,
+  COMMUNITY_CHANGE,
+  CardView,
   Header,
   LeftActionType,
-  RightActionType,
-  AppSlider,
-  CardView,
-  AppText,
-  AppIcon,
-  IconType,
-  ServicePopularInSocity,
-  sectionLocation,
-  logEvent,
-  ANALYTICS,
+  MasterView,
   Progressbar,
-  COMMUNITY_CHANGE,
-  bannerType,
+  RightActionType,
+  ServicePopularInSocity,
+  logEvent,
+  sectionLocation,
   serviceType,
 } from '../shared';
-import styles from './style';
 import {
-  YELLOW_COLOR,
-  SF_PRO_DISPLAY_BOLD,
-  SF_PRO_DISPLAY_MEDIUM,
-  SF_PRO_DISPLAY_SEMIBOLD,
   HORIZONTALMARGIN,
   PRIMARY_COLOR,
-  DIVIDER_COLOR,
   SF_PRO_DISPLAY,
+  SF_PRO_DISPLAY_BOLD,
+  SF_PRO_DISPLAY_MEDIUM,
+  YELLOW_COLOR,
 } from '../shared/AppTheme';
-import Service from '../../utilities/Service';
-import {setBanner, getUser} from '../../utilities/AppStorage';
 import CardSnakbar from '../shared/components/cardSnakbar';
+import styles from './style';
 
 const gridData = [{key: 'One'}, {key: 'Two'}, {key: 'Three'}, {key: 'Four'}];
 

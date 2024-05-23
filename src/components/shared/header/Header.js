@@ -1,25 +1,25 @@
 import PropTypes from 'prop-types';
 import React, {Component} from 'react';
 import {
-  Keyboard,
-  View,
-  TouchableOpacity,
-  ProgressIndicator,
-  Platform,
   Image,
+  Keyboard,
+  Platform,
+  ProgressIndicator,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import styles from './style';
-import {AppText} from '../AppText';
-import {LeftActionType, RightActionType, IconType} from '../SharedType';
-import {
-  TOUCHABLE_ACTIVE_OPACITY,
-  PRIMARY_COLOR,
-  SF_PRO_DISPLAY_BOLD,
-} from '../AppTheme';
-import {AppIcon} from '../AppIcon';
 import {getUser} from '../../../utilities/AppStorage';
 import {GreenButton} from '../../subscription/subComponents/Buttons';
+import {AppIcon} from '../AppIcon';
+import {AppText} from '../AppText';
+import {
+  PRIMARY_COLOR,
+  SF_PRO_DISPLAY_BOLD,
+  TOUCHABLE_ACTIVE_OPACITY,
+} from '../AppTheme';
+import {IconType, LeftActionType, RightActionType} from '../SharedType';
 import {AppTextInput} from '../textInputs/AppTextInput';
+import styles from './style';
 
 class Header extends Component {
   constructor(props) {
@@ -35,6 +35,9 @@ class Header extends Component {
   }
 
   selectCommunity() {
+    console.log('====================================');
+    console.log('SSWWSW');
+    console.log('====================================');
     if (this.props.isDropdown) {
       getUser().then((dbUser) => {
         if (dbUser != null) {
@@ -276,7 +279,7 @@ class Header extends Component {
               maxLength={10}
               fontSize={15}
               placeholderTextColor="#989898"
-              placeholder="Search for any product or service"
+              placeholder="Search for any product"
             />
           </View>
         )}

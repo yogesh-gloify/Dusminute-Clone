@@ -5,7 +5,10 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CodePushDeploymentKey</key>
-	<string>BA_g_iPLiAd05joKEwG6th_LOKj-16Wbjakpu</string>
+	<!-- CODEPUSH PRODUCTION -->
+	<string>bgox05RGXG1yYYQxs0NQelYJhVSs12qzwws8H</string> 
+	<!-- CODEPUSH STAGING -->
+	<!-- <string>BA_g_iPLiAd05joKEwG6th_LOKj-16Wbjakpu</string>  -->
 	<key>CFBundleDisplayName</key>
 	<string>dusminute</string>
 	<key>CFBundleExecutable</key>
